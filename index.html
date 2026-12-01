@@ -836,6 +836,7 @@ window.addEventListener('gmp-quota-exceeded', () => {
 <input type="file" id="fileIn" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
 <input type="file" id="fileInPlan" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
 <input type="file" id="restoreIn" hidden accept=".json,application/json">
+<input type="file" id="dayOffFileIn" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
 
 <script>/*!
 
@@ -4038,7 +4039,8 @@ function viewSettings() {
   // Card 2: Master Data - Technician Days Off
   o += '<div class="settings-card">';
   o += '<div class="settings-card-head">';
-  o += '<div class="settings-card-title"><span class="settings-icon-badge amber">📅</span><div><h3>วันหยุดช่าง (Technician Days Off)</h3><span class="field-hint">กำหนดวันหยุดประจำวัน หรือระบุช่วงวันหยุดล่วงหน้า</span></div></div>';
+  o += '<div class="settings-card-title"><span class="settings-icon-badge amber">📅</span><div><h3>วันหยุดช่าง (Technician Days Off)</h3><span class="field-hint">กำหนดวันหยุดประจำวัน ระบุช่วงวัน หรืออัปโหลดไฟล์ตารางวันหยุด (เลข 2 = หยุด, เลข 1 = ทำงาน)</span></div></div>';
+  o += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn primary small" data-act="dayOffUploadPick" title="อัปโหลดไฟล์ Excel (.xlsx, .xls) หรือ CSV ตารางวันหยุดช่าง (เลข 2 = หยุด, เลข 1 = ทำงาน)">📤 อัปโหลดไฟล์วันหยุดช่าง</button></div>';
   o += '</div>';
   o += '<p class="settings-card-desc">วันที่ที่เลือกตอนนี้: <b>' + (d ? fmtDateTH(d) : 'ยังไม่ได้เลือกวันที่') + '</b> · ติ๊กเลือกเพื่อกำหนดหยุด (ระบบจะนำงานออกจากช่างและจัดใหม่ให้ทันที)</p>';
   o += '<div class="chks" style="padding:12px 14px;background:#faf8fd;border:1px solid #ede7f4;border-radius:12px">' + (d ? S.techs.filter(t => t.active).map(t => '<label style="font-weight:600;color:#1e293b"><input type="checkbox" id="do_' + t.id + '" data-chg="dayoff" data-t="' + t.id + '"' + ((S.dayOff[d] || {})[t.id] ? ' checked' : '') + '> ' + h(t.name) + '</label>').join('') : '<span class="muted">เลือกวันที่ก่อน</span>') + '</div>';
@@ -5188,6 +5190,355 @@ function tryAssign(key, techId, slot) {
   closeModal(); afterAssign(date, key, res);
 }
 
+/* ===== Technician Day-Off Excel/CSV Import (2 = หยุด, 1 = ทำงาน) ===== */
+let dayOffPending = null;
+function _excelSerialToYMD(n) {
+  if (typeof n !== 'number' || !isFinite(n) || n < 30000 || n > 80000) return null;
+  const ms = Math.round((n - 25569) * 86400 * 1000);
+  const dt = new Date(ms);
+  if (isNaN(dt.getTime())) return null;
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+function _pad2(n) { return String(n).padStart(2, '0'); }
+function _parseDayOffHeaderCell(val) {
+  if (val == null || val === '') return null;
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return { y: val.getFullYear(), m: val.getMonth() + 1, d: val.getDate(), hasYear: true };
+  }
+  if (typeof val === 'number') {
+    const p = _excelSerialToYMD(val);
+    if (p) return { y: p.y, m: p.m, d: p.d, hasYear: true };
+    return null;
+  }
+  const s = String(val).trim();
+  if (!s) return null;
+  if (/^\d{5}(?:\.\d+)?$/.test(s)) {
+    const p = _excelSerialToYMD(+s);
+    if (p) return { y: p.y, m: p.m, d: p.d, hasYear: true };
+  }
+  let m;
+  // YYYY-MM-DD or YYYY/MM/DD
+  if ((m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\b|$)/.exec(s))) {
+    let y = +m[1]; if (y > 2400) y -= 543;
+    const mo = +m[2], dy = +m[3];
+    if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) return { y, m: mo, d: dy, hasYear: true };
+  }
+  // DD/MM/YYYY or DD-MM-YYYY
+  if ((m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\b|$)/.exec(s))) {
+    let y = +m[3]; if (y > 2400) y -= 543;
+    let a = +m[1], b = +m[2];
+    if (a > 12 && b <= 12) return { y, m: b, d: a, hasYear: true };
+    if (b > 12 && a <= 12) return { y, m: a, d: b, hasYear: true };
+    if (b >= 1 && b <= 12 && a >= 1 && a <= 31) return { y, m: b, d: a, hasYear: true };
+  }
+  // MM-DD or MM/DD (e.g., 12-01 .. 12-31)
+  if ((m = /^(\d{1,2})[-\/](\d{1,2})$/.exec(s))) {
+    const a = +m[1], b = +m[2];
+    if (a >= 1 && a <= 12 && b >= 1 && b <= 31) return { y: null, m: a, d: b, hasYear: false };
+    if (b >= 1 && b <= 12 && a >= 1 && a <= 31) return { y: null, m: b, d: a, hasYear: false };
+  }
+  return null;
+}
+function _weekdayIdxFromCell(val) {
+  const s = String(val == null ? '' : val).trim().toLowerCase();
+  if (!s) return -1;
+  if (/^(sun|sunday|อา\.?|อาทิตย์)$/.test(s)) return 0;
+  if (/^(mon|monday|จ\.?|จันทร์)$/.test(s)) return 1;
+  if (/^(tue|tues|tuesday|อ\.?|อังคาร)$/.test(s)) return 2;
+  if (/^(wed|wednesday|พ\.?|พุธ)$/.test(s)) return 3;
+  if (/^(thu|thur|thurs|thursday|พฤ\.?|พฤหัส|พฤหัสบดี)$/.test(s)) return 4;
+  if (/^(fri|friday|ศ\.?|ศุกร์)$/.test(s)) return 5;
+  if (/^(sat|saturday|ส\.?|เสาร์)$/.test(s)) return 6;
+  return -1;
+}
+function _detectDayOffYear(fileName, dateCols, nextRow) {
+  const fn = String(fileName || '');
+  let fromName = null;
+  // 1) Check MMYYYY in filename (e.g., 122026 -> 2026, 122569 -> 2026)
+  const mmYyyy = fn.match(/(?:^|[^0-9])(0[1-9]|1[0-2])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
+  if (mmYyyy) {
+    let y = +mmYyyy[2];
+    if (y > 2400) y -= 543;
+    if (y >= 2020 && y <= 2099) fromName = y;
+  }
+  if (!fromName) {
+    const y4 = fn.match(/(?:^|[^0-9])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
+    if (y4) {
+      let y = +y4[1];
+      if (y > 2400) y -= 543;
+      if (y >= 2020 && y <= 2099) fromName = y;
+    }
+  }
+  // 2) Cross-check weekday row if available (e.g., TUE, WED, THU...)
+  const baseYear = fromName || (curDate() ? +curDate().slice(0, 4) : new Date().getFullYear());
+  if (nextRow && dateCols.length) {
+    const wdPairs = dateCols.map(c => ({ m: c.m, d: c.d, wd: _weekdayIdxFromCell(nextRow[c.ci]) })).filter(x => x.wd >= 0);
+    if (wdPairs.length >= 3) {
+      const candidates = [baseYear, baseYear + 1, baseYear - 1, baseYear + 2, new Date().getFullYear(), new Date().getFullYear() + 1]
+        .filter((v, i, arr) => v >= 2020 && v <= 2099 && arr.indexOf(v) === i);
+      let bestY = null, bestScore = -1;
+      candidates.forEach(yr => {
+        let sc = 0;
+        wdPairs.forEach(p => {
+          const dt = new Date(Date.UTC(yr, p.m - 1, p.d));
+          if (dt.getUTCMonth() === p.m - 1 && dt.getUTCDate() === p.d && dt.getUTCDay() === p.wd) sc++;
+        });
+        if (sc > bestScore) { bestScore = sc; bestY = yr; }
+      });
+      if (bestY && bestScore >= Math.ceil(wdPairs.length * 0.8)) return bestY;
+    }
+  }
+  return baseYear;
+}
+function _matchDayOffTech(rawName) {
+  const s = String(rawName == null ? '' : rawName).replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  const hit = matchTech(s);
+  if (hit) return hit;
+  // Fallback 1: strip parenthesized English name and compare normalized lowercase
+  const clean = s.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!clean) return null;
+  const exact = S.techs.filter(t => String(t.name || '').replace(/\s+/g, ' ').trim().toLowerCase() === clean);
+  if (exact.length === 1) return exact[0];
+  const sub = S.techs.filter(t => {
+    const tn = String(t.name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return tn && (clean.includes(tn) || tn.includes(clean));
+  });
+  if (sub.length === 1) return sub[0];
+  // Fallback 2: unique Thai surname or unique Thai first name (handles minor spelling differences like นรินทร์ vs แรินทร์)
+  const rawParts = thaiOnly(s).split(' ').filter(Boolean);
+  if (rawParts.length >= 2) {
+    const rawFirst = rawParts[0], rawLast = rawParts[rawParts.length - 1];
+    if (rawLast.length >= 4) {
+      const byLast = S.techs.filter(t => {
+        const tp = thaiOnly(t.name).split(' ').filter(Boolean);
+        return tp.length >= 2 && tp[tp.length - 1] === rawLast;
+      });
+      if (byLast.length === 1) return byLast[0];
+    }
+    if (rawFirst.length >= 4) {
+      const byFirst = S.techs.filter(t => {
+        const tp = thaiOnly(t.name).split(' ').filter(Boolean);
+        return tp.length >= 2 && tp[0] === rawFirst;
+      });
+      if (byFirst.length === 1) return byFirst[0];
+    }
+  }
+  return null;
+}
+function parseDayOffSheet(rows, fileName, overrideYear) {
+  if (!rows || !rows.length) return { err: 'ไม่พบข้อมูลในชีตที่เลือก' };
+  // 1) Find header row with most date columns
+  let hdrIdx = -1, bestDateCols = [];
+  const scanLimit = Math.min(rows.length, 15);
+  for (let ri = 0; ri < scanLimit; ri++) {
+    const row = rows[ri] || [];
+    const cols = [];
+    for (let ci = 0; ci < row.length; ci++) {
+      const p = _parseDayOffHeaderCell(row[ci]);
+      if (p) cols.push({ ci, y: p.y, m: p.m, d: p.d, hasYear: p.hasYear });
+    }
+    if (cols.length > bestDateCols.length) { bestDateCols = cols; hdrIdx = ri; }
+  }
+  if (hdrIdx < 0 || !bestDateCols.length) {
+    return { err: 'ไม่พบแถวหัวคอลัมน์วันที่ (เช่น 12-01, 12-02, ... หรือ YYYY-MM-DD) ในไฟล์นี้' };
+  }
+  const hdrRow = rows[hdrIdx] || [];
+  const nextRow = rows[hdrIdx + 1] || [];
+  const hasExplicitYears = bestDateCols.every(c => c.hasYear);
+  const detectedYear = hasExplicitYears
+    ? bestDateCols[0].y
+    : _detectDayOffYear(fileName, bestDateCols, nextRow);
+  const useYear = (overrideYear && overrideYear >= 2000 && overrideYear <= 2100) ? overrideYear : detectedYear;
+
+  const dateCols = bestDateCols.map(c => {
+    const yr = (c.hasYear && !overrideYear) ? c.y : useYear;
+    const dt = new Date(Date.UTC(yr, c.m - 1, c.d));
+    const valid = dt.getUTCFullYear() === yr && dt.getUTCMonth() === c.m - 1 && dt.getUTCDate() === c.d;
+    return { ci: c.ci, date: valid ? (yr + '-' + _pad2(c.m) + '-' + _pad2(c.d)) : null };
+  }).filter(c => c.date);
+
+  if (!dateCols.length) return { err: 'ไม่สามารถแปลงคอลัมน์วันที่ในปี ' + useYear + ' ได้' };
+
+  // 2) Find technician name column
+  let nameCol = -1;
+  for (let ci = 0; ci < hdrRow.length; ci++) {
+    const cell = String(hdrRow[ci] == null ? '' : hdrRow[ci]).trim().toLowerCase();
+    if (/user\s*name|ชื่อช่าง|ชื่อ|ช่าง|engineer|name/.test(cell) && !/user\s*id/.test(cell)) {
+      nameCol = ci; break;
+    }
+  }
+  if (nameCol < 0) {
+    // Fallback: detect column with most matched technician names
+    const colHits = {};
+    for (let ri = hdrIdx + 1; ri < rows.length; ri++) {
+      const row = rows[ri] || [];
+      for (let ci = 0; ci < Math.min(row.length, 6); ci++) {
+        if (dateCols.some(dc => dc.ci === ci)) continue;
+        if (_matchDayOffTech(row[ci])) colHits[ci] = (colHits[ci] || 0) + 1;
+      }
+    }
+    const bestCol = Object.keys(colHits).sort((a, b) => colHits[b] - colHits[a])[0];
+    nameCol = bestCol != null ? +bestCol : 1;
+  }
+
+  // 3) Parse rows (2 = day off, 1 = working)
+  const byTech = new Map();
+  const unmatched = [];
+  const entries = [];
+  let offTotal = 0, workTotal = 0;
+
+  for (let ri = hdrIdx + 1; ri < rows.length; ri++) {
+    const row = rows[ri] || [];
+    const rawName = String(row[nameCol] == null ? '' : row[nameCol]).replace(/\s+/g, ' ').trim();
+    if (!rawName) continue;
+    // Skip weekday row or legend row
+    if (_weekdayIdxFromCell(rawName) >= 0) continue;
+    let codeCount = 0;
+    for (let k = 0; k < dateCols.length; k++) {
+      const v = String(row[dateCols[k].ci] == null ? '' : row[dateCols[k].ci]).trim();
+      if (v === '1' || v === '2') codeCount++;
+    }
+    const tech = _matchDayOffTech(rawName);
+    if (!tech) {
+      if (codeCount >= 3) unmatched.push(rawName);
+      continue;
+    }
+    if (!byTech.has(tech.id)) {
+      byTech.set(tech.id, { tech, rawName, offDates: [], workCount: 0 });
+    }
+    const rec = byTech.get(tech.id);
+    dateCols.forEach(dc => {
+      const rawVal = row[dc.ci];
+      const strVal = String(rawVal == null ? '' : rawVal).trim();
+      if (strVal === '2' || rawVal === 2) {
+        entries.push({ date: dc.date, techId: tech.id, off: true });
+        rec.offDates.push(dc.date);
+        offTotal++;
+      } else if (strVal === '1' || rawVal === 1) {
+        entries.push({ date: dc.date, techId: tech.id, off: false });
+        rec.workCount++;
+        workTotal++;
+      }
+    });
+  }
+
+  const allDatesSorted = dateCols.map(c => c.date).sort();
+  return {
+    err: null,
+    hdrIdx,
+    nameCol,
+    year: useYear,
+    hasExplicitYears,
+    dateFrom: allDatesSorted[0],
+    dateTo: allDatesSorted[allDatesSorted.length - 1],
+    dayCount: allDatesSorted.length,
+    techList: [...byTech.values()],
+    unmatched,
+    entries,
+    offTotal,
+    workTotal
+  };
+}
+async function handleDayOffFile(file) {
+  if (!file) return;
+  try {
+    const sheets = await readAnyFile(file);
+    let bestSi = 0, bestScore = -1;
+    sheets.forEach((sh, i) => {
+      const r = parseDayOffSheet(sh.rows, file.name, null);
+      const sc = r.err ? -1 : (r.techList.length * 100 + r.offTotal + r.workTotal);
+      if (sc > bestScore) { bestScore = sc; bestSi = i; }
+    });
+    dayOffPending = { file: file.name, sheets, si: bestSi, year: null, parsed: null };
+    showDayOffImportModal();
+  } catch (e) {
+    toast('อ่านไฟล์วันหยุดช่างไม่ได้: ' + (e.message || e), 'err');
+    openModal('<h2>อ่านไฟล์วันหยุดช่างไม่สำเร็จ</h2><div class="mbody"><p>' + h(e.message || e) + '</p><p class="muted">รองรับไฟล์ .xlsx, .xls และ .csv (เลข 2 = หยุด, เลข 1 = ทำงาน)</p></div><div class="mfoot"><button class="btn" data-act="closeModal">ปิด</button></div>');
+  }
+}
+function showDayOffImportModal() {
+  const P = dayOffPending;
+  if (!P) return;
+  const sh = P.sheets[P.si] || P.sheets[0];
+  const res = parseDayOffSheet(sh.rows, P.file, P.year);
+  P.parsed = res;
+  let o = '<h2>📅 ตรวจสอบไฟล์วันหยุดช่างก่อนนำเข้า</h2><div class="mbody">';
+  o += '<div class="row" style="margin-top:0;gap:10px;justify-content:space-between">';
+  o += '<div><b>' + h(P.file) + '</b>' + (P.sheets.length > 1 ? ' · ชีต <select data-chg="dayOffSheet">' + P.sheets.map((s, i) => '<option value="' + i + '"' + (i === P.si ? ' selected' : '') + '>' + h(s.name) + '</option>').join('') + '</select>' : '') + '</div>';
+  if (!res.err) {
+    o += '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px">ปี (ค.ศ.): <input type="number" min="2020" max="2099" value="' + res.year + '" data-chg="dayOffYear" style="width:92px;min-height:32px;padding:4px 8px"> <small class="muted">(พ.ศ. ' + (res.year + 543) + ')</small></label>';
+  }
+  o += '</div>';
+
+  if (res.err) {
+    o += '<div class="banner risk">✖ ' + h(res.err) + '</div>';
+  } else {
+    o += '<div class="summary small">' + [
+      ['ช่วงวันที่', fmtDateTH(res.dateFrom) + ' – ' + fmtDateTH(res.dateTo), 'info'],
+      ['จับคู่ช่างได้', res.techList.length + ' คน', res.techList.length ? 'ok' : 'risk'],
+      ['วันหยุด (เลข 2)', res.offTotal + ' รายการ', 'warn'],
+      ['วันทำงาน (เลข 1)', res.workTotal + ' รายการ', 'ok']
+    ].map(x => '<div class="stat ' + x[2] + '"><span class="n" style="font-size:15px">' + x[1] + '</span><span class="l">' + h(x[0]) + '</span></div>').join('') + '</div>';
+
+    if (res.unmatched.length) {
+      o += '<div class="banner warn">⚠ ชื่อในไฟล์ที่ไม่ตรงกับรายชื่อช่างในระบบ (' + res.unmatched.length + ' รายการ): ' + res.unmatched.map(x => '<b>' + h(x) + '</b>').join(', ') + '</div>';
+    }
+    if (!res.techList.length) {
+      o += '<div class="banner risk">✖ ไม่พบชื่อช่างที่ตรงกับรายชื่อในตั้งค่า กรุณาตรวจสอบชื่อช่างในไฟล์</div>';
+    } else {
+      o += '<div class="tscroll" style="margin-top:8px"><table class="data"><thead><tr><th>ช่างในระบบ</th><th>วันทำงาน (1)</th><th>วันหยุด (2)</th><th>วันที่หยุด</th></tr></thead><tbody>';
+      res.techList.forEach(r => {
+        const offBadges = r.offDates.length
+          ? r.offDates.map(d => '<span class="pill warn" style="margin:1px 2px">' + fmtDateTH(d) + '</span>').join('')
+          : '<span class="muted">ไม่มีวันหยุด</span>';
+        o += '<tr><td><b>' + h(r.tech.name) + '</b></td><td class="num">' + r.workCount + ' วัน</td><td class="num"><b>' + r.offDates.length + ' วัน</b></td><td>' + offBadges + '</td></tr>';
+      });
+      o += '</tbody></table></div>';
+      o += '<p class="muted small" style="margin-top:8px">เมื่อกดยืนยัน: ช่องที่เป็น <b>เลข 2</b> จะถูกตั้งเป็นวันหยุด และช่องที่เป็น <b>เลข 1</b> จะถูกตั้งเป็นวันทำงาน (ยกเลิกวันหยุดเดิมถ้ามี) พร้อมจัดแพลนใหม่ให้อัตโนมัติสำหรับวันที่มีใบงานแล้ว</p>';
+    }
+  }
+  o += '</div><div class="mfoot">' + (!res.err && res.techList.length ? '<button type="button" class="btn primary" data-act="dayOffImportConfirm">✓ ยืนยันนำเข้าวันหยุด (' + res.offTotal + ' รายการ)</button>' : '') + '<button type="button" class="btn" data-act="closeModal">ยกเลิก</button></div>';
+  openModal(o, true);
+}
+function confirmDayOffImport() {
+  const P = dayOffPending;
+  if (!P || !P.parsed || P.parsed.err || !P.parsed.techList.length) { toast('ไม่มีข้อมูลวันหยุดสำหรับนำเข้า', 'err'); return; }
+  const res = P.parsed;
+  const affectedDates = new Set();
+  res.entries.forEach(it => {
+    if (it.off) {
+      S.dayOff[it.date] = S.dayOff[it.date] || {};
+      if (!S.dayOff[it.date][it.techId]) {
+        S.dayOff[it.date][it.techId] = true;
+        affectedDates.add(it.date);
+      }
+      // Remove any existing non-frozen assignment for this tech on this off date
+      const p = S.plans[it.date];
+      if (p && !isFrozen(p) && p.assign) {
+        Object.keys(p.assign).forEach(k => { if (p.assign[k].tech === it.techId) { delete p.assign[k]; affectedDates.add(it.date); } });
+      }
+    } else {
+      if (S.dayOff[it.date] && S.dayOff[it.date][it.techId]) {
+        delete S.dayOff[it.date][it.techId];
+        if (!Object.keys(S.dayOff[it.date]).length) delete S.dayOff[it.date];
+        affectedDates.add(it.date);
+      }
+    }
+  });
+  affectedDates.forEach(ds => {
+    if (jobsOn(ds).length && !(S.plans[ds] && isFrozen(S.plans[ds]))) {
+      replan(ds, 'อัปโหลดไฟล์วันหยุดช่าง');
+    }
+  });
+  save();
+  dayOffPending = null;
+  closeModal();
+  render();
+  scheduleSettingsSheetSync('อัปโหลดไฟล์วันหยุดช่าง', P.file + ' (' + res.techList.length + ' ช่าง, หยุด ' + res.offTotal + ' รายการ, ช่วง ' + res.dateFrom + ' ถึง ' + res.dateTo + ')');
+  toast('นำเข้าวันหยุดช่างเรียบร้อย: หยุด ' + res.offTotal + ' รายการ, ทำงาน ' + res.workTotal + ' รายการ (' + res.techList.length + ' ช่าง)', 'ok');
+}
+
 /* ===== Import preview ===== */
 async function handleFile(file, mode) {
   if (!file) return;
@@ -5557,6 +5908,8 @@ const ACT = {
   },
   addRange: () => { const id = $('rngTech').value, f = $('rngFrom').value, t = $('rngTo').value || f; if (!f) { toast('เลือกวันที่เริ่มต้น', 'err'); return; } if (t < f) { toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น', 'err'); return; } const dt = new Date(f + 'T00:00:00Z'); let n = 0; while (dt.toISOString().slice(0, 10) <= t && n < 366) { const ds = dt.toISOString().slice(0, 10); S.dayOff[ds] = S.dayOff[ds] || {}; S.dayOff[ds][id] = true; if (jobsOn(ds).length) replan(ds, 'วันหยุดช่างเปลี่ยน'); dt.setUTCDate(dt.getUTCDate() + 1); n++; } save(); render(); const tcRng = S.techs.find(x => x.id === id); scheduleSettingsSheetSync('เพิ่มช่วงวันหยุดช่าง', (tcRng ? tcRng.name : id) + ' (' + f + ' ถึง ' + t + ', ' + n + ' วัน)'); toast('เพิ่มวันหยุด ' + n + ' วัน', 'ok'); },
   rmOff: t => { const d = t.dataset.d, tid = t.dataset.t; if (S.dayOff[d]) { delete S.dayOff[d][tid]; if (!Object.keys(S.dayOff[d]).length) delete S.dayOff[d]; } if (jobsOn(d).length) replan(d, 'ยกเลิกวันหยุดช่าง'); save(); render(); const tcOff = S.techs.find(x => x.id === tid); scheduleSettingsSheetSync('ลบวันหยุดช่าง', (tcOff ? tcOff.name : tid) + ' วันที่ ' + d); },
+  dayOffUploadPick: () => { const el = $('dayOffFileIn'); if (el) el.click(); },
+  dayOffImportConfirm: () => confirmDayOffImport(),
   addExProv: () => { const v = $('exProv').value.trim(); if (!PROVINCES.has(v)) { toast('เลือกชื่อจังหวัดจากรายการ', 'err'); return; } S.settings._userEditedFilters = true; S.settings.excludeProvs = (S.settings.excludeProvs || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มจังหวัดที่ตัดงาน', 'เพิ่มจังหวัด: ' + v, 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
   saveBigTitles: () => { S.settings._userEditedFilters = true; S.settings.bigTitles = $('bigTitles').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไข Title ทีมใหญ่', 'บันทึก ' + S.settings.bigTitles.length + ' รายการ', 'บันทึกรายการ Title ทีมใหญ่แล้ว'); },
   saveExPkgs: () => { S.settings._userEditedFilters = true; S.settings.excludePkgs = $('exPkgs').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'บันทึก ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); },
@@ -5684,6 +6037,8 @@ document.addEventListener('change', e => {
   else if (c === 'partnerIncludeTech') { partnerIncludeTech = t.checked; render(); }
   else if (c === 'partnerJobCheck') { const k = t.dataset.k; if (!k) return; if (t.checked) partnerExcludedKeys.delete(k); else partnerExcludedKeys.add(k); render(); }
   else if (c === 'partnerSkipProfiles') { S.settings.partnerSkipProfiles = t.value.split('\n').map(x => x.trim()).filter(Boolean); save(); render(); toast('บันทึกรายการโปรไฟล์ที่ไม่ต้องแจ้ง Partner แล้ว', 'ok'); }
+  else if (c === 'dayOffSheet') { if (!dayOffPending) return; dayOffPending.si = +t.value; dayOffPending.year = null; showDayOffImportModal(); }
+  else if (c === 'dayOffYear') { if (!dayOffPending) return; const y = parseInt(t.value, 10); if (y >= 2000 && y <= 2100) { dayOffPending.year = y; showDayOffImportModal(); } }
 });
 let _qRenderTimer = null, _cpqTimer = null;
 document.addEventListener('input', e => {
@@ -5773,6 +6128,7 @@ async function init() {
   await loadState();
   { const v = $('ver'); if (v) v.textContent = 'v' + APP_VERSION + ' '; }
   $('fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f); });
+  if ($('dayOffFileIn')) $('dayOffFileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleDayOffFile(f); });
   $('restoreIn').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const o = JSON.parse(await f.text()); if (!o || !o.techs || !o.jobs || !o.plans) throw new Error('ไม่ใช่ไฟล์สำรองของโปรแกรมนี้'); ask('กู้คืนข้อมูลจากไฟล์สำรอง?', '<p>ข้อมูลปัจจุบันในเบราว์เซอร์จะถูกแทนที่ด้วยข้อมูลในไฟล์ ' + h(f.name) + ' (ใบงาน ' + Object.keys(o.jobs).length + ' รายการ)</p>', [{ label: 'กู้คืน', cls: 'primary', fn: () => { S = Object.assign(freshState(), o); S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings); S.settings._userEditedFilters = true; S.crossAll = true; undoStack.length = 0; save(); closeModal(); render(); scheduleSettingsSheetSync('กู้คืนจากไฟล์สำรอง', 'นำเข้าข้อมูลตั้งค่าจากไฟล์ ' + f.name); toast('กู้คืนข้อมูลแล้ว', 'ok'); } }, { label: 'ยกเลิก', fn: closeModal }]); }
