@@ -177,7 +177,7 @@ code { font-family: var(--mono); font-size: 12px; }
 
 /* ===== Unified Navigation Tabs with Coordinated Hover ===== */
 .tabs {
-  display: flex !important; flex-wrap: wrap !important; gap: 8px !important;
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important;
   padding: 6px 0 10px !important; border-bottom: 1px solid var(--line) !important;
 }
 .tabs button {
@@ -526,22 +526,30 @@ input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
 }
 .plan-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .tscroll { border: 1px solid var(--line); border-radius: 11px; overflow: auto; background: #ffffff; }
-table.plan { min-width: 1390px; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
-table.plan th, table.plan td { border: 0; border-right: 1px solid #eef2f6; border-bottom: 1px solid #eef2f6; padding: 8px; vertical-align: top; }
+table.plan { width: 100%; min-width: 1180px; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+table.plan th, table.plan td { border: 0; border-right: 1px solid #eef2f6; border-bottom: 1px solid #eef2f6; padding: 6px; vertical-align: top; }
 table.plan thead th {
   background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700;
-  padding: 11px 9px; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line);
+  padding: 9px 6px; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.plan thead th small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 1px;
 }
 table.plan thead th:first-child { left: 0; z-index: 4; }
 table.plan tbody tr:nth-child(even) { background: #fafbfc; }
 table.plan tbody tr:hover { background: #f8fafc; }
 th.c-name {
-  width: 205px; min-width: 205px; background: #f8fafc !important;
+  width: 168px; min-width: 168px; max-width: 176px; background: #f8fafc !important;
   position: sticky; left: 0; z-index: 1; box-shadow: 3px 0 7px rgba(15, 23, 42, 0.03);
 }
-table.plan tbody th.c-name { padding: 12px 10px; }
+table.plan tbody th.c-name { padding: 8px 8px; }
 .tn { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
-td.slot { width: 180px; min-width: 180px; height: 92px; background: #fafbfc; transition: background .15s; }
+td.slot { min-width: 215px; width: auto; height: 88px; background: #fafbfc; transition: background .15s; }
+th.c-zone, td.c-zone { width: 1%; min-width: 106px; max-width: 118px; padding: 6px 5px !important; font-size: 11px; }
+td.c-zone .zone-home { font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 108px; margin-bottom: 3px; }
+td.c-zone label { display: block; font-size: 10.5px; line-height: 1.25; }
+td.c-zone select { width: 100%; max-width: 108px; min-height: 26px; padding: 2px 14px 2px 5px; font-size: 11px; border-radius: 6px; margin-top: 2px; text-overflow: ellipsis; }
+th.c-stat, td.c-stat, th.c-cnt, td.c-cnt, th.c-chk, td.c-chk { width: 1%; white-space: nowrap; padding: 6px 4px !important; text-align: center; font-size: 11px; }
+td.c-stat .pill, td.c-chk .pill { padding: 2px 6px; font-size: 10.5px; }
+td.c-cnt small { font-size: 10px; line-height: 1.25; }
 td.slot:hover { background: #f1f5f9; }
 td.slot.off { background: #334155; color: #ffffff; text-align: center; vertical-align: middle; }
 td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #eef2ff; }
@@ -549,19 +557,20 @@ td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #e
 /* Job Chips */
 .chip {
   position: relative;
-  display: flex; gap: 5px; border: 1px solid; border-radius: 8px; padding: 6px 32px 6px 8px;
+  display: flex; gap: 4px; border: 1px solid; border-radius: 8px; padding: 6px 30px 6px 7px;
   margin-bottom: 5px; cursor: grab; font-size: 11.5px; line-height: 1.4;
   align-items: flex-start; flex-wrap: wrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
 }
 .chip:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08); }
-.chip .ct { font-family: var(--mono); font-size: 11.5px; font-weight: 600; flex: 1 1 100px; }
-.chip i { font-style: normal; font-weight: 700; }
+.chip .chip-top { display: flex; align-items: baseline; gap: 4px; flex: 0 0 100%; white-space: nowrap; }
+.chip .ct { font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; letter-spacing: -0.015em; }
+.chip i { font-style: normal; font-weight: 700; flex-shrink: 0; }
 .chip.lv-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
 .chip.lv-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
 .chip.lv-risk { background: var(--risk-bg); color: var(--risk-fg); border-color: var(--risk-line); }
 .chip .tag { border-radius: 99px; padding: 1px 6px; font-size: 10px; background: rgba(255, 255, 255, 0.65); border: 1px solid currentColor; }
-.chip .cl { display: inline-block; border-radius: 3px; cursor: pointer; }
+.chip .cl { display: inline-block; border-radius: 3px; cursor: pointer; white-space: nowrap; }
 .chip .cl:hover { text-decoration: underline; }
 .chip .dist { flex-basis: 100%; font-size: 10.5px; opacity: 0.85; }
 .chip.new-upload { border: 2px solid #2563eb !important; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); background: #eff6ff !important; }
@@ -694,8 +703,8 @@ td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #e
 
 /* Real Map styling */
 .real-map-wrapper {
-  position: relative; z-index: 1; isolation: isolate; width: 100%; height: 600px; border-radius: 14px; overflow: hidden;
-  border: 1px solid var(--line); box-shadow: var(--shadow); background: #f8fafc; margin-bottom: 16px;
+  position: relative; z-index: 1; isolation: isolate; width: 100%; height: calc(100vh - 215px); min-height: 560px; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line); box-shadow: var(--shadow); background: #f8fafc; margin-bottom: 0;
 }
 .real-map-container { width: 100%; height: 100%; }
 .real-map-loading {
@@ -705,7 +714,7 @@ td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #e
 }
 .real-map-toolbar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  margin: 12px 0 10px; padding: 10px 14px; background: #ffffff; border: 1px solid var(--line);
+  margin: 0 0 8px; padding: 7px 12px; background: #ffffff; border: 1px solid var(--line);
   border-radius: 12px; box-shadow: var(--shadow-sm);
 }
 .quick-district { margin: 6px 0; display: flex; align-items: center; gap: 6px; background: var(--panel); padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; }
@@ -3348,10 +3357,10 @@ function renderTabs(a) {
   const T = [
     ['plan', 'แพลนช่าง'],
     ['partner', 'แจ้ง PartNer'],
-    ['unassigned', 'งานที่จัดไม่ได้ (' + (a ? a.unassigned.length : 0) + ')'],
-    ['review', 'รอตรวจสอบ (' + (a ? a.review.length : 0) + ')'],
+
+
     ['map', 'แผนที่เส้นทาง'],
-    ['settings', 'ตั้งค่า / สำรองข้อมูล'],
+
     ['reset', 'ลบข้อมูลทั้งหมด']
   ];
   const btns = T.map(([k, l]) => {
@@ -3365,13 +3374,14 @@ function renderTabs(a) {
     '<span class="online-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>' +
     '<span class="online-num" id="onlineUserCount">' + n + '</span>' +
   '</div>';
-  $('tabs').innerHTML = btns + badge;
+  const settingsBtn = '<button role="tab" aria-selected="' + (tab === 'settings') + '" class="' + (tab === 'settings' ? 'on' : '') + '" data-act="tab" data-tab="settings">ตั้งค่า</button>';
+  $('tabs').innerHTML = btns + badge + settingsBtn;
 }
 
 /* ===== Main render ===== */
 function render() {
   try {
-    if (tab === 'travel') tab = 'plan';
+    if (tab === 'travel' || tab === 'unassigned' || tab === 'review') tab = 'plan';
     const d = curDate(); const a = d ? analyze(d) : null;
     renderHeader(a); renderTabs(a);
     let html = '';
@@ -3533,7 +3543,7 @@ function chipHtml(e, a, locked) {
     ? 'ช่างคนนี้ถูกล็อกทั้งแถวอยู่ (ปลดล็อกที่แถวช่าง)'
     : (cardLocked ? 'ปลดล็อกการ์ดงานนี้ (กำลังล็อกอยู่)' : 'ล็อกการ์ดงานนี้ (ไม่ให้ย้ายหรือจัดใหม่อัตโนมัติ)');
   const lockBtn = '<button type="button" class="chip-lock-btn ' + (anyLocked ? 'is-locked' : 'is-unlocked') + '" data-act="cardLock" data-k="' + h(e.u.jobs[0].key) + '" aria-pressed="' + anyLocked + '" aria-label="' + h(lockBtnTitle) + '" title="' + h(lockBtnTitle) + '" draggable="false">' + (anyLocked ? LOCK_SVG_LOCKED : LOCK_SVG_UNLOCKED) + '</button>';
-  return '<div class="chip lv-' + e.level + (isNewUpload ? ' new-upload' : '') + (locked ? ' chip-locked' : cardLocked ? ' card-locked' : '') + q + '" draggable="' + canDrag + '" data-key="' + h(e.u.jobs[0].key) + '" data-act="job" data-k="' + h(e.u.jobs[0].key) + '" data-locked="' + (anyLocked ? '1' : '0') + '" title="' + h((isNewUpload ? 'งานใหม่จากไฟล์ดิบที่อัปโหลดล่าสุด\n' : '') + tip) + '" tabindex="0" role="button" aria-label="' + h(txt.join(' ; ')) + (anyLocked ? ' 🔒 ล็อกงาน' : '') + ' สถานะ ' + LV_TXT[e.level] + (isNewUpload ? ' งานใหม่จากไฟล์อัปโหลด' : '') + '">' + lockBtn + '<i aria-hidden="true">' + (anyLocked ? '🔒' : LV_ICON[e.level]) + '</i><span class="ct">' + txt.map((x, i) => { const hx = h(x).replace(/\//g, '/<wbr>'); return e.u.jobs.length > 1 && e.u.jobs[i] ? '<span class="cl" data-act="job" data-k="' + h(e.u.jobs[i].key) + '" title="กดดูรายละเอียดเฉพาะใบนี้">' + hx + '</span>' : hx; }).join('<br>') + '</span>' + distLine(e, a) + (locked ? '<small class="tag tag-locked">🔒 ล็อก</small>' : '') + (isNewUpload ? '<small class="tag new-upload-tag">งานใหม่</small>' : '') + (e.manual ? '<small class="tag">ผู้ใช้จัด</small>' : '') + (e.double ? '<small class="tag">Double-Up</small>' : '') + '</div>';
+  return '<div class="chip lv-' + e.level + (isNewUpload ? ' new-upload' : '') + (locked ? ' chip-locked' : cardLocked ? ' card-locked' : '') + q + '" draggable="' + canDrag + '" data-key="' + h(e.u.jobs[0].key) + '" data-act="job" data-k="' + h(e.u.jobs[0].key) + '" data-locked="' + (anyLocked ? '1' : '0') + '" title="' + h((isNewUpload ? 'งานใหม่จากไฟล์ดิบที่อัปโหลดล่าสุด\n' : '') + tip) + '" tabindex="0" role="button" aria-label="' + h(txt.join(' ; ')) + (anyLocked ? ' 🔒 ล็อกงาน' : '') + ' สถานะ ' + LV_TXT[e.level] + (isNewUpload ? ' งานใหม่จากไฟล์อัปโหลด' : '') + '">' + lockBtn + '<div class="chip-top"><i aria-hidden="true">' + (anyLocked ? '🔒' : LV_ICON[e.level]) + '</i><span class="ct">' + txt.map((x, i) => { const hx = h(x); return e.u.jobs.length > 1 && e.u.jobs[i] ? '<span class="cl" data-act="job" data-k="' + h(e.u.jobs[i].key) + '" title="กดดูรายละเอียดเฉพาะใบนี้">' + hx + '</span>' : hx; }).join('<br>') + '</span></div>' + distLine(e, a) + (locked ? '<small class="tag tag-locked">🔒 ล็อก</small>' : '') + (isNewUpload ? '<small class="tag new-upload-tag">งานใหม่</small>' : '') + (e.manual ? '<small class="tag">ผู้ใช้จัด</small>' : '') + (e.double ? '<small class="tag">Double-Up</small>' : '') + '</div>';
 }
 function gmapBtn(a, tid) {
   const pts = a.perTech[tid].list.filter(e => e.u.coord).map(e => ({ lat: e.u.coord.lat, lon: e.u.coord.lon }));
@@ -3553,7 +3563,7 @@ function tableHtml(a) {
             : '<span class="pill off" title="ยังไม่มีช่างที่แพลนครบ ' + goal + ' งาน">ยังไม่มีช่างครบ ' + goal + ' งาน (0/' + workingTechs + ' คน)</span>'))
     : '';
   let t = '<section class="plan-wrap"><div class="plan-head"><div><h2 class="ptitle">' + h(APP_TITLE) + '</h2><div class="muted">แพลนวันที่ ' + fmtDateTH(a.date) + ' · ' + pill(STATUS_CLS[st], STATUS_TXT[st]) + '</div></div>' + (planFullSummary ? '<div>' + planFullSummary + '</div>' : '') + '</div>';
-  t += '<div class="tscroll"><table class="plan"><thead><tr><th class="c-name">ช่าง</th>' + SLOTS.map(s => '<th>Slot ' + s.n + '<small>' + s.label + '</small></th>').join('') + '<th>เขตเริ่มงานช่าง</th><th>สถานะ</th><th>จำนวนงาน</th><th>ตรวจสอบ</th></tr></thead><tbody>';
+  t += '<div class="tscroll"><table class="plan"><thead><tr><th class="c-name">ช่าง</th>' + SLOTS.map(s => '<th>Slot ' + s.n + '<small>' + s.label + '</small></th>').join('') + '<th class="c-zone">เขตเริ่มงาน</th><th class="c-stat">สถานะ</th><th class="c-cnt">จำนวนงาน</th><th class="c-chk">ตรวจสอบ</th></tr></thead><tbody>';
   a.techs.forEach(tc => {
     const off = !!a.off[tc.id], pt = a.perTech[tc.id];
     const locked = isTechLocked(a.date, tc.id);
@@ -3576,18 +3586,19 @@ function tableHtml(a) {
         t += '<td class="slot locked" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, true)).join('') : '<div class="slot-locked-ind" title="ช่างคนนี้ล็อกงานแล้ว">🔒 ล็อก</div>') + '</td>';
         return;
       }
-      t += '<td class="slot" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, false)).join('') + ((S.settings.doubleSlots || []).includes(s.n) && pt && pt.units < S.settings.maxHouses ? '<button class="btn tiny dblbtn" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="แนะนำงานที่ใกล้กันเพื่อเบิ้ลใน Slot นี้ ไม่ใส่ให้เอง">＋ แนะนำงานเบิ้ล</button>' : '') : ((a.ghosts[tc.id] || {})[s.n] || []).map(g => '<button class="ghost" data-act="restoreRemoved" data-k="' + h(g.jobs[0].key) + '" data-t="' + h(tc.id) + '" data-s="' + s.n + '" title="นำกลับเข้าแพลน">⊘ นำออก ' + h(g.jobs[0].access) + ' ↩</button>').join('') + '<button class="addbtn" data-act="cellPick" data-t="' + tc.id + '" data-s="' + s.n + '" aria-label="เพิ่มงานให้ ' + h(tc.name) + ' Slot ' + s.n + '">＋</button>') + '</td>';
+      t += '<td class="slot" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, false)).join('') + ((S.settings.doubleSlots || []).includes(s.n) ? '<button class="btn tiny dblbtn" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="' + (pt && pt.units >= S.settings.maxHouses ? 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลเพิ่มแบบ Manual (ช่างมีงานครบ ' + S.settings.maxHouses + ' งานแล้ว)' : 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลใน Slot นี้ ไม่ใส่ให้เอง') + '">＋ แนะนำงานเบิ้ล</button>' : '') : ((a.ghosts[tc.id] || {})[s.n] || []).map(g => '<button class="ghost" data-act="restoreRemoved" data-k="' + h(g.jobs[0].key) + '" data-t="' + h(tc.id) + '" data-s="' + s.n + '" title="นำกลับเข้าแพลน">⊘ นำออก ' + h(g.jobs[0].access) + ' ↩</button>').join('') + '<button class="addbtn" data-act="cellPick" data-t="' + tc.id + '" data-s="' + s.n + '" aria-label="เพิ่มงานให้ ' + h(tc.name) + ' Slot ' + s.n + '">＋</button>') + '</td>';
     });
     const warn = pt ? pt.list.filter(e => e.level === 'warn').length : 0, risk = pt ? pt.list.filter(e => e.level === 'risk').length : 0;
     const rk = routeKm(a, tc.id);
     const rkHtml = rk
       ? (rk.roadKm != null
-          ? '<br><small class="muted" title="ระยะทางและเวลาขับรถจริงจาก Google Maps">เส้นทางรวม ' + rk.roadKm.toFixed(1) + ' กม. (~' + Math.round(rk.roadMin || 0) + ' น.)</small>'
-          : '<br><small class="muted" title="ระยะเส้นตรง">เส้นทางรวม ' + rk.directKm.toFixed(1) + ' กม.</small>')
+          ? '<br><small class="muted" title="เส้นทางรวมจริงจาก Google Maps: ' + rk.roadKm.toFixed(1) + ' กม. (~' + Math.round(rk.roadMin || 0) + ' นาที)">' + rk.roadKm.toFixed(1) + ' กม.<br>(~' + Math.round(rk.roadMin || 0) + ' น.)</small>'
+          : '<br><small class="muted" title="เส้นทางรวมเส้นตรง: ' + rk.directKm.toFixed(1) + ' กม.">' + rk.directKm.toFixed(1) + ' กม.</small>')
       : '';
-    const statusPillHtml = off ? pill('off', 'หยุด', '■') : (isFull ? pill('full', isOver ? 'ครบ ' + goal + ' งาน (' + jobCount + ')' : 'ครบ ' + goal + ' งาน', '✓') : pill('ok', 'ทำงาน', '✓'));
-    const countHtml = off ? '-' : '<span class="job-quota' + (isFull ? ' is-full' : '') + '">' + jobCount + '<small class="muted">/' + goal + '</small></span>' + (pt.units !== jobCount ? ' <small>(' + pt.units + ' จุด)</small>' : '') + rkHtml;
-    t += '<td class="zone">' + (off ? h(tc.homeZone || tc.zone) : '<div>ประจำ: ' + h(tc.homeZone || tc.zone) + (techHomeCoord(tc) ? ' <small title="ระยะงานแรกคำนวณจริงจากพิกัดบ้านช่าง">📍พิกัดบ้าน</small>' : '') + '</div><label class="small muted">งานแรกวันนี้ <select data-chg="startPick" data-t="' + tc.id + '" aria-label="เลือกเขตงานแรกของ ' + h(tc.name) + '"><option value="">ใช้เขตประจำ</option>' + pickChoices(a.date, tc, distCounts).map(c => '<option value="' + h(c.d) + '"' + (tc.picked && tc.zone === c.d ? ' selected' : '') + '>' + h(c.d) + ' (' + c.n + ' งาน' + (c.km != null ? ', ห่างเขตประจำ ~' + c.km.toFixed(0) + ' กม.' : '') + ')</option>').join('') + '</select></label>') + '</td><td>' + statusPillHtml + '</td><td class="num">' + countHtml + '</td><td>' + (off ? '-' : risk ? pill('risk', 'เสี่ยง ' + risk, '✖') + (warn ? ' ' + pill('warn', warn, '⚠') : '') : warn ? pill('warn', 'รอตรวจ ' + warn, '⚠') : jobCount ? pill('ok', 'ผ่าน', '✓') : '<span class="muted">ว่าง</span>') + '</td></tr>';
+    const statusPillHtml = off ? pill('off', 'หยุด', '■') : (isFull ? pill('full', isOver ? 'ครบ ' + goal + ' (' + jobCount + ')' : 'ครบ ' + goal + ' งาน', '✓') : pill('ok', 'ทำงาน', '✓'));
+    const countHtml = off ? '-' : '<span class="job-quota' + (isFull ? ' is-full' : '') + '">' + jobCount + '<small class="muted">/' + goal + '</small></span>' + (pt.units !== jobCount ? '<br><small>(' + pt.units + ' จุด)</small>' : '') + rkHtml;
+    const homeTitle = 'ประจำ: ' + (tc.homeZone || tc.zone) + (techHomeCoord(tc) ? ' (คำนวณระยะงานแรกจากพิกัดบ้านช่าง)' : '');
+    t += '<td class="zone c-zone">' + (off ? '<div class="zone-home" title="' + h(tc.homeZone || tc.zone) + '">' + h(tc.homeZone || tc.zone) + '</div>' : '<div class="zone-home" title="' + h(homeTitle) + '">' + h(tc.homeZone || tc.zone) + (techHomeCoord(tc) ? ' 📍' : '') + '</div><label class="small muted">งานแรก<select data-chg="startPick" data-t="' + tc.id + '" aria-label="เลือกเขตงานแรกของ ' + h(tc.name) + '"><option value="">ใช้เขตประจำ</option>' + pickChoices(a.date, tc, distCounts).map(c => '<option value="' + h(c.d) + '"' + (tc.picked && tc.zone === c.d ? ' selected' : '') + '>' + h(c.d) + ' (' + c.n + ' งาน' + (c.km != null ? ', ห่างเขตประจำ ~' + c.km.toFixed(0) + ' กม.' : '') + ')</option>').join('') + '</select></label>') + '</td><td class="c-stat">' + statusPillHtml + '</td><td class="num c-cnt">' + countHtml + '</td><td class="c-chk">' + (off ? '-' : risk ? pill('risk', 'เสี่ยง ' + risk, '✖') + (warn ? ' ' + pill('warn', warn, '⚠') : '') : warn ? pill('warn', 'รอตรวจ ' + warn, '⚠') : jobCount ? pill('ok', 'ผ่าน', '✓') : '<span class="muted">ว่าง</span>') + '</td></tr>';
   });
   t += '</tbody></table></div><p class="legend muted">ช่องดำ ■ = ช่างหยุด · แถบเขียว "✓ ครบ ' + goal + ' งาน" = แพลนงานครบตามเป้าแล้ว · ✓ เขียว = ผ่านกฎที่ตรวจได้ · ⚠ เหลือง = รอตรวจสอบ · ✖ แดง = เสี่ยง/ผิดกฎ · ช่องเทา = ว่าง (ไม่มีงานสมมติ) · ลากงานจากรายการด้านล่างมาวางที่ช่อง หรือกด ＋ ที่ช่องว่าง · กดที่งานเพื่อดูรายละเอียด</p></section>';
   return t;
@@ -4387,8 +4398,8 @@ function viewMap(a) {
     svg += '<g transform="translate(' + (M - 20) + ',' + (H - 22) + ')"><line x1="0" y1="0" x2="' + km5.toFixed(1) + '" y2="0" class="scale"/><text x="0" y="-5" class="scalet">5 กม. (มาตราส่วน)</text></g><text x="' + (W - 30) + '" y="26" class="scalet" text-anchor="middle">▲ เหนือ</text></svg>';
   }
 
-  let o = '<section><h2>🗺️ แผนที่เส้นทางช่าง (ภาพแผนที่จริง)</h2>';
-  o += '<p class="muted" style="margin-top:-6px;margin-bottom:12px">แสดงพิกัดงานจริงและเส้นทางการขับรถจริงบนแผนที่ภูมิศาสตร์ ถนนสายจริง และภาพถ่ายดาวเทียม</p>';
+  let o = '<section style="margin-top:4px">';
+
   
   // Toolbar
   o += '<div class="real-map-toolbar">';
@@ -4403,7 +4414,7 @@ function viewMap(a) {
   o += '<button class="btn small ' + (realMapLayer === 'satellite' ? 'primary' : '') + '" data-act="mapSetLayer" data-layer="satellite">🛰️ ภาพดาวเทียม</button>';
   o += '<button class="btn small ' + (realMapTraffic ? 'on' : '') + '" data-act="mapToggleTraffic">🚦 ' + (realMapTraffic ? 'ปิดจราจร' : 'สภาพจราจร') + '</button>';
   o += '<button class="btn small" data-act="mapFitBounds" title="ซูมพอดีทุกจุดงาน">🎯 พอดีทุกจุดงาน</button>';
-  o += '<button class="btn primary small" data-act="calcRealRoutes"' + (isCalculatingRoutes ? ' disabled' : '') + '>' + (isCalculatingRoutes ? '⏳ กำลังคำนวณ...' : '🚗 คำนวณเส้นทางจริง') + '</button>';
+  o += '<button class="btn primary small" data-act="calcRealRoutes"' + (isCalculatingRoutes ? ' disabled' : '') + '>' + (isCalculatingRoutes ? '⏳ กำลังคำนวณ...' : '🚗 คำนวณเส้นทางจริง') + '</button><button class="btn small" data-act="exportMyMaps" title="ส่งออก CSV สำหรับ Google My Maps">📤 My Maps CSV</button>';
   o += '</div></div>';
 
   // Real Map container
@@ -4413,40 +4424,9 @@ function viewMap(a) {
   o += '</div>';
 
   // SVG schematic container
-  o += '<div id="svgMapWrapper" style="display:' + (realMapMode === 'svg' ? 'block' : 'none') + ';margin-bottom:16px;">' + svg + '</div>';
-
-  // Technician table
-  o += '<div class="tscroll"><table class="data"><thead><tr><th>#</th><th>ช่าง</th><th>แสดง</th><th>จุด</th><th>ลำดับงานและระยะห่างแต่ละช่วง</th><th>ระยะทางรวม</th><th>Google Maps</th></tr></thead><tbody>' + routes.map(r => {
-    const off = a.off[r.t.id]; const L = a.perTech[r.t.id].list;
-    const seq = L.map((e, i) => {
-      let arrow = '';
-      if (i === 0) {
-        const zi = homeToJobDistInfo(r.t, e.u);
-        if (zi && zi.real) {
-          arrow = '<span class="ok" title="จาก' + (zi.hasHome ? 'บ้านช่าง' : 'เขตเริ่มงาน') + '">⌂ ' + (zi.hasHome ? 'บ้านช่าง' : h(r.t.zone || 'เขต')) + ' → ' + zi.km.toFixed(1) + ' กม. (~' + Math.round(zi.min) + ' น.) →</span> ';
-        }
-      }
-      if (i && e.prev) {
-        if (e.prev.real && e.prev.roadKm != null) {
-          arrow = ' <span class="ok" title="เวลาขับรถจริง ~' + Math.round(e.prev.roadMin) + ' นาที">→ ' + e.prev.roadKm.toFixed(1) + ' กม. (~' + Math.round(e.prev.roadMin) + ' น.) →</span> ';
-        } else {
-          arrow = ' <span class="muted">→ ' + (e.prev.d == null ? '? กม.' : e.prev.d.toFixed(1) + ' กม.') + ' →</span> ';
-        }
-      }
-      return arrow + '<b>S' + e.slot + '</b> ' + h(e.u.jobs[0].access) + ' <small>' + h(e.u.district || '') + '</small>';
-    }).join('');
-    const kmInfo = routeKm(a, r.t.id);
-    const kmDisplay = kmInfo
-      ? (kmInfo.roadKm != null
-          ? '<b>' + kmInfo.roadKm.toFixed(1) + ' กม.</b> ' + pill('ok', 'ถนนจริง', '🛣️') + '<br><small class="muted">ขับ ~' + Math.round(kmInfo.roadMin) + ' นาที (เส้นตรง ' + kmInfo.directKm.toFixed(1) + ' กม.)</small>'
-          : '<b>' + kmInfo.directKm.toFixed(1) + ' กม.</b> <small class="muted">(เส้นตรง)</small>')
-      : '-';
-    const link = gmapsLink(r.pts); 
-    return '<tr><td><span class="sw" style="background:' + r.color + '"></span> ' + (r.i + 1) + '</td><td>' + h(r.t.name) + '</td><td>' + (off ? pill('off', 'หยุด', '■') : '<label><input type="checkbox" data-chg="maptog" data-t="' + r.t.id + '"' + (mapHidden[r.t.id] ? '' : ' checked') + '> แสดง</label>') + '</td><td class="num">' + L.length + (r.nocoord ? ' <small class="bad">(ไม่มีพิกัด ' + r.nocoord + ')</small>' : '') + '</td><td>' + (seq || '<span class="muted">ไม่มีงาน</span>') + '</td><td class="num">' + kmDisplay + '</td><td>' + (link ? '<a class="btn small" href="' + link + '" target="_blank" rel="noopener">เปิดเส้นทางใน Google Maps ↗</a>' + (r.pts.length > 11 ? '<br><small class="muted">แสดงเฉพาะ 11 จุดแรก</small>' : '') : '-') + '</td></tr>';
-  }).join('') + '</tbody></table></div>';
-  o += '<p class="muted small">ปุ่ม Google Maps จะเปิดหน้าใหม่ของ Google พร้อมพิกัดลูกค้าของช่างคนนั้นเพื่อนำทางจริง</p>';
-  o += '<h3>ดูช่างทุกคนรวมกันใน Google Maps</h3><p class="muted">ส่งออกไฟล์ CSV แล้วนำเข้าที่ <b>Google My Maps</b> (mymaps.google.com) เพื่อดูหมุดทุกงานบนแผนที่จริง</p><p><button class="btn primary" data-act="exportMyMaps">ส่งออก CSV สำหรับ Google My Maps</button></p></section>';
+  o += '<div id="svgMapWrapper" style="display:' + (realMapMode === 'svg' ? 'block' : 'none') + ';margin-bottom:0;">' + svg + '</div></section>';
   return o;
+
 }
 
 async function mountGoogleMaps(container, allPoints, routes, unassigned, a) {
@@ -5092,7 +5072,7 @@ async function loadDblSuggestRealRoutes(ctx) {
 function dblSuggestModal(techId, slot) {
   const d = curDate(), a = analyze(d); const t = a.techById[techId];
   if (isTechLocked(d, techId)) { toast('ช่างคนนี้ถูกล็อกงานแล้ว (🔒) ไม่สามารถเพิ่มงานได้ ปลดล็อกก่อน', 'err'); return; }
-  if (a.perTech[techId] && a.perTech[techId].units >= S.settings.maxHouses) { toast('ช่างคนนี้มีงานครบ ' + S.settings.maxHouses + ' งานแล้ว ไม่แนะนำงานเพิ่ม', 'warn'); return; }
+  // อนุญาตเปิดแนะนำงานเบิ้ลได้แม้ช่างมีงานครบ 5 งานแล้ว เพื่อให้ผู้ใช้เพิ่มงานแบบ Manual ได้
   const cell = (a.cells[techId] || {})[slot] || [];
   const refs = cell.filter(e => e.u.coord);
   const dk = S.settings.doubleKm;
@@ -5104,7 +5084,7 @@ function dblSuggestModal(techId, slot) {
   const statusHtml = cands.length
     ? '<div id="dblStatus" style="margin:6px 0 8px"><span class="pill info">⏳ กำลังคำนวณระยะทางจริงตามถนนจากงานในช่องและงานต่อเนื่องในแพลน (' + cands.length + ' งาน)...</span></div>'
     : '';
-  const body = '<p class="muted">งานของ <b>' + h(t.name) + '</b> ใน Slot ' + slot + ': <code>' + h(cell.map(e => e.u.jobs[0].access).join(', ')) + '</code><br>แสดงงานที่ยังไม่จัด เวลานัดตรง Slot นี้ และคำนวณระยะทางขับรถจริงทั้งใน Slot เดียวกันและงานต่อเนื่องกันในแพลน (ยังไม่ได้ตรวจฝั่งแม่น้ำ/กฎคลอง) ยังไม่ใส่ลงแพลน ต้องกดเลือกเอง</p>' + (full ? '<div class="banner warn">ช่างคนนี้มีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว ถ้าเลือกจะเกินเกณฑ์ (ขึ้นเตือน)</div>' : '') + statusHtml + '<div id="dblList">' + renderDblSuggestList(dblCtx) + '</div>';
+  const body = '<p class="muted">งานของ <b>' + h(t.name) + '</b> ใน Slot ' + slot + ': <code>' + h(cell.map(e => e.u.jobs[0].access).join(', ')) + '</code><br>แสดงงานที่ยังไม่จัด เวลานัดตรง Slot นี้ และคำนวณระยะทางขับรถจริงทั้งใน Slot เดียวกันและงานต่อเนื่องกันในแพลน (ยังไม่ได้ตรวจฝั่งแม่น้ำ/กฎคลอง) ยังไม่ใส่ลงแพลน ต้องกดเลือกเอง</p>' + (full ? '<div class="banner warn">ช่างคนนี้มีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว (ปัจจุบัน ' + a.perTech[techId].units + ' หลัง) — หากเลือกเพิ่มแบบ Manual จะเกินเกณฑ์และขึ้นเตือน</div>' : '') + statusHtml + '<div id="dblList">' + renderDblSuggestList(dblCtx) + '</div>';
   openModal('<h2>แนะนำงานเบิ้ล · ' + h(t.name) + ' · Slot ' + slot + '</h2><div class="mbody">' + body + '</div>');
   if (cands.length) loadDblSuggestRealRoutes(dblCtx);
 }
@@ -6096,7 +6076,7 @@ function _tabDisplayName(t) {
     unassigned: "งานที่จัดไม่ได้",
     review: "รอตรวจสอบ",
     map: "แผนที่เส้นทาง",
-    settings: "ตั้งค่า / สำรองข้อมูล"
+    settings: "ตั้งค่า"
   };
   return m[t] || t || "-";
 }
