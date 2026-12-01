@@ -4046,8 +4046,9 @@ function viewSettings() {
   o += '<div class="chks" style="padding:12px 14px;background:#faf8fd;border:1px solid #ede7f4;border-radius:12px">' + (d ? S.techs.filter(t => t.active).map(t => '<label style="font-weight:600;color:#1e293b"><input type="checkbox" id="do_' + t.id + '" data-chg="dayoff" data-t="' + t.id + '"' + ((S.dayOff[d] || {})[t.id] ? ' checked' : '') + '> ' + h(t.name) + '</label>').join('') : '<span class="muted">เลือกวันที่ก่อน</span>') + '</div>';
   o += '<div style="margin-top:16px"><b style="font-size:13.5px;color:#1e1b4b">กำหนดหยุดเป็นช่วงวัน:</b>';
   o += '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><select id="rngTech">' + S.techs.filter(t => t.active).map(t => '<option value="' + t.id + '">' + h(t.name) + '</option>').join('') + '</select><label style="display:inline-flex;align-items:center;gap:6px;font-size:13px">ตั้งแต่ <input type="date" id="rngFrom"></label><label style="display:inline-flex;align-items:center;gap:6px;font-size:13px">ถึง <input type="date" id="rngTo"></label><button class="btn" data-act="addRange">เพิ่มวันหยุด</button></div></div>';
+  if (typeof _lastPruneDayOffDate !== 'undefined' && _lastPruneDayOffDate !== todayLocalISO()) prunePastDayOff({ save: true, sync: true });
   const allOff = []; Object.keys(S.dayOff).sort().forEach(dt => Object.keys(S.dayOff[dt]).forEach(tid => { const t = S.techs.find(x => x.id === tid); if (t) allOff.push({ dt, t }); }));
-  o += '<div style="margin-top:16px"><b style="font-size:13.5px;color:#1e1b4b">วันหยุดที่บันทึกไว้ในระบบ (' + allOff.length + ' รายการ):</b>';
+  o += '<div style="margin-top:16px"><b style="font-size:13.5px;color:#1e1b4b">วันหยุดที่บันทึกไว้ในระบบ (' + allOff.length + ' รายการ):</b> <span class="muted small">(ลบวันที่ผ่านมาแล้วอัตโนมัติ)</span>';
   o += (allOff.length ? '<ul class="chiplist" style="margin-top:8px">' + allOff.map(x => '<li>' + fmtDateTH(x.dt) + ' — ' + h(x.t.name) + ' <button class="btn tiny" data-act="rmOff" data-d="' + x.dt + '" data-t="' + x.t.id + '">ลบ</button></li>').join('') + '</ul>' : '<p class="muted small" style="margin-top:6px">ยังไม่มีวันหยุดที่บันทึกไว้</p>');
   o += '</div></div>';
 
@@ -5190,6 +5191,50 @@ function tryAssign(key, techId, slot) {
   closeModal(); afterAssign(date, key, res);
 }
 
+/* ===== Auto-prune past technician days off (before local today) ===== */
+let _lastPruneDayOffDate = null;
+function todayLocalISO() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+function prunePastDayOff(opts) {
+  opts = opts || {};
+  const today = opts.today || todayLocalISO();
+  _lastPruneDayOffDate = today;
+  if (!S || !S.dayOff || typeof S.dayOff !== 'object') return { removedDates: [], removedEntries: 0 };
+  const removedDates = [];
+  let removedEntries = 0;
+  Object.keys(S.dayOff).forEach(dt => {
+    const bucket = S.dayOff[dt];
+    if (!bucket || typeof bucket !== 'object' || !Object.keys(bucket).length) {
+      delete S.dayOff[dt];
+      return;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && dt < today) {
+      removedEntries += Object.keys(bucket).length;
+      removedDates.push(dt);
+      delete S.dayOff[dt];
+    }
+  });
+  removedDates.sort();
+  if (removedEntries > 0) {
+    if (opts.save !== false) save();
+    if (opts.sync && typeof scheduleSettingsSheetSync === 'function') {
+      scheduleSettingsSheetSync(
+        'ลบวันหยุดช่างวันที่ผ่านมาแล้วอัตโนมัติ',
+        'ลบ ' + removedEntries + ' รายการ (' + removedDates.length + ' วัน, ก่อนวันที่ ' + today + ')'
+      );
+    }
+  }
+  return { removedDates, removedEntries };
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S && _lastPruneDayOffDate && _lastPruneDayOffDate !== todayLocalISO()) {
+    const pr = prunePastDayOff({ save: true, sync: true });
+    if (pr.removedEntries > 0) render();
+  }
+});
+
 /* ===== Technician Day-Off Excel/CSV Import (2 = หยุด, 1 = ทำงาน) ===== */
 let dayOffPending = null;
 function _excelSerialToYMD(n) {
@@ -5463,6 +5508,9 @@ function showDayOffImportModal() {
   const sh = P.sheets[P.si] || P.sheets[0];
   const res = parseDayOffSheet(sh.rows, P.file, P.year);
   P.parsed = res;
+  const today = todayLocalISO();
+  const futureOffTotal = res.err ? 0 : res.entries.filter(e => e.off && e.date >= today).length;
+  const pastOffTotal = res.err ? 0 : (res.offTotal - futureOffTotal);
   let o = '<h2>📅 ตรวจสอบไฟล์วันหยุดช่างก่อนนำเข้า</h2><div class="mbody">';
   o += '<div class="row" style="margin-top:0;gap:10px;justify-content:space-between">';
   o += '<div><b>' + h(P.file) + '</b>' + (P.sheets.length > 1 ? ' · ชีต <select data-chg="dayOffSheet">' + P.sheets.map((s, i) => '<option value="' + i + '"' + (i === P.si ? ' selected' : '') + '>' + h(s.name) + '</option>').join('') + '</select>' : '') + '</div>';
@@ -5477,10 +5525,13 @@ function showDayOffImportModal() {
     o += '<div class="summary small">' + [
       ['ช่วงวันที่', fmtDateTH(res.dateFrom) + ' – ' + fmtDateTH(res.dateTo), 'info'],
       ['จับคู่ช่างได้', res.techList.length + ' คน', res.techList.length ? 'ok' : 'risk'],
-      ['วันหยุด (เลข 2)', res.offTotal + ' รายการ', 'warn'],
+      ['วันหยุดที่จะนำเข้า (เลข 2)', futureOffTotal + ' รายการ', 'warn'],
       ['วันทำงาน (เลข 1)', res.workTotal + ' รายการ', 'ok']
     ].map(x => '<div class="stat ' + x[2] + '"><span class="n" style="font-size:15px">' + x[1] + '</span><span class="l">' + h(x[0]) + '</span></div>').join('') + '</div>';
 
+    if (pastOffTotal > 0) {
+      o += '<div class="banner info">ℹ️ วันหยุดที่ผ่านมาแล้ว <b>' + pastOffTotal + ' รายการ</b> (ก่อนวันที่ ' + fmtDateTH(today) + ') จะถูกข้ามโดยอัตโนมัติ</div>';
+    }
     if (res.unmatched.length) {
       o += '<div class="banner warn">⚠ ชื่อในไฟล์ที่ไม่ตรงกับรายชื่อช่างในระบบ (' + res.unmatched.length + ' รายการ): ' + res.unmatched.map(x => '<b>' + h(x) + '</b>').join(', ') + '</div>';
     }
@@ -5489,25 +5540,33 @@ function showDayOffImportModal() {
     } else {
       o += '<div class="tscroll" style="margin-top:8px"><table class="data"><thead><tr><th>ช่างในระบบ</th><th>วันทำงาน (1)</th><th>วันหยุด (2)</th><th>วันที่หยุด</th></tr></thead><tbody>';
       res.techList.forEach(r => {
-        const offBadges = r.offDates.length
-          ? r.offDates.map(d => '<span class="pill warn" style="margin:1px 2px">' + fmtDateTH(d) + '</span>').join('')
-          : '<span class="muted">ไม่มีวันหยุด</span>';
-        o += '<tr><td><b>' + h(r.tech.name) + '</b></td><td class="num">' + r.workCount + ' วัน</td><td class="num"><b>' + r.offDates.length + ' วัน</b></td><td>' + offBadges + '</td></tr>';
+        const keepDates = r.offDates.filter(d => d >= today);
+        const offBadges = keepDates.length
+          ? keepDates.map(d => '<span class="pill warn" style="margin:1px 2px">' + fmtDateTH(d) + '</span>').join('')
+          : '<span class="muted">ไม่มีวันหยุด (ตั้งแต่วันนี้)</span>';
+        o += '<tr><td><b>' + h(r.tech.name) + '</b></td><td class="num">' + r.workCount + ' วัน</td><td class="num"><b>' + keepDates.length + ' วัน</b></td><td>' + offBadges + '</td></tr>';
       });
       o += '</tbody></table></div>';
-      o += '<p class="muted small" style="margin-top:8px">เมื่อกดยืนยัน: ช่องที่เป็น <b>เลข 2</b> จะถูกตั้งเป็นวันหยุด และช่องที่เป็น <b>เลข 1</b> จะถูกตั้งเป็นวันทำงาน (ยกเลิกวันหยุดเดิมถ้ามี) พร้อมจัดแพลนใหม่ให้อัตโนมัติสำหรับวันที่มีใบงานแล้ว</p>';
+      o += '<p class="muted small" style="margin-top:8px">เมื่อกดยืนยัน: ช่องที่เป็น <b>เลข 2</b> (ตั้งแต่วันนี้เป็นต้นไป) จะถูกตั้งเป็นวันหยุด และช่องที่เป็น <b>เลข 1</b> จะถูกตั้งเป็นวันทำงาน (ยกเลิกวันหยุดเดิมถ้ามี) พร้อมจัดแพลนใหม่ให้อัตโนมัติสำหรับวันที่มีใบงานแล้ว</p>';
     }
   }
-  o += '</div><div class="mfoot">' + (!res.err && res.techList.length ? '<button type="button" class="btn primary" data-act="dayOffImportConfirm">✓ ยืนยันนำเข้าวันหยุด (' + res.offTotal + ' รายการ)</button>' : '') + '<button type="button" class="btn" data-act="closeModal">ยกเลิก</button></div>';
+  o += '</div><div class="mfoot">' + (!res.err && res.techList.length ? '<button type="button" class="btn primary" data-act="dayOffImportConfirm">✓ ยืนยันนำเข้าวันหยุด (' + futureOffTotal + ' รายการ)</button>' : '') + '<button type="button" class="btn" data-act="closeModal">ยกเลิก</button></div>';
   openModal(o, true);
 }
 function confirmDayOffImport() {
   const P = dayOffPending;
   if (!P || !P.parsed || P.parsed.err || !P.parsed.techList.length) { toast('ไม่มีข้อมูลวันหยุดสำหรับนำเข้า', 'err'); return; }
   const res = P.parsed;
+  const today = todayLocalISO();
   const affectedDates = new Set();
+  let importedOff = 0, importedWork = 0, skippedPast = 0;
   res.entries.forEach(it => {
+    if (it.date < today) {
+      if (it.off) skippedPast++;
+      return;
+    }
     if (it.off) {
+      importedOff++;
       S.dayOff[it.date] = S.dayOff[it.date] || {};
       if (!S.dayOff[it.date][it.techId]) {
         S.dayOff[it.date][it.techId] = true;
@@ -5519,6 +5578,7 @@ function confirmDayOffImport() {
         Object.keys(p.assign).forEach(k => { if (p.assign[k].tech === it.techId) { delete p.assign[k]; affectedDates.add(it.date); } });
       }
     } else {
+      importedWork++;
       if (S.dayOff[it.date] && S.dayOff[it.date][it.techId]) {
         delete S.dayOff[it.date][it.techId];
         if (!Object.keys(S.dayOff[it.date]).length) delete S.dayOff[it.date];
@@ -5526,6 +5586,7 @@ function confirmDayOffImport() {
       }
     }
   });
+  prunePastDayOff({ save: false, sync: false, today });
   affectedDates.forEach(ds => {
     if (jobsOn(ds).length && !(S.plans[ds] && isFrozen(S.plans[ds]))) {
       replan(ds, 'อัปโหลดไฟล์วันหยุดช่าง');
@@ -5535,8 +5596,8 @@ function confirmDayOffImport() {
   dayOffPending = null;
   closeModal();
   render();
-  scheduleSettingsSheetSync('อัปโหลดไฟล์วันหยุดช่าง', P.file + ' (' + res.techList.length + ' ช่าง, หยุด ' + res.offTotal + ' รายการ, ช่วง ' + res.dateFrom + ' ถึง ' + res.dateTo + ')');
-  toast('นำเข้าวันหยุดช่างเรียบร้อย: หยุด ' + res.offTotal + ' รายการ, ทำงาน ' + res.workTotal + ' รายการ (' + res.techList.length + ' ช่าง)', 'ok');
+  scheduleSettingsSheetSync('อัปโหลดไฟล์วันหยุดช่าง', P.file + ' (' + res.techList.length + ' ช่าง, หยุด ' + importedOff + ' รายการ, ช่วง ' + res.dateFrom + ' ถึง ' + res.dateTo + ')');
+  toast('นำเข้าวันหยุดช่างเรียบร้อย: หยุด ' + importedOff + ' รายการ, ทำงาน ' + importedWork + ' รายการ' + (skippedPast ? ' (ข้ามวันที่ผ่านมาแล้ว ' + skippedPast + ' รายการ)' : ''), 'ok');
 }
 
 /* ===== Import preview ===== */
@@ -5906,7 +5967,7 @@ const ACT = {
       ]
     );
   },
-  addRange: () => { const id = $('rngTech').value, f = $('rngFrom').value, t = $('rngTo').value || f; if (!f) { toast('เลือกวันที่เริ่มต้น', 'err'); return; } if (t < f) { toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น', 'err'); return; } const dt = new Date(f + 'T00:00:00Z'); let n = 0; while (dt.toISOString().slice(0, 10) <= t && n < 366) { const ds = dt.toISOString().slice(0, 10); S.dayOff[ds] = S.dayOff[ds] || {}; S.dayOff[ds][id] = true; if (jobsOn(ds).length) replan(ds, 'วันหยุดช่างเปลี่ยน'); dt.setUTCDate(dt.getUTCDate() + 1); n++; } save(); render(); const tcRng = S.techs.find(x => x.id === id); scheduleSettingsSheetSync('เพิ่มช่วงวันหยุดช่าง', (tcRng ? tcRng.name : id) + ' (' + f + ' ถึง ' + t + ', ' + n + ' วัน)'); toast('เพิ่มวันหยุด ' + n + ' วัน', 'ok'); },
+  addRange: () => { const id = $('rngTech').value, f = $('rngFrom').value, t = $('rngTo').value || f; if (!f) { toast('เลือกวันที่เริ่มต้น', 'err'); return; } if (t < f) { toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น', 'err'); return; } const today = todayLocalISO(); if (t < today) { toast('ไม่สามารถเพิ่มวันหยุดย้อนหลังได้ (ระบบลบวันที่ผ่านมาแล้วอัตโนมัติ)', 'warn'); return; } const effFrom = f < today ? today : f; const dt = new Date(effFrom + 'T00:00:00Z'); let n = 0; while (dt.toISOString().slice(0, 10) <= t && n < 366) { const ds = dt.toISOString().slice(0, 10); S.dayOff[ds] = S.dayOff[ds] || {}; S.dayOff[ds][id] = true; if (jobsOn(ds).length) replan(ds, 'วันหยุดช่างเปลี่ยน'); dt.setUTCDate(dt.getUTCDate() + 1); n++; } prunePastDayOff({ save: false, sync: false, today }); save(); render(); const tcRng = S.techs.find(x => x.id === id); scheduleSettingsSheetSync('เพิ่มช่วงวันหยุดช่าง', (tcRng ? tcRng.name : id) + ' (' + effFrom + ' ถึง ' + t + ', ' + n + ' วัน)'); toast('เพิ่มวันหยุด ' + n + ' วัน' + (f < today ? ' (ข้ามวันที่ผ่านมาแล้วอัตโนมัติ)' : ''), 'ok'); },
   rmOff: t => { const d = t.dataset.d, tid = t.dataset.t; if (S.dayOff[d]) { delete S.dayOff[d][tid]; if (!Object.keys(S.dayOff[d]).length) delete S.dayOff[d]; } if (jobsOn(d).length) replan(d, 'ยกเลิกวันหยุดช่าง'); save(); render(); const tcOff = S.techs.find(x => x.id === tid); scheduleSettingsSheetSync('ลบวันหยุดช่าง', (tcOff ? tcOff.name : tid) + ' วันที่ ' + d); },
   dayOffUploadPick: () => { const el = $('dayOffFileIn'); if (el) el.click(); },
   dayOffImportConfirm: () => confirmDayOffImport(),
@@ -6126,12 +6187,13 @@ document.addEventListener('dragend', () => { dragKey = null; document.querySelec
 /* ===== Init ===== */
 async function init() {
   await loadState();
+  prunePastDayOff({ save: true, sync: false });
   { const v = $('ver'); if (v) v.textContent = 'v' + APP_VERSION + ' '; }
   $('fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f); });
   if ($('dayOffFileIn')) $('dayOffFileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleDayOffFile(f); });
   $('restoreIn').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!o || !o.techs || !o.jobs || !o.plans) throw new Error('ไม่ใช่ไฟล์สำรองของโปรแกรมนี้'); ask('กู้คืนข้อมูลจากไฟล์สำรอง?', '<p>ข้อมูลปัจจุบันในเบราว์เซอร์จะถูกแทนที่ด้วยข้อมูลในไฟล์ ' + h(f.name) + ' (ใบงาน ' + Object.keys(o.jobs).length + ' รายการ)</p>', [{ label: 'กู้คืน', cls: 'primary', fn: () => { S = Object.assign(freshState(), o); S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings); S.settings._userEditedFilters = true; S.crossAll = true; undoStack.length = 0; save(); closeModal(); render(); scheduleSettingsSheetSync('กู้คืนจากไฟล์สำรอง', 'นำเข้าข้อมูลตั้งค่าจากไฟล์ ' + f.name); toast('กู้คืนข้อมูลแล้ว', 'ok'); } }, { label: 'ยกเลิก', fn: closeModal }]); }
+    try { const o = JSON.parse(await f.text()); if (!o || !o.techs || !o.jobs || !o.plans) throw new Error('ไม่ใช่ไฟล์สำรองของโปรแกรมนี้'); ask('กู้คืนข้อมูลจากไฟล์สำรอง?', '<p>ข้อมูลปัจจุบันในเบราว์เซอร์จะถูกแทนที่ด้วยข้อมูลในไฟล์ ' + h(f.name) + ' (ใบงาน ' + Object.keys(o.jobs).length + ' รายการ)</p>', [{ label: 'กู้คืน', cls: 'primary', fn: () => { S = Object.assign(freshState(), o); S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings); S.settings._userEditedFilters = true; S.crossAll = true; undoStack.length = 0; prunePastDayOff({ save: false, sync: false }); save(); closeModal(); render(); scheduleSettingsSheetSync('กู้คืนจากไฟล์สำรอง', 'นำเข้าข้อมูลตั้งค่าจากไฟล์ ' + f.name); toast('กู้คืนข้อมูลแล้ว', 'ok'); } }, { label: 'ยกเลิก', fn: closeModal }]); }
     catch (err) { toast('กู้คืนไม่ได้: ' + err.message, 'err'); }
   });
   $('dateSel').addEventListener('change', e => selectDate(e.target.value));
@@ -6303,8 +6365,10 @@ function applySettingsDataFromSheet(data) {
   if (Array.isArray(data.techs) && data.techs.length > 0) {
     S.techs = data.techs;
   }
+  let _prunedDayOff = { removedDates: [], removedEntries: 0 };
   if (data.dayOff && typeof data.dayOff === "object") {
     S.dayOff = data.dayOff;
+    _prunedDayOff = prunePastDayOff({ save: false, sync: false });
   }
   if (Array.isArray(data.aliases)) {
     S.aliases = data.aliases;
@@ -6340,6 +6404,12 @@ function applySettingsDataFromSheet(data) {
     reparseAll();
   }
   save();
+  if (_prunedDayOff.removedEntries > 0) {
+    scheduleSettingsSheetSync(
+      'ลบวันหยุดช่างวันที่ผ่านมาแล้วอัตโนมัติ',
+      'ลบ ' + _prunedDayOff.removedEntries + ' รายการ (' + _prunedDayOff.removedDates.length + ' วัน, ก่อนวันที่ ' + todayLocalISO() + ')'
+    );
+  }
 }
 
 async function pullSettingsFromGoogleSheet(opts) {
