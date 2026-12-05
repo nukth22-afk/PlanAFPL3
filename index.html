@@ -783,6 +783,16 @@ td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #e
 .partner-jobs-list li.is-unchecked { opacity: 0.5; text-decoration: line-through; }
 .partner-jobs-list label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 500; }
 .partner-jobs-list input[type="checkbox"] { min-height: auto; width: 15px; height: 15px; cursor: pointer; }
+.auto-wrap { display: flex; flex-direction: column; gap: 14px; }
+.auto-mono { font-family: var(--mono), var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.data tbody tr.auto-row-match { background: #f0fdf4; }
+table.data tbody tr.auto-row-match:hover { background: #dcfce7; }
+table.data tbody tr.auto-row-mismatch { background: #fef2f2; }
+table.data tbody tr.auto-row-mismatch:hover { background: #fee2e2; }
+table.data tbody tr.auto-row-warn { background: #fffbeb; }
+table.data tbody tr.auto-row-warn:hover { background: #fef3c7; }
+.auto-cfg-table input { min-height: 30px; padding: 4px 8px; font-size: 12.5px; width: 100%; }
+.auto-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 
 @media (max-width: 640px) {
   body { font-size: 13px; }
@@ -843,6 +853,7 @@ window.addEventListener('gmp-quota-exceeded', () => {
 <input type="file" id="fileInPlan" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
 <input type="file" id="restoreIn" hidden accept=".json,application/json">
 <input type="file" id="dayOffFileIn" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+<input type="file" id="autoPatchFileIn" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
 
 <script>/*!
 
@@ -951,14 +962,14 @@ DISTRICT_RAW.split('\n').forEach(l => {
 const DICT_PROVS = new Set(Object.values(DISTRICTS).map(d => d.prov));
 const PROVINCES = new Set(('กรุงเทพมหานคร,กระบี่,กาญจนบุรี,กาฬสินธุ์,กำแพงเพชร,ขอนแก่น,จันทบุรี,ฉะเชิงเทรา,ชลบุรี,ชัยนาท,ชัยภูมิ,ชุมพร,เชียงราย,เชียงใหม่,ตรัง,ตราด,ตาก,นครนายก,นครปฐม,นครพนม,นครราชสีมา,นครศรีธรรมราช,นครสวรรค์,นนทบุรี,นราธิวาส,น่าน,บึงกาฬ,บุรีรัมย์,ปทุมธานี,ประจวบคีรีขันธ์,ปราจีนบุรี,ปัตตานี,พระนครศรีอยุธยา,พะเยา,พังงา,พัทลุง,พิจิตร,พิษณุโลก,เพชรบุรี,เพชรบูรณ์,แพร่,ภูเก็ต,มหาสารคาม,มุกดาหาร,แม่ฮ่องสอน,ยโสธร,ยะลา,ร้อยเอ็ด,ระนอง,ระยอง,ราชบุรี,ลพบุรี,ลำปาง,ลำพูน,เลย,ศรีสะเกษ,สกลนคร,สงขลา,สตูล,สมุทรปราการ,สมุทรสงคราม,สมุทรสาคร,สระแก้ว,สระบุรี,สิงห์บุรี,สุโขทัย,สุพรรณบุรี,สุราษฎร์ธานี,สุรินทร์,หนองคาย,หนองบัวลำภู,อ่างทอง,อำนาจเจริญ,อุดรธานี,อุตรดิตถ์,อุทัยธานี,อุบลราชธานี').split(','));
 const DEFAULT_TECHS = [
-  { id: 't1', name: 'จักรภพ หิริวงศ์', zone: 'ลำลูกกา', line: '@Leopud', ref: '621325789', active: true },
-  { id: 't2', name: 'ชลิต ทรัพย์เจริญ', zone: 'ธนบุรี', line: '@Dent.S', ref: '817586642', active: true },
-  { id: 't3', name: 'ชัยวิชิต โมนฤมิตร', zone: 'บึงกุ่ม', line: '@ชัยวิชิต', ref: '636066895', active: true },
-  { id: 't4', name: 'ภานุวัฒน์ นิยมเดชา', zone: 'สวนหลวง', line: 'อดิศักดิ์ เขมา / @Adisak Kema', ref: '922657679', active: true },
-  { id: 't5', name: 'นรินทร์ ชื่นสุคนธ์', zone: 'บางนา', line: '@RIN', ref: '952274481', active: true },
-  { id: 't6', name: 'เนวิน อำนวยพร', zone: 'เมืองสมุทรปราการ', line: '@Mr Newin Aumnuayporn / @Mr.Brian', ref: '', active: true },
-  { id: 't7', name: 'ณัฐวุฒิ บุญทวี', zone: 'เมืองสมุทรปราการ', line: '@Petch💎', ref: '644385900', active: true },
-  { id: 't8', name: 'ศรัณยู อยู่ยืน', zone: 'บางพลี', line: '@ศรัณยู๊ฮูวววว', ref: '', active: true }
+  { id: 't1', name: 'จักรภพ หิริวงศ์', zone: 'ลำลูกกา', line: '@Leopud', ref: '2020040050', active: true },
+  { id: 't2', name: 'ชลิต ทรัพย์เจริญ', zone: 'ธนบุรี', line: '@Dent.S', ref: '2025090418', active: true },
+  { id: 't3', name: 'ชัยวิชิต โมนฤมิตร', zone: 'บึงกุ่ม', line: '@ชัยวิชิต', ref: '2021040207', active: true },
+  { id: 't4', name: 'ไพโรจน์ นิยมเดชา', zone: 'สวนหลวง', line: 'อดิศักดิ์ เขมา / @Adisak Kema', ref: '2025100417', active: true },
+  { id: 't5', name: 'นรินทร์ ชื่นสุคนธ์', zone: 'บางนา', line: '@RIN', ref: '2020040051', active: true },
+  { id: 't6', name: 'เนวิน อำนวยพร', zone: 'เมืองสมุทรปราการ', line: '@Mr Newin Aumnuayporn / @Mr.Brian', ref: '2025080410', active: true },
+  { id: 't7', name: 'ณัฐวุฒิ บุญทวี', zone: 'เมืองสมุทรปราการ', line: '@Petch💎', ref: '2025070423', active: true },
+  { id: 't8', name: 'ศรัณยู อยู่ยืน', zone: 'เมืองสมุทรปราการ', line: '@ศรัณยู๊ฮูวววว', ref: '2025070432', active: true }
 ];
 const DEFAULT_SETTINGS = { workMin: 60, speed: 30, circuity: 1.4, target: 5, maxHop: 12, doubleKm: 5, hlWords: ['AISPM_MA'], doubleSlots: [2, 3, 4, 5], maxHouses: 5, prefHop: 8, maxSpan: 20, maxStart: 10, maxZone: 12, excludeProvs: ['นนทบุรี'], useRealRoutes: true,
   bigKw: ['fixedline', 'fixed line', 'สายขาด', 'สายหัก', 'สายเคเบิลขาด', 'สายไฟเบอร์ขาด', 'cable cut', 'fiber cut', 'fibre cut', 'los ติดสีแดง', 'los สีแดง', 'ไฟ los แดง'], excludeBig: true, excludePkgs: ["Home FibreLan PLUS III 3 room", "3BB Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months (CUR)", "BYOD BROADBAND Package 2000/1000Mbps 1299THB 24Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 999THB 24 Months with AIS PLAYBOX", "Super FAST Package 1000/1000 Mbps 799THB 24 Months", "BYOD BROADBAND Package 1000/500 Mbps 599 THB for 12 months", "Corp FBB_SME Office FibreLan1Gbps 5Room_WiFi7 BROADBAND1000/1000Mbps FixedLine1000THB 1799B_5Router", "2Gbps Fibre II Package 2000/1000 Mbps 1399 THB 24Months", "2Gbps Fibre Package 2000/1000 Mbps 1399THB 24Months", "3BB FTTx 1000M/1000M (GIGA Fiber 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Fiber) (Retention) (Discount500Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Super Mesh 24M) (999Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATainment) (1239Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) Recontract TV (1450Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV) (1200Baht) 24Month (CUR)", "3BB GIGATV Family 1000M/1000M + VIU + AIS SIM 20GB (Continue Special Promotion700) 12Month (CUR)", "Home FibreLan 1Gbps 5 Room Special Package 1000/1000 Mbps 1799 THB 24 months", "Home FibreLan Max 2Gbps 2 room 2000/1000 Mbps 1199 THB 24 Months", "Home FibreLan Max 2Gbps 5 room 2000/1000 Mbps 2099 THB 24 Months", "Home FibreLan PLUS 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS II 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 4 room 1000/1000 Mbps 1499 THB 24 Months", "Home FibreLan PLUS III 5 room 1000/1000 Mbps 1799 THB 24 Months", "Home Package Test Speed 1000/200", "Serenade II Package 1000/1000 Mbps 899 THB 24 Months with AIS Playbox", "Serenade II Package 1500/500 Mbps 1099 THB 24 Months with AIS Playbox", "Serenade Package 1000/1000 Mbps 899THB 24 Months with AIS Playbox", "Smart-AI Gamer Package 1000/1000 Mbps 799THB 24 Months", "Super FAST Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "SUPER FAST PLUS7 Package 1000/1000 Mbps 799THB 24 Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "Super Mesh WiFi II Package 1500/500Mbps 1299 THB 24 Months with AIS Playbox"], keepPlaybox: true, crossPenalty: 150,
@@ -1766,7 +1777,7 @@ const clone = o => {
 let S = null;
 const memStore = { ok: false, warn: '' };
 function freshState() {
-  return { v: 1, techs: clone(DEFAULT_TECHS), jobs: {}, uploads: [], changes: [], dayOff: {}, startPick: {}, plans: {}, partnerNotified: {}, settings: { ...DEFAULT_SETTINGS }, aliases: [], selectedDate: null, nextUp: 1, savedAt: null, routes: {} };
+  return { v: 1, techs: clone(DEFAULT_TECHS), jobs: {}, uploads: [], changes: [], dayOff: {}, startPick: {}, plans: {}, partnerNotified: {}, autoPatch: {}, settings: { ...DEFAULT_SETTINGS }, aliases: [], selectedDate: null, nextUp: 1, savedAt: null, routes: {} };
 }
 let _idbPromise = null;
 function idbOpen() {
@@ -3367,7 +3378,7 @@ function renderTabs(a) {
 
 
     ['map', 'แผนที่เส้นทาง'],
-
+    ['autoDispatch', 'ตารางจ่ายงาน Auto'],
     ['reset', 'ลบข้อมูลทั้งหมด']
   ];
   const btns = T.map(([k, l]) => {
@@ -3397,6 +3408,7 @@ function render() {
     else if (tab === 'unassigned') html = viewList(a, 'unassigned');
     else if (tab === 'review') html = viewList(a, 'review');
     else if (tab === 'map') html = viewMap(a);
+    else if (tab === 'autoDispatch') html = viewAutoDispatch(a);
     else if (tab === 'settings') html = viewSettings();
     else if (tab === 'reset') html = viewReset();
     else html = viewPlan(a);
@@ -4013,6 +4025,511 @@ function viewHistory() {
   o += '</section><section><h2>การเปลี่ยนแปลงระหว่างไฟล์ ' + (histFilter ? '<button class="btn tiny" data-act="histFilter" data-u="">ดูทั้งหมด</button>' : '') + '</h2>';
   o += ch.length ? '<div class="tscroll"><table class="data"><thead><tr><th>เวลา</th><th>ประเภท</th><th>Access Number</th><th>Request No.</th><th>ค่าก่อน → ค่าหลัง</th><th>ผลกระทบ</th></tr></thead><tbody>' + ch.slice(0, 400).map(c => '<tr><td>' + fmtTs(c.ts) + '</td><td>' + pill(c.type === 'งานใหม่' ? 'info' : c.type === 'ข้อมูลเปลี่ยน' ? 'warn' : 'risk', c.type) + '</td><td>' + h(c.access) + '</td><td>' + h(c.key) + '</td><td>' + (c.fields || []).map(f => '<div><b>' + h(f.f) + ':</b> ' + h(f.b) + ' → ' + h(f.a) + '</div>').join('') + '</td><td>' + h(c.impact || '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="muted">ยังไม่มีรายการเปลี่ยนแปลง</p>';
   o += '</section><section><h2>บันทึกการจัดแพลนวันที่ ' + fmtDateTH(d) + '</h2>' + (p && p.log.length ? '<ul class="log">' + p.log.slice().reverse().slice(0, 80).map(l => '<li><span class="muted">' + fmtTs(l.ts) + '</span> ' + h(l.text) + '</li>').join('') + '</ul>' : '<p class="muted">ยังไม่มีบันทึก</p>') + '</section>';
+  return o;
+}
+/* ===== Auto Dispatch Table & Patch Status Verification ===== */
+const DEFAULT_AUTO_SUBCONTRACTOR_TEAM = 'AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++';
+const DEFAULT_AUTO_TECH_INFO = {
+  t1: { handler: 'จักรภพ หิริวงศ์ (Jakkapop Hiriwong)', ref: '2020040050' },
+  t2: { handler: 'ชลิต ทรัพย์เจริญ (Chalit Sapcharoen)', ref: '2025090418' },
+  t3: { handler: 'ชัยวิชิต โมนฤมิตร (Chaivichit Nonnarumitr)', ref: '2021040207' },
+  t4: { handler: 'ไพโรจน์ นิยมเดชา(Pairote Niyomdecha)', ref: '2025100417' },
+  t5: { handler: 'นรินทร์ ชื่นสุคนธ์ (Narin Chuensukhon)', ref: '2020040051' },
+  t6: { handler: 'เนวิน อำนวยพร (Newin Aumnuayporn)', ref: '2025080410' },
+  t7: { handler: 'ณัฐวุฒิ บุญทวี (Natthawut Boontawee)', ref: '2025070423' },
+  t8: { handler: 'ศรัณยู อยู่ยืน (Saranyu Yooyuen)', ref: '2025070432' }
+};
+let autoFilterStatus = 'all';
+let autoFilterTech = '';
+
+function getAutoDispatchCfg() {
+  const cfg = (S && S.settings && S.settings.autoDispatch && typeof S.settings.autoDispatch === 'object') ? S.settings.autoDispatch : {};
+  return {
+    team: String(cfg.team || DEFAULT_AUTO_SUBCONTRACTOR_TEAM).trim() || DEFAULT_AUTO_SUBCONTRACTOR_TEAM,
+    techMap: (cfg.techMap && typeof cfg.techMap === 'object') ? cfg.techMap : {}
+  };
+}
+function ensureAutoDispatchCfg() {
+  if (!S.settings.autoDispatch || typeof S.settings.autoDispatch !== 'object') {
+    S.settings.autoDispatch = { team: DEFAULT_AUTO_SUBCONTRACTOR_TEAM, techMap: {} };
+  }
+  if (!S.settings.autoDispatch.techMap || typeof S.settings.autoDispatch.techMap !== 'object') {
+    S.settings.autoDispatch.techMap = {};
+  }
+  return S.settings.autoDispatch;
+}
+function _defaultAutoTechEntry(tc) {
+  if (!tc) return { handler: '', ref: '' };
+  if (DEFAULT_AUTO_TECH_INFO[tc.id]) return DEFAULT_AUTO_TECH_INFO[tc.id];
+  const tn = thaiOnly(tc.name || '').replace(/\s+/g, '');
+  if (tn) {
+    const keys = Object.keys(DEFAULT_AUTO_TECH_INFO);
+    for (let i = 0; i < keys.length; i++) {
+      const def = DEFAULT_AUTO_TECH_INFO[keys[i]];
+      const dn = thaiOnly(def.handler).replace(/\s+/g, '');
+      if (dn && (dn.includes(tn) || tn.includes(dn))) return def;
+    }
+  }
+  return { handler: tc.name || '', ref: '' };
+}
+function autoTechHandler(tc) {
+  if (!tc) return '';
+  const cfg = getAutoDispatchCfg();
+  const custom = cfg.techMap[tc.id];
+  if (custom && typeof custom.handler === 'string' && custom.handler.trim()) return custom.handler.trim();
+  const def = _defaultAutoTechEntry(tc);
+  return def.handler || tc.name || '';
+}
+function autoTechRef(tc) {
+  if (!tc) return '';
+  const liveTc = (S && Array.isArray(S.techs)) ? (S.techs.find(x => x.id === tc.id) || tc) : tc;
+  const sheetRef = liveTc && liveTc.ref != null ? String(liveTc.ref).trim() : '';
+  if (sheetRef) return sheetRef;
+  const cfg = getAutoDispatchCfg();
+  const custom = cfg.techMap[tc.id];
+  if (custom && typeof custom.ref === 'string' && custom.ref.trim()) return custom.ref.trim();
+  const def = _defaultAutoTechEntry(tc);
+  return def.ref || '';
+}
+function _normHandlerKey(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/[\s()_\-.,]/g, '').trim();
+}
+function autoEngineersMatch(tc, plannedHandler, patchEngineer) {
+  const pe = String(patchEngineer || '').trim();
+  if (!pe || !tc) return false;
+  if (_normHandlerKey(pe) === _normHandlerKey(plannedHandler)) return true;
+  if (_normHandlerKey(pe) === _normHandlerKey(tc.name)) return true;
+  const matchedTech = _matchDayOffTech(pe);
+  if (matchedTech && matchedTech.id === tc.id) return true;
+  const pThai = thaiOnly(pe).replace(/\s+/g, '');
+  const tThai = thaiOnly(tc.name).replace(/\s+/g, '');
+  const hThai = thaiOnly(plannedHandler).replace(/\s+/g, '');
+  if (pThai && ((tThai && (pThai === tThai || pThai.includes(tThai) || tThai.includes(pThai))) || (hThai && (pThai === hThai || pThai.includes(hThai) || hThai.includes(pThai))))) {
+    return true;
+  }
+  return false;
+}
+function getAutoPatchForDate(date) {
+  return (S && S.autoPatch && date && S.autoPatch[date]) ? S.autoPatch[date] : null;
+}
+function buildAutoDispatchData(a) {
+  const cfg = getAutoDispatchCfg();
+  const patch = getAutoPatchForDate(a && a.date);
+  const byReq = new Map();
+  const byAccess = new Map();
+  const patchRows = (patch && Array.isArray(patch.rows)) ? patch.rows : [];
+  patchRows.forEach((pr, idx) => {
+    const rk = String(pr.req || '').trim().toUpperCase();
+    const ak = String(pr.access || '').trim();
+    if (rk && !byReq.has(rk)) byReq.set(rk, { rec: pr, idx });
+    if (ak) {
+      if (!byAccess.has(ak)) byAccess.set(ak, []);
+      byAccess.get(ak).push({ rec: pr, idx });
+    }
+  });
+  const usedPatchIdx = new Set();
+  const rows = [];
+  if (a && a.techs) {
+    a.techs.forEach(tc => {
+      SLOTS.forEach(s => {
+        const es = (a.cells && a.cells[tc.id] && a.cells[tc.id][s.n]) || [];
+        es.forEach(e => {
+          (e.u.jobs || []).forEach(j => {
+            const access = String(j.access || '').trim();
+            const req = String(j.req || '').trim();
+            const handler = autoTechHandler(tc);
+            const ref = autoTechRef(tc);
+            let patchRec = null;
+            let matchBy = '';
+            if (patch) {
+              const rk = req.toUpperCase();
+              if (rk && byReq.has(rk)) {
+                const hit = byReq.get(rk);
+                patchRec = hit.rec;
+                usedPatchIdx.add(hit.idx);
+                matchBy = 'req';
+              } else if (access && byAccess.has(access)) {
+                const cands = byAccess.get(access);
+                let hit = cands.find(c => !usedPatchIdx.has(c.idx) && j.timeStr && c.rec.timeStr === j.timeStr)
+                  || cands.find(c => !usedPatchIdx.has(c.idx))
+                  || cands[0];
+                if (hit) {
+                  patchRec = hit.rec;
+                  usedPatchIdx.add(hit.idx);
+                  matchBy = 'access';
+                }
+              }
+            }
+            let patchStatus = 'none';
+            if (patch) {
+              if (!patchRec) patchStatus = 'not_found';
+              else if (!String(patchRec.engineer || '').trim()) patchStatus = 'no_engineer';
+              else patchStatus = autoEngineersMatch(tc, handler, patchRec.engineer) ? 'match' : 'mismatch';
+            }
+            rows.push({
+              access,
+              req,
+              team: cfg.team,
+              handler,
+              ref,
+              slot: e.slot,
+              timeStr: j.timeStr || j.planRaw || '',
+              district: effDistrict(j) || '',
+              title: j.title || '',
+              tech: tc,
+              job: j,
+              patchRec,
+              patchStatus,
+              matchBy
+            });
+          });
+        });
+      });
+    });
+  }
+  const extraPatch = patch
+    ? patchRows.filter((pr, idx) => !usedPatchIdx.has(idx) && (!pr.date || !a || !a.date || pr.date === a.date))
+    : [];
+  const counts = { total: rows.length, match: 0, mismatch: 0, no_engineer: 0, not_found: 0, missingRef: 0 };
+  rows.forEach(r => {
+    if (!r.ref) counts.missingRef++;
+    if (r.patchStatus === 'match') counts.match++;
+    else if (r.patchStatus === 'mismatch') counts.mismatch++;
+    else if (r.patchStatus === 'no_engineer') counts.no_engineer++;
+    else if (r.patchStatus === 'not_found') counts.not_found++;
+  });
+  return { rows, patch, extraPatch, counts, cfg };
+}
+function filterAutoDispatchRows(rows) {
+  const q = String(search || '').trim().toLowerCase();
+  return rows.filter(r => {
+    if (autoFilterTech && r.tech.id !== autoFilterTech) return false;
+    if (autoFilterStatus !== 'all') {
+      if (autoFilterStatus === 'unmatched') {
+        if (r.patchStatus === 'match') return false;
+      } else if (r.patchStatus !== autoFilterStatus) {
+        return false;
+      }
+    }
+    if (q) {
+      const hay = (r.access + ' ' + r.req + ' ' + r.team + ' ' + r.handler + ' ' + r.ref + ' ' + r.district + ' ' + r.tech.name + ' ' + (r.patchRec ? (r.patchRec.engineer || '') + ' ' + (r.patchRec.taskStatus || '') + ' ' + (r.patchRec.processingStatus || '') : '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function parseAutoPatchSheet(rows) {
+  if (!rows || !rows.length) return { err: 'ไม่พบข้อมูลในไฟล์' };
+  const alias = {
+    access: ['accessnumber', 'accessno', 'access', 'หมายเลขอินเทอร์เน็ต'],
+    req: ['requestno', 'requestnumber', 'siebelrequestno', 'siebelrequestnumber', 'request', 'หมายเลขใบงาน', 'เลขใบงาน'],
+    engineer: ['fieldengineer', 'fieldengineername', 'handler', 'engineer', 'ชื่อช่าง', 'ช่าง'],
+    contractTeam: ['contractteam', 'subcontractorteam', 'team', 'ทีมสัญญา', 'ทีมผู้รับเหมา'],
+    plan: ['planarrivaltime', 'planarrival', 'arrivaltime', 'appointmenttime', 'เวลานัด', 'วันเวลานัด'],
+    processingStatus: ['processingstatus', 'สถานะการดำเนินการ', 'สถานะดำเนินการ'],
+    taskStatus: ['taskstatus', 'workorderstatus', 'status', 'สถานะ', 'สถานะใบงาน'],
+    title: ['title', 'ชื่องาน', 'ประเภทงาน'],
+    address: ['address', 'ที่อยู่', 'ที่อยู่ลูกค้า']
+  };
+  let bestHr = -1, bestMap = {};
+  for (let ri = 0; ri < Math.min(rows.length, 15); ri++) {
+    const row = rows[ri] || [];
+    const hn = row.map(c => normHdr(c == null ? '' : c));
+    const mp = {};
+    Object.keys(alias).forEach(f => {
+      const ci = hn.findIndex(x => alias[f].includes(x));
+      if (ci >= 0) mp[f] = ci;
+    });
+    if (Object.keys(mp).length > Object.keys(bestMap).length) {
+      bestMap = mp;
+      bestHr = ri;
+    }
+  }
+  if (bestHr < 0 || (bestMap.access == null && bestMap.req == null)) {
+    return { err: 'ไม่พบคอลัมน์ Access Number หรือ Request No. ในไฟล์นี้' };
+  }
+  const recs = [];
+  for (let ri = bestHr + 1; ri < rows.length; ri++) {
+    const r = rows[ri] || [];
+    if (!r.length || r.every(c => c === '' || c == null)) continue;
+    const g = f => bestMap[f] != null ? cellStr(r[bestMap[f]]) : '';
+    const access = g('access');
+    const req = g('req');
+    if (!access && !req) continue;
+    const planRaw = bestMap.plan != null ? r[bestMap.plan] : '';
+    const dt = planRaw !== '' && planRaw != null ? parseDT(planRaw) : {};
+    recs.push({
+      rowNo: ri + 1,
+      access,
+      req,
+      engineer: g('engineer'),
+      contractTeam: g('contractTeam'),
+      processingStatus: g('processingStatus'),
+      taskStatus: g('taskStatus'),
+      title: g('title'),
+      address: g('address'),
+      date: dt.date || '',
+      timeStr: dt.str || '',
+      planRaw: cellStr(planRaw)
+    });
+  }
+  if (!recs.length) return { err: 'ไม่พบรายการงานในไฟล์ Patch ที่เลือก' };
+  return { err: null, rows: recs, headerRow: bestHr + 1 };
+}
+async function handleAutoPatchFile(file) {
+  if (!file) return;
+  const d = curDate();
+  if (!d) { toast('กรุณาเลือกวันที่หรือนำเข้าแพลนช่างก่อน', 'err'); return; }
+  try {
+    const sheets = await readAnyFile(file);
+    let bestParsed = null;
+    for (let i = 0; i < sheets.length; i++) {
+      const p = parseAutoPatchSheet(sheets[i].rows);
+      if (!p.err && (!bestParsed || p.rows.length > bestParsed.rows.length)) {
+        bestParsed = p;
+      }
+    }
+    if (!bestParsed) {
+      const firstErr = parseAutoPatchSheet((sheets[0] && sheets[0].rows) || []).err || 'รูปแบบไฟล์ไม่ถูกต้อง';
+      toast('อ่านไฟล์ Patch ไม่สำเร็จ: ' + firstErr, 'err');
+      return;
+    }
+    S.autoPatch = S.autoPatch || {};
+    S.autoPatch[d] = {
+      file: file.name,
+      ts: Date.now(),
+      totalRows: bestParsed.rows.length,
+      rows: bestParsed.rows
+    };
+    autoFilterStatus = 'all';
+    save();
+    const a = analyze(d);
+    const data = buildAutoDispatchData(a);
+    render();
+    toast(
+      'Patch สถานะสำเร็จ (' + bestParsed.rows.length + ' แถว): ตรงกัน ' + data.counts.match +
+      ' · ไม่ตรงกัน ' + data.counts.mismatch +
+      (data.counts.no_engineer ? ' · ไม่มีชื่อช่าง ' + data.counts.no_engineer : '') +
+      ' · ไม่พบใน Patch ' + data.counts.not_found,
+      data.counts.mismatch > 0 ? 'warn' : 'ok'
+    );
+  } catch (e) {
+    toast('อ่านไฟล์ Patch ไม่ได้: ' + (e.message || e), 'err');
+  }
+}
+async function exportAutoDispatchExcel(onlyFiltered) {
+  const d = curDate();
+  if (!d) { toast('ยังไม่มีข้อมูลแพลนให้ส่งออก', 'err'); return; }
+  const a = analyze(d);
+  const data = buildAutoDispatchData(a);
+  const list = onlyFiltered ? filterAutoDispatchRows(data.rows) : data.rows;
+  if (!list.length) { toast('ไม่มีรายการงานในตารางจ่ายงาน Auto สำหรับส่งออก', 'err'); return; }
+  const headers = ['Access Number', 'Siebel Request No.', 'Subcontractor Team', 'Handler', 'ref'];
+  const rows = [headers].concat(
+    list.map(r => [
+      String(r.access || ''),
+      String(r.req || ''),
+      String(r.team || ''),
+      String(r.handler || ''),
+      String(r.ref || '')
+    ])
+  );
+  const sheet = {
+    name: 'AutoDispatch',
+    rows,
+    widths: [16, 18, 46, 38, 15],
+    freeze: { row: 1 }
+  };
+  const blob = await buildXlsx([sheet]);
+  const suffix = onlyFiltered ? '-filtered' : '';
+  await saveFile('auto-dispatch-' + d + suffix + '.xlsx', blob);
+}
+async function copyAutoDispatchTsv(onlyFiltered) {
+  const d = curDate();
+  if (!d) return;
+  const a = analyze(d);
+  const data = buildAutoDispatchData(a);
+  const list = onlyFiltered ? filterAutoDispatchRows(data.rows) : data.rows;
+  if (!list.length) { toast('ไม่มีข้อมูลให้คัดลอก', 'err'); return; }
+  const lines = [['Access Number', 'Siebel Request No.', 'Subcontractor Team', 'Handler', 'ref'].join('\t')]
+    .concat(list.map(r => [r.access, r.req, r.team, r.handler, r.ref].join('\t')));
+  const txt = lines.join('\n');
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e) {}
+  }
+  toast(ok ? 'คัดลอกตารางจ่ายงาน Auto (' + list.length + ' แถว) แล้ว วางลง Excel ได้ทันที' : 'คัดลอกไม่สำเร็จ', ok ? 'ok' : 'err');
+}
+function viewAutoDispatch(a) {
+  if (!a || !a.jobs.length) {
+    const hasAny = Object.keys(S.jobs).length;
+    return (hasAny ? '<section class="empty-state"><h2>ไม่มีใบงานในวันที่ ' + (a ? fmtDateTH(a.date) : '-') + '</h2><p>เลือกวันที่อื่นจากรายการด้านบน หรือนำเข้าไฟล์ใหม่</p>' + (allDates().length ? '<p>วันที่ที่มีข้อมูล: ' + allDates().map(x => '<button class="btn small" data-act="gotoDate" data-d="' + x.date + '">' + fmtDateTH(x.date) + ' (' + x.n + ')</button>').join(' ') + '</p>' : '') + '</section>' : emptyState());
+  }
+  const data = buildAutoDispatchData(a);
+  const { rows, patch, extraPatch, counts, cfg } = data;
+  if (!patch && autoFilterStatus !== 'all') autoFilterStatus = 'all';
+  const filtered = filterAutoDispatchRows(rows);
+  const isFiltered = autoFilterStatus !== 'all' || !!autoFilterTech || !!search;
+
+  let o = '<div class="auto-wrap">';
+  o += '<div class="settings-hero">';
+  o += '<div><h2>⚡ ตารางจ่ายงาน Auto</h2>';
+  o += '<p>แปลงข้อมูลจากแพลนช่างวันที่ <b>' + fmtDateTH(a.date) + '</b> เพื่อส่งออก Excel จ่ายงาน และนำเข้าไฟล์ Patch เพื่อตรวจสอบว่าชื่อช่างที่จ่ายตรงกับในแพลนหรือไม่</p></div>';
+  o += '<div class="row" style="margin:0;gap:8px;flex-wrap:wrap">';
+  o += '<button type="button" class="btn btn-export-excel" data-act="autoExportAll"' + (!rows.length ? ' disabled' : '') + '>📊 ส่งออก Excel (' + rows.length + ' งาน)</button>';
+  if (isFiltered && filtered.length !== rows.length) {
+    o += '<button type="button" class="btn" data-act="autoExportFiltered"' + (!filtered.length ? ' disabled' : '') + '>📤 ส่งออกเฉพาะที่กรอง (' + filtered.length + ')</button>';
+  }
+  o += '<button type="button" class="btn primary" data-act="autoPatchPick"' + (!rows.length ? ' disabled' : '') + '>📥 Import Excel เพื่อ Patch สถานะ</button>';
+  o += '<button type="button" class="btn" data-act="autoCopyTsv"' + (!filtered.length ? ' disabled' : '') + ' title="คัดลอก 5 คอลัมน์แบบ Tab-Separated เพื่อวางใน Excel">📋 คัดลอกตาราง</button>';
+  if (patch) o += '<button type="button" class="btn danger small" data-act="autoPatchClear" title="ล้างข้อมูลไฟล์ Patch ของวันนี้">🗑️ ล้างผล Patch</button>';
+  o += '</div></div>';
+
+  // Summary KPI bar
+  const kpis = [
+    ['งานในตารางจ่าย Auto', counts.total, 'info', '']
+  ];
+  if (patch) {
+    kpis.push(
+      ['ช่างตรงกัน (Patch แล้ว)', counts.match + ' / ' + counts.total, counts.match === counts.total && counts.total > 0 ? 'ok' : (counts.match > 0 ? 'ok' : 'info'), '✓'],
+      ['ช่างไม่ตรงกัน', counts.mismatch, counts.mismatch ? 'risk' : 'ok', counts.mismatch ? '✖' : '✓'],
+      ['ยังไม่พบในไฟล์ Patch', counts.not_found + (counts.no_engineer ? ' (+ไม่มีชื่อช่าง ' + counts.no_engineer + ')' : ''), (counts.not_found + counts.no_engineer) ? 'warn' : 'ok', (counts.not_found + counts.no_engineer) ? '⚠' : '✓']
+    );
+  } else {
+    const activeTechsInPlan = new Set(rows.map(r => r.tech.id)).size;
+    kpis.push(
+      ['จำนวนช่างที่มีงาน', activeTechsInPlan + ' คน', 'ok', ''],
+      ['สถานะ Patch', 'ยังไม่ได้ Import', 'info', ''],
+      ['รหัส ref ครบถ้วน', counts.missingRef ? ('ยังขาด ' + counts.missingRef + ' แถว') : 'ครบทุกแถว', counts.missingRef ? 'warn' : 'ok', counts.missingRef ? '⚠' : '✓']
+    );
+  }
+  o += '<section class="summary" aria-label="สรุปตารางจ่ายงาน Auto">' +
+    kpis.map(x => '<div class="stat ' + x[2] + '"><span class="n" style="font-size:20px">' + x[1] + '</span><span class="l">' + (x[3] ? '<i aria-hidden="true">' + x[3] + '</i> ' : '') + h(x[0]) + '</span></div>').join('') +
+    '</section>';
+
+  if (patch) {
+    o += '<div class="banner ' + (counts.mismatch ? 'risk' : (counts.not_found || counts.no_engineer ? 'warn' : 'ok')) + '" style="margin:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">';
+    o += '<div><b>ไฟล์ Patch ล่าสุด:</b> ' + h(patch.file) + ' · นำเข้าเมื่อ ' + fmtTs(patch.ts) + ' (' + patch.totalRows + ' แถว) — ';
+    o += '<b>ตรงกัน ' + counts.match + '</b> · <b>ไม่ตรงกัน ' + counts.mismatch + '</b>' + (counts.no_engineer ? ' · <b>ไม่มีชื่อช่าง ' + counts.no_engineer + '</b>' : '') + ' · <b>ไม่พบในไฟล์ ' + counts.not_found + '</b>' + (extraPatch.length ? ' · <b>งานเกินใน Patch ' + extraPatch.length + '</b>' : '') + '</div>';
+    o += '</div>';
+  }
+  if (counts.missingRef > 0) {
+    o += '<div class="banner warn" style="margin:0">⚠ มีงาน <b>' + counts.missingRef + ' รายการ</b> ที่ยังไม่มีรหัส <b>ref</b> ของช่าง กรุณากดเปิด <b>"⚙️ ตั้งค่า Subcontractor Team / Handler / ref"</b> ด้านล่างเพื่อกรอกรหัส ref ครั้งเดียว (ระบบจะบันทึกและซิงก์ให้อัตโนมัติ)</div>';
+  }
+
+  // Toolbar: filters
+  o += '<div class="partner-toolbar">';
+  o += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">';
+  if (patch) {
+    o += '<div class="partner-seg" role="group" aria-label="กรองตามสถานะ Patch">';
+    o += '<button type="button" class="' + (autoFilterStatus === 'all' ? 'on' : '') + '" data-act="autoFilterStatus" data-st="all">ทั้งหมด (' + counts.total + ')</button>';
+    o += '<button type="button" class="' + (autoFilterStatus === 'match' ? 'on' : '') + '" data-act="autoFilterStatus" data-st="match">✓ ตรงกัน (' + counts.match + ')</button>';
+    o += '<button type="button" class="' + (autoFilterStatus === 'mismatch' ? 'on' : '') + '" data-act="autoFilterStatus" data-st="mismatch">✖ ไม่ตรงกัน (' + counts.mismatch + ')</button>';
+    o += '<button type="button" class="' + (autoFilterStatus === 'not_found' ? 'on' : '') + '" data-act="autoFilterStatus" data-st="not_found">⚪ ไม่พบใน Patch (' + counts.not_found + ')</button>';
+    if (counts.no_engineer) o += '<button type="button" class="' + (autoFilterStatus === 'no_engineer' ? 'on' : '') + '" data-act="autoFilterStatus" data-st="no_engineer">⚠ ไม่มีชื่อช่าง (' + counts.no_engineer + ')</button>';
+    o += '</div>';
+  }
+  o += '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-light)">ช่าง: <select data-chg="autoFilterTech" style="min-height:32px;padding:3px 10px;font-size:12.5px"><option value="">ทั้งหมด (' + rows.length + ' งาน)</option>' +
+    a.techs.map(tc => {
+      const cnt = rows.filter(r => r.tech.id === tc.id).length;
+      if (!cnt) return '';
+      return '<option value="' + h(tc.id) + '"' + (autoFilterTech === tc.id ? ' selected' : '') + '>' + h(tc.name) + ' (' + cnt + ')</option>';
+    }).join('') + '</select></label>';
+  o += '</div>';
+  o += '<div class="muted small">แสดง <b>' + filtered.length + '</b> จาก ' + rows.length + ' รายการ</div>';
+  o += '</div>';
+
+  // Collapsible mapping config for Subcontractor Team, Handler, and ref
+  o += '<details class="exc" style="margin:0"' + (counts.missingRef > 0 && !patch ? '' : '') + '><summary>⚙️ ตั้งค่า Subcontractor Team / ชื่อ Handler / รหัส ref ของช่าง (บันทึกอัตโนมัติและซิงก์ Google Sheet)</summary>';
+  o += '<div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">';
+  o += '<label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:600"><span>Subcontractor Team:</span><input type="text" data-chg="autoTeam" value="' + h(cfg.team) + '" style="flex:1 1 340px;max-width:520px;min-height:32px;padding:4px 10px;font-size:12.5px;font-family:var(--mono),var(--font)"><button type="button" class="btn tiny" data-act="autoResetCfg">↺ คืนค่าเริ่มต้น</button></label>';
+  o += '<div class="tscroll"><table class="data auto-cfg-table"><thead><tr><th style="width:42px">#</th><th style="width:190px">ชื่อช่างในระบบ</th><th>Handler (ชื่อที่ใช้จ่ายงาน Auto)</th><th style="width:180px">ref (รหัสพนักงาน)</th></tr></thead><tbody>';
+  S.techs.forEach((tc, idx) => {
+    const hVal = autoTechHandler(tc);
+    const rVal = autoTechRef(tc);
+    o += '<tr><td>' + (idx + 1) + '</td><td><b>' + h(tc.name) + '</b></td>' +
+      '<td><input type="text" data-chg="autoTechHandler" data-t="' + h(tc.id) + '" value="' + h(hVal) + '" placeholder="ชื่อ-นามสกุล (English Name)"></td>' +
+      '<td><input type="text" data-chg="autoTechRef" data-t="' + h(tc.id) + '" value="' + h(rVal) + '" placeholder="เช่น 2020040050" style="font-family:var(--mono),var(--font)"></td></tr>';
+  });
+  o += '</tbody></table></div></div></details>';
+
+  // Main Table
+  if (!rows.length) {
+    o += '<section class="empty-state"><h2>ยังไม่มีงานที่จัดลงแพลนช่างในวันนี้</h2><p class="muted">กรุณาจัดงานลงตารางในหน้า "แพลนช่าง" ก่อน แล้วระบบจะดึงข้อมูลมาแสดงในตารางจ่ายงาน Auto ให้อัตโนมัติ</p><p><button type="button" class="btn primary" data-act="tab" data-tab="plan">← ไปหน้าแพลนช่าง</button></p></section>';
+  } else {
+    o += '<div class="tscroll"><table class="data"><thead><tr>' +
+      '<th style="width:38px;text-align:center">#</th>' +
+      '<th style="width:76px">Slot</th>' +
+      '<th>Access Number</th>' +
+      '<th>Siebel Request No.</th>' +
+      '<th>Subcontractor Team</th>' +
+      '<th>Handler</th>' +
+      '<th>ref</th>' +
+      (patch ? '<th style="width:130px">สถานะ Patch</th><th>ช่างในไฟล์ Patch / สถานะงาน</th>' : '') +
+      '</tr></thead><tbody>';
+    if (!filtered.length) {
+      o += '<tr><td colspan="' + (patch ? 9 : 7) + '" style="text-align:center;padding:24px" class="muted">ไม่มีรายการที่ตรงกับเงื่อนไขการกรอง</td></tr>';
+    } else {
+      filtered.forEach((r, idx) => {
+        const trCls = r.patchStatus === 'match' ? 'auto-row-match'
+          : (r.patchStatus === 'mismatch' ? 'auto-row-mismatch'
+          : (r.patchStatus === 'no_engineer' || r.patchStatus === 'not_found' ? 'auto-row-warn' : ''));
+        let patchCell = '';
+        if (patch) {
+          let stPill = '';
+          let detailHtml = '';
+          if (r.patchStatus === 'match') {
+            stPill = pill('ok', 'ช่างตรงกัน', '✓');
+            detailHtml = '<b>' + h(r.patchRec.engineer) + '</b>';
+          } else if (r.patchStatus === 'mismatch') {
+            stPill = pill('risk', 'ช่างไม่ตรงกัน', '✖');
+            detailHtml = '<b style="color:var(--risk-fg)">' + h(r.patchRec.engineer) + '</b><span class="auto-sub">ในแพลน: ' + h(r.tech.name) + '</span>';
+          } else if (r.patchStatus === 'no_engineer') {
+            stPill = pill('warn', 'ยังไม่มีชื่อช่าง', '⚠');
+            detailHtml = '<span class="muted">Field Engineer ว่าง</span>';
+          } else {
+            stPill = pill('off', 'ไม่พบใน Patch', '○');
+            detailHtml = '<span class="muted">ไม่พบ Request/Access ในไฟล์ที่นำเข้า</span>';
+          }
+          if (r.patchRec && (r.patchRec.taskStatus || r.patchRec.processingStatus)) {
+            const stTxt = [r.patchRec.taskStatus, r.patchRec.processingStatus].filter(Boolean).join(' · ');
+            detailHtml += '<span class="auto-sub">สถานะงาน: ' + h(stTxt) + '</span>';
+          }
+          patchCell = '<td>' + stPill + '</td><td>' + detailHtml + '</td>';
+        }
+        o += '<tr class="' + trCls + '">' +
+          '<td style="text-align:center" class="muted">' + (idx + 1) + '</td>' +
+          '<td class="auto-mono">S' + r.slot + '<span class="auto-sub">' + h((r.timeStr || '').slice(0, 5)) + '</span></td>' +
+          '<td class="auto-mono"><a href="#" data-act="job" data-k="' + h(r.job.key) + '" style="color:inherit;text-decoration:none;font-weight:600" title="กดดูรายละเอียดใบงาน">' + h(r.access) + '</a></td>' +
+          '<td class="auto-mono">' + h(r.req) + '</td>' +
+          '<td style="font-size:12px">' + h(r.team) + '</td>' +
+          '<td><b>' + h(r.handler) + '</b></td>' +
+          '<td class="auto-mono">' + (r.ref ? h(r.ref) : '<span class="pill warn" style="font-size:10px;padding:1px 6px">ยังไม่กรอก</span>') + '</td>' +
+          patchCell +
+          '</tr>';
+      });
+    }
+    o += '</tbody></table></div>';
+  }
+
+  // Extra rows in Patch file not in Auto Dispatch table
+  if (patch && extraPatch.length) {
+    o += '<details class="exc" style="margin:0"><summary>📌 รายการในไฟล์ Patch ที่ไม่อยู่ในตารางจ่ายงาน Auto ของวันนี้ (' + extraPatch.length + ' รายการ)</summary>';
+    o += '<div class="tscroll" style="margin-top:8px"><table class="data"><thead><tr><th>#</th><th>Access Number</th><th>Request No.</th><th>Field Engineer (ใน Patch)</th><th>เวลานัด</th><th>สถานะงาน</th></tr></thead><tbody>';
+    extraPatch.forEach((pr, i) => {
+      o += '<tr><td>' + (i + 1) + '</td><td class="auto-mono">' + h(pr.access) + '</td><td class="auto-mono">' + h(pr.req) + '</td><td><b>' + h(pr.engineer || '-') + '</b></td><td class="auto-mono">' + h(pr.planRaw || pr.timeStr || '-') + '</td><td>' + h([pr.taskStatus, pr.processingStatus].filter(Boolean).join(' · ') || '-') + '</td></tr>';
+    });
+    o += '</tbody></table></div></details>';
+  }
+
+  o += '</div>';
   return o;
 }
 function viewMaster() { return viewSettings(); }
@@ -5977,6 +6494,13 @@ const ACT = {
   rmOff: t => { const d = t.dataset.d, tid = t.dataset.t; if (S.dayOff[d]) { delete S.dayOff[d][tid]; if (!Object.keys(S.dayOff[d]).length) delete S.dayOff[d]; } if (jobsOn(d).length) replan(d, 'ยกเลิกวันหยุดช่าง'); save(); render(); const tcOff = S.techs.find(x => x.id === tid); scheduleSettingsSheetSync('ลบวันหยุดช่าง', (tcOff ? tcOff.name : tid) + ' วันที่ ' + d); },
   dayOffUploadPick: () => { const el = $('dayOffFileIn'); if (el) el.click(); },
   dayOffImportConfirm: () => confirmDayOffImport(),
+  autoExportAll: () => exportAutoDispatchExcel(false).catch(e => toast('ส่งออกไม่สำเร็จ: ' + e.message, 'err')),
+  autoExportFiltered: () => exportAutoDispatchExcel(true).catch(e => toast('ส่งออกไม่สำเร็จ: ' + e.message, 'err')),
+  autoCopyTsv: () => copyAutoDispatchTsv(true),
+  autoPatchPick: () => { const el = $('autoPatchFileIn'); if (el) el.click(); },
+  autoPatchClear: () => { const d = curDate(); if (d && S.autoPatch && S.autoPatch[d]) { delete S.autoPatch[d]; autoFilterStatus = 'all'; save(); render(); toast('ล้างผล Patch ของวันนี้แล้ว', 'ok'); } },
+  autoFilterStatus: t => { autoFilterStatus = t.dataset.st || 'all'; render(); },
+  autoResetCfg: () => { S.settings.autoDispatch = { team: DEFAULT_AUTO_SUBCONTRACTOR_TEAM, techMap: {} }; save(); render(); scheduleSettingsSheetSync('คืนค่าตั้งค่าจ่ายงาน Auto', 'คืนค่าเริ่มต้น Subcontractor Team / Handler / ref'); toast('คืนค่าตั้งค่าจ่ายงาน Auto เริ่มต้นแล้ว', 'ok'); },
   addExProv: () => { const v = $('exProv').value.trim(); if (!PROVINCES.has(v)) { toast('เลือกชื่อจังหวัดจากรายการ', 'err'); return; } S.settings._userEditedFilters = true; S.settings.excludeProvs = (S.settings.excludeProvs || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มจังหวัดที่ตัดงาน', 'เพิ่มจังหวัด: ' + v, 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
   saveBigTitles: () => { S.settings._userEditedFilters = true; S.settings.bigTitles = $('bigTitles').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไข Title ทีมใหญ่', 'บันทึก ' + S.settings.bigTitles.length + ' รายการ', 'บันทึกรายการ Title ทีมใหญ่แล้ว'); },
   saveExPkgs: () => { S.settings._userEditedFilters = true; S.settings.excludePkgs = $('exPkgs').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'บันทึก ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); },
@@ -6106,6 +6630,10 @@ document.addEventListener('change', e => {
   else if (c === 'partnerSkipProfiles') { S.settings.partnerSkipProfiles = t.value.split('\n').map(x => x.trim()).filter(Boolean); save(); render(); toast('บันทึกรายการโปรไฟล์ที่ไม่ต้องแจ้ง Partner แล้ว', 'ok'); }
   else if (c === 'dayOffSheet') { if (!dayOffPending) return; dayOffPending.si = +t.value; dayOffPending.year = null; showDayOffImportModal(); }
   else if (c === 'dayOffYear') { if (!dayOffPending) return; const y = parseInt(t.value, 10); if (y >= 2000 && y <= 2100) { dayOffPending.year = y; showDayOffImportModal(); } }
+  else if (c === 'autoFilterTech') { autoFilterTech = t.value || ''; render(); }
+  else if (c === 'autoTeam') { const cfg = ensureAutoDispatchCfg(); cfg.team = t.value.trim() || DEFAULT_AUTO_SUBCONTRACTOR_TEAM; save(); render(); scheduleSettingsSheetSync('แก้ไข Subcontractor Team (Auto)', cfg.team); toast('บันทึก Subcontractor Team แล้ว', 'ok'); }
+  else if (c === 'autoTechHandler') { const tid = t.dataset.t; if (!tid) return; const cfg = ensureAutoDispatchCfg(); cfg.techMap[tid] = Object.assign({}, cfg.techMap[tid] || {}, { handler: t.value.trim() }); save(); render(); const tc = S.techs.find(x => x.id === tid); scheduleSettingsSheetSync('แก้ไข Handler จ่ายงาน Auto', (tc ? tc.name : tid) + ' → ' + t.value.trim()); toast('บันทึกชื่อ Handler แล้ว', 'ok'); }
+  else if (c === 'autoTechRef') { const tid = t.dataset.t; if (!tid) return; const val = t.value.trim(); const tc = S.techs.find(x => x.id === tid); if (tc) tc.ref = val; const cfg = ensureAutoDispatchCfg(); cfg.techMap[tid] = Object.assign({}, cfg.techMap[tid] || {}, { ref: val }); save(); render(); scheduleSettingsSheetSync('แก้ไขรหัส ref จ่ายงาน Auto', (tc ? tc.name : tid) + ' → ' + val); toast('บันทึกรหัส ref แล้ว', 'ok'); }
 });
 let _qRenderTimer = null, _cpqTimer = null;
 document.addEventListener('input', e => {
@@ -6197,6 +6725,7 @@ async function init() {
   { const v = $('ver'); if (v) v.textContent = 'v' + APP_VERSION + ' '; }
   $('fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f); });
   if ($('dayOffFileIn')) $('dayOffFileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleDayOffFile(f); });
+  if ($('autoPatchFileIn')) $('autoPatchFileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleAutoPatchFile(f); });
   $('restoreIn').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const o = JSON.parse(await f.text()); if (!o || !o.techs || !o.jobs || !o.plans) throw new Error('ไม่ใช่ไฟล์สำรองของโปรแกรมนี้'); ask('กู้คืนข้อมูลจากไฟล์สำรอง?', '<p>ข้อมูลปัจจุบันในเบราว์เซอร์จะถูกแทนที่ด้วยข้อมูลในไฟล์ ' + h(f.name) + ' (ใบงาน ' + Object.keys(o.jobs).length + ' รายการ)</p>', [{ label: 'กู้คืน', cls: 'primary', fn: () => { S = Object.assign(freshState(), o); S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings); S.settings._userEditedFilters = true; S.crossAll = true; undoStack.length = 0; prunePastDayOff({ save: false, sync: false }); save(); closeModal(); render(); scheduleSettingsSheetSync('กู้คืนจากไฟล์สำรอง', 'นำเข้าข้อมูลตั้งค่าจากไฟล์ ' + f.name); toast('กู้คืนข้อมูลแล้ว', 'ok'); } }, { label: 'ยกเลิก', fn: closeModal }]); }
