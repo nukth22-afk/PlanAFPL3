@@ -8211,6 +8211,330 @@ function initPresenceTracker() {
 
 init();
 </script>
-<script type="module" src="/src/authGate.ts"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { doc, getDoc, getDocFromServer, getFirestore, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+const ADMIN_EMAIL = 'nuk.cs57@gmail.com';
+let auth = null;
+let db = null;
+let googleProvider = null;
+let currentAuthUser = null;
+let loggedInUidThisTab = null;
+let lastFirestoreLogAt = 0;
+let authResolved = false;
+
+function sanitizeStr(val, maxLen) {
+  return String(val == null ? '' : val).replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+function safeAvatarUrl(url) {
+  const s = sanitizeStr(url, 500);
+  if (!s) return '';
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:') return parsed.toString();
+  } catch {}
+  return '';
+}
+function makeSafeLogId() {
+  const rnd = Math.random().toString(36).slice(2, 10);
+  return ('log_' + Date.now() + '_' + rnd).replace(/[^a-zA-Z0-9_-]/g, '');
+}
+function getClientMeta() {
+  let deviceId = '';
+  let os = 'Unknown';
+  let browser = 'Unknown';
+  try {
+    if (typeof window.getLoggerIds === 'function') deviceId = window.getLoggerIds().deviceId || '';
+    if (typeof window.getClientEnvironment === 'function') {
+      const env = window.getClientEnvironment();
+      os = env.os || os;
+      browser = env.browser || browser;
+    }
+  } catch {}
+  if (!deviceId) {
+    try { deviceId = localStorage.getItem('applet_device_id') || 'dev_web'; } catch { deviceId = 'dev_web'; }
+  }
+  return {
+    deviceId: sanitizeStr(deviceId, 80),
+    os: sanitizeStr(os, 60),
+    browser: sanitizeStr(browser, 60),
+    pageUrl: sanitizeStr(window.location.href, 400)
+  };
+}
+
+function handleFirestoreError(error, operationType, path) {
+  const cu = auth && auth.currentUser;
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: cu ? cu.uid : undefined,
+      email: cu ? cu.email : undefined,
+      emailVerified: cu ? cu.emailVerified : undefined,
+      isAnonymous: cu ? cu.isAnonymous : undefined,
+      tenantId: cu ? cu.tenantId : undefined,
+      providerInfo: cu && Array.isArray(cu.providerData)
+        ? cu.providerData.map(p => ({ providerId: p.providerId, email: p.email }))
+        : []
+    },
+    operationType,
+    path
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+function setGateState(mode, errorMsg) {
+  const overlay = document.getElementById('authGateOverlay');
+  const loadingBox = document.getElementById('authGateLoading');
+  const formBox = document.getElementById('authGateForm');
+  const errEl = document.getElementById('authGateError');
+  const btn = document.getElementById('authGoogleBtn');
+
+  if (mode === 'unlocked') {
+    document.body.classList.remove('auth-locked');
+    if (overlay) overlay.style.display = 'none';
+    return;
+  }
+  document.body.classList.add('auth-locked');
+  if (overlay) overlay.style.display = 'flex';
+  if (loadingBox) loadingBox.style.display = mode === 'loading' ? 'flex' : 'none';
+  if (formBox) formBox.style.display = mode === 'login' ? 'block' : 'none';
+  if (btn) btn.disabled = false;
+  if (errEl) {
+    if (errorMsg) {
+      errEl.textContent = errorMsg;
+      errEl.style.display = 'block';
+    } else {
+      errEl.textContent = '';
+      errEl.style.display = 'none';
+    }
+  }
+}
+
+async function syncUserProfile(user, info) {
+  if (!db) return;
+  const path = 'users/' + info.uid;
+  const ref = doc(db, 'users', info.uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        uid: info.uid,
+        displayName: sanitizeStr(info.displayName, 120) || 'Google User',
+        email: sanitizeStr(info.email, 200),
+        photoURL: info.photoURL,
+        role: 'user',
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp()
+      });
+    } else {
+      await updateDoc(ref, {
+        displayName: sanitizeStr(info.displayName, 120) || 'Google User',
+        photoURL: info.photoURL,
+        lastLoginAt: serverTimestamp()
+      });
+    }
+  } catch (error) {
+    if (user && user.emailVerified) {
+      try { handleFirestoreError(error, 'write', path); } catch {}
+    }
+  }
+}
+
+async function recordActivityLog(action, note, force) {
+  const u = currentAuthUser;
+  const fbUser = auth && auth.currentUser;
+  if (!db || !u || !fbUser || !fbUser.emailVerified) return;
+  const now = Date.now();
+  if (!force && now - lastFirestoreLogAt < 1500) return;
+  lastFirestoreLogAt = now;
+  const logId = makeSafeLogId();
+  const path = 'activityLogs/' + logId;
+  const meta = getClientMeta();
+  try {
+    await setDoc(doc(db, 'activityLogs', logId), {
+      uid: u.uid,
+      displayName: sanitizeStr(u.displayName, 120) || 'Google User',
+      email: sanitizeStr(u.email, 200),
+      action: sanitizeStr(action, 160) || 'ใช้งานระบบ',
+      note: sanitizeStr(note || '', 400),
+      deviceId: meta.deviceId,
+      os: meta.os,
+      browser: meta.browser,
+      pageUrl: meta.pageUrl,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    try { handleFirestoreError(error, 'create', path); } catch {}
+  }
+}
+
+function renderAuthUserSlot() {
+  const slot = document.getElementById('authUserSlot');
+  if (!slot) return;
+  slot.replaceChildren();
+  const u = currentAuthUser;
+  if (!u) return;
+
+  const pill = document.createElement('div');
+  pill.className = 'auth-user-pill';
+  pill.title = u.displayName + ' (' + u.email + ')';
+
+  if (u.photoURL) {
+    const img = document.createElement('img');
+    img.className = 'auth-avatar';
+    img.src = u.photoURL;
+    img.alt = u.displayName;
+    img.referrerPolicy = 'no-referrer';
+    pill.appendChild(img);
+  } else {
+    const init = document.createElement('span');
+    init.className = 'auth-avatar-fallback';
+    init.textContent = (u.displayName || u.email || 'U').slice(0, 1).toUpperCase();
+    pill.appendChild(init);
+  }
+
+  const textWrap = document.createElement('div');
+  textWrap.className = 'auth-user-meta';
+  const nameEl = document.createElement('span');
+  nameEl.className = 'auth-user-name';
+  nameEl.textContent = u.displayName || u.email;
+  const mailEl = document.createElement('span');
+  mailEl.className = 'auth-user-mail';
+  mailEl.textContent = u.email;
+  textWrap.append(nameEl, mailEl);
+  pill.appendChild(textWrap);
+
+  const outBtn = document.createElement('button');
+  outBtn.type = 'button';
+  outBtn.className = 'auth-mini-btn auth-logout-btn';
+  outBtn.textContent = 'ออก';
+  outBtn.title = 'ออกจากระบบ';
+  outBtn.addEventListener('click', () => { void handleLogout(); });
+
+  slot.append(pill, outBtn);
+}
+
+async function handleGoogleLogin() {
+  if (!auth || !googleProvider) {
+    setGateState('login', 'ระบบเข้าสู่ระบบยังไม่พร้อม กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+    return;
+  }
+  const btn = document.getElementById('authGoogleBtn');
+  const errEl = document.getElementById('authGateError');
+  if (btn) btn.disabled = true;
+  if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    const code = err && err.code ? String(err.code) : '';
+    let msg = 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      msg = 'คุณได้ปิดหน้าต่างเข้าสู่ระบบ กรุณากดปุ่มเข้าสู่ระบบด้วย Google อีกครั้ง';
+    } else if (code === 'auth/popup-blocked') {
+      msg = 'เบราว์เซอร์บล็อกหน้าต่างป็อปอัป กรุณาอนุญาตป็อปอัปสำหรับเว็บนี้แล้วลองใหม่';
+    } else if (code === 'auth/unauthorized-domain') {
+      msg = 'โดเมนนี้ (' + window.location.hostname + ') ยังไม่ได้เพิ่มใน Authorized domains ของ Firebase Authentication';
+    } else if (code === 'auth/network-request-failed') {
+      msg = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่';
+    }
+    setGateState('login', msg);
+  }
+}
+
+async function handleLogout() {
+  const u = currentAuthUser;
+  if (u) {
+    try {
+      if (typeof window.logUserActivityToGoogleSheet === 'function') {
+        window.logUserActivityToGoogleSheet('ออกจากระบบ (Logout)', 'ผู้ใช้ออกจากระบบ: ' + u.displayName + ' (' + u.email + ')', { force: true, immediate: true });
+      }
+      await recordActivityLog('ออกจากระบบ (Logout)', 'ผู้ใช้ออกจากระบบ: ' + u.displayName + ' (' + u.email + ')', true);
+    } catch {}
+  }
+  loggedInUidThisTab = null;
+  currentAuthUser = null;
+  window.__authUser = null;
+  if (auth) await signOut(auth);
+}
+
+function wireLoginButton() {
+  const btn = document.getElementById('authGoogleBtn');
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => { void handleGoogleLogin(); });
+  }
+}
+
+window.__renderAuthUserSlot = renderAuthUserSlot;
+window.__logAuthActivity = recordActivityLog;
+
+wireLoginButton();
+// Failsafe: never leave spinner stuck longer than 4 seconds
+const bootTimer = setTimeout(() => {
+  if (!authResolved) setGateState('login');
+}, 4000);
+
+async function bootFirebaseAuth() {
+  try {
+    const resp = await fetch('./firebase-applet-config.json', { cache: 'no-cache' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const firebaseConfig = await resp.json();
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    auth = getAuth(app);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    // Non-blocking connection test
+    getDocFromServer(doc(db, 'test', 'connection')).catch((error) => {
+      if (error instanceof Error && error.message.includes('the client is offline')) {
+        console.error('Please check your Firebase configuration.');
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      authResolved = true;
+      clearTimeout(bootTimer);
+      wireLoginButton();
+      if (!user) {
+        currentAuthUser = null;
+        window.__authUser = null;
+        renderAuthUserSlot();
+        setGateState('login');
+        return;
+      }
+      const email = sanitizeStr(user.email, 200);
+      const displayName = sanitizeStr(user.displayName || email.split('@')[0] || 'ผู้ใช้งาน', 120);
+      const info = {
+        uid: user.uid,
+        displayName,
+        email,
+        photoURL: safeAvatarUrl(user.photoURL),
+        isAdmin: Boolean(user.emailVerified && email.toLowerCase() === ADMIN_EMAIL)
+      };
+      currentAuthUser = info;
+      window.__authUser = info;
+      setGateState('unlocked');
+      renderAuthUserSlot();
+      void syncUserProfile(user, info);
+      if (loggedInUidThisTab !== info.uid) {
+        loggedInUidThisTab = info.uid;
+        void recordActivityLog('เข้าสู่ระบบด้วย Google (Login)', 'ผู้ใช้เข้าสู่ระบบ: ' + info.displayName + ' (' + info.email + ')', true);
+        if (typeof window.__onAuthReady === 'function') window.__onAuthReady(info);
+      }
+    });
+  } catch (err) {
+    authResolved = true;
+    clearTimeout(bootTimer);
+    console.error('Auth boot error:', err);
+    setGateState('login', 'โหลดการตั้งค่าระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+  }
+}
+
+void bootFirebaseAuth();
+</script>
 
 </body></html>

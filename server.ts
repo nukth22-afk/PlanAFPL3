@@ -468,6 +468,10 @@ app.get('/api/presence/count', (_req: Request, res: Response) => {
 });
 
 async function startServer() {
+  app.get('/firebase-applet-config.json', (_req: Request, res: Response) => {
+    res.sendFile(path.resolve(__dirname, 'firebase-applet-config.json'));
+  });
+
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static(path.resolve(__dirname, 'dist')));
     app.get('*', (_req, res) => {
