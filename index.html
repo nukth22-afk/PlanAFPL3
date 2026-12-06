@@ -804,8 +804,263 @@ table.data tbody tr.auto-row-warn:hover { background: #fef3c7; }
   th.c-name { width: 180px; min-width: 180px; }
   td.slot { width: 160px; min-width: 160px; }
 }
+
+/* ===== Mandatory Google / Gmail Auth Gate & User Bar ===== */
+body.auth-locked { overflow: hidden !important; background: #0f172a; }
+body.auth-locked > header.top,
+body.auth-locked > main,
+body.auth-locked > #toast,
+body.auth-locked > #modal { display: none !important; }
+#authGateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 60%, #020617 100%);
+  font-family: var(--font, 'IBM Plex Sans Thai', system-ui, sans-serif);
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 32px 28px 28px;
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  text-align: center;
+  color: #0f172a;
+}
+.auth-logo-wrap {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4338ca, #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  color: #fff;
+}
+.auth-card h1 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.auth-card p.auth-desc {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+.auth-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 11px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.auth-google-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+.auth-google-btn:active { transform: translateY(1px); }
+.auth-google-btn:disabled { opacity: 0.6; cursor: wait; }
+.auth-error {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+.auth-footnote {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+.auth-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 6px;
+  color: #475569;
+  font-size: 13.5px;
+}
+.auth-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: authSpin 0.8s linear infinite;
+}
+@keyframes authSpin { to { transform: rotate(360deg); } }
+
+.auth-user-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+.auth-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  max-width: 210px;
+}
+.auth-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.auth-avatar-fallback {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #4338ca;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.auth-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.auth-user-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auth-user-mail {
+  font-size: 10px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auth-mini-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.auth-mini-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+.auth-logout-btn { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+.auth-logout-btn:hover { background: #fee2e2; border-color: #fca5a5; }
+
+.auth-logs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.auth-logs-card {
+  width: 100%;
+  max-width: 960px;
+  max-height: 82vh;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.auth-logs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.auth-logs-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+.auth-logs-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+.auth-logs-body {
+  padding: 12px 16px 16px;
+  overflow: auto;
+  flex: 1;
+}
+.auth-logs-table { width: 100%; font-size: 12px; }
+.auth-logs-empty { padding: 36px 16px; text-align: center; color: #64748b; font-size: 13px; }
 </style>
-</head><body>
+</head><body class="auth-locked">
+<div id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+  <div class="auth-card">
+    <div class="auth-logo-wrap" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <h1 id="authGateTitle">โปรแกรมจัดแพลนช่าง</h1>
+    <p class="auth-desc">กรุณาเข้าสู่ระบบด้วยบัญชี <b>Google / Gmail</b> ก่อนเข้าใช้งาน<br>ระบบจะบันทึกชื่อผู้ใช้งานลงใน LOG การเข้าใช้งานโดยอัตโนมัติ</p>
+    <div id="authGateLoading" class="auth-loading">
+      <div class="auth-spinner" aria-hidden="true"></div>
+      <span>กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</span>
+    </div>
+    <div id="authGateForm" style="display:none">
+      <button type="button" id="authGoogleBtn" class="auth-google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>เข้าสู่ระบบด้วย Google (Gmail)</span>
+      </button>
+      <div id="authGateError" class="auth-error" role="alert"></div>
+      <div class="auth-footnote">ต้องล็อกอินด้วยบัญชี Google ทุกครั้งก่อนเข้าถึงข้อมูลแพลนช่าง</div>
+    </div>
+  </div>
+</div>
 <div id="gmpQuotaBanner" style="display:none;background:#fffbeb;border-bottom:1px solid #fde68a;color:#78350f;padding:10px 16px;font-size:13px;text-align:center;position:sticky;top:0;z-index:9999;box-shadow:0 1px 3px rgba(0,0,0,0.05)">
   <span>Google Maps Platform quota reached. If you are the app owner, visit <a href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600;color:#451a03">maps developer site</a> for instructions to update your account.</span>
 </div>
@@ -3393,7 +3648,9 @@ function renderTabs(a) {
     '<span class="online-num" id="onlineUserCount">' + n + '</span>' +
   '</div>';
   const settingsBtn = '<button role="tab" aria-selected="' + (tab === 'settings') + '" class="' + (tab === 'settings' ? 'on' : '') + '" data-act="tab" data-tab="settings">ตั้งค่า</button>';
-  $('tabs').innerHTML = btns + badge + settingsBtn;
+  const authSlot = '<div id="authUserSlot" class="auth-user-slot"></div>';
+  $('tabs').innerHTML = btns + badge + settingsBtn + authSlot;
+  if (typeof window.__renderAuthUserSlot === 'function') window.__renderAuthUserSlot();
 }
 
 /* ===== Main render ===== */
@@ -6794,10 +7051,16 @@ function getSettingsSheetExecUrl() {
 }
 
 function buildSettingsSyncPayload(action, changeAction, changeDetail) {
+  const u = window.__authUser;
+  const actor = u ? (u.displayName + (u.email ? " (" + u.email + ")" : "")) : "";
+  const detailText = changeDetail || "";
+  const fullDetail = actor ? ("[" + actor + "]" + (detailText ? " " + detailText : "")) : detailText;
   return {
     action: action || "syncAll",
     changeAction: changeAction || "บันทึกการตั้งค่า",
-    changeDetail: changeDetail || "",
+    changeDetail: fullDetail,
+    userName: u ? u.displayName : "",
+    userEmail: u ? u.email : "",
     techs: S.techs || [],
     dayOff: S.dayOff || {},
     aliases: S.aliases || [],
@@ -7037,6 +7300,7 @@ function _tabDisplayName(t) {
     unassigned: "งานที่จัดไม่ได้",
     review: "รอตรวจสอบ",
     map: "แผนที่เส้นทาง",
+    autoDispatch: "ตารางจ่ายงาน Auto",
     settings: "ตั้งค่า"
   };
   return m[t] || t || "-";
@@ -7045,13 +7309,19 @@ function _tabDisplayName(t) {
 function _buildActivityPayload(action, detailNote) {
   const ids = getLoggerIds();
   const env = getClientEnvironment();
+  const u = window.__authUser || null;
+  const userLabel = u ? (u.displayName + (u.email ? " (" + u.email + ")" : "")) : ids.sessionId;
   const curTab = typeof tab !== "undefined" ? _tabDisplayName(tab) : "-";
   const d = (typeof curDate === "function" ? curDate() : "") || (typeof S !== "undefined" && S && S.selectedDate) || "-";
   const online = window._currentOnlineUsers || 1;
-  const ctxParts = ["แท็บ: " + curTab, "วันที่: " + d, "ออนไลน์: " + online + " คน"];
+  const ctxParts = [];
+  if (u) ctxParts.push("ผู้ใช้: " + userLabel);
+  ctxParts.push("แท็บ: " + curTab, "วันที่: " + d, "ออนไลน์: " + online + " คน");
   if (detailNote) ctxParts.push(String(detailNote));
   return {
-    sessionId: ids.sessionId,
+    sessionId: userLabel,
+    userName: u ? u.displayName : "",
+    userEmail: u ? u.email : "",
     deviceId: ids.deviceId,
     os: env.os,
     browser: env.browser,
@@ -7080,6 +7350,8 @@ function _sendSingleActivityPayload(payload, useBeacon) {
     try {
       const getUrl = GOOGLE_SHEET_WEB_APP_URL + "?action=" + encodeURIComponent(payload.action) +
         "&sessionId=" + encodeURIComponent(payload.sessionId) +
+        "&userName=" + encodeURIComponent(payload.userName || "") +
+        "&userEmail=" + encodeURIComponent(payload.userEmail || "") +
         "&deviceId=" + encodeURIComponent(payload.deviceId) +
         "&os=" + encodeURIComponent(payload.os) +
         "&browser=" + encodeURIComponent(payload.browser) +
@@ -7112,12 +7384,21 @@ async function _flushActivityLogQueue() {
 function logUserActivityToGoogleSheet(action, detailNote, opts) {
   try {
     opts = opts || {};
+    if (!window.__authUser && !opts.allowAnon) return;
     const payload = _buildActivityPayload(action, detailNote);
     const sig = payload.action + "|" + (detailNote || "");
     const now = Date.now();
     if (!opts.force && sig === _lastActivitySig && now - _lastActivityTs < 300) return;
     _lastActivitySig = sig;
     _lastActivityTs = now;
+    if (
+      typeof window.__logAuthActivity === "function" &&
+      !opts.skipFirestore &&
+      !/เข้าสู่ระบบด้วย Google|ออกจากระบบ \(Logout\)/.test(payload.action) &&
+      /อัปโหลด|นำเข้า|ส่งออก|Patch|จัดแพลน|ล้างแพลน|ตั้งค่า|วันหยุด|ยืนยันแพลน|ลบข้อมูล/.test(payload.action)
+    ) {
+      window.__logAuthActivity(payload.action, payload.note, false);
+    }
     if (opts.immediate) {
       _sendSingleActivityPayload(payload, !!opts.beacon);
       return;
@@ -7128,11 +7409,22 @@ function logUserActivityToGoogleSheet(action, detailNote, opts) {
   } catch (err) {}
 }
 
-function autoLogVisitToGoogleSheet() {
-  if (window.__visitLoggedToSheet) return;
+function autoLogVisitToGoogleSheet(authUser) {
+  const u = authUser || window.__authUser;
+  if (!u) return;
+  if (window.__visitLoggedUid === u.uid) return;
+  window.__visitLoggedUid = u.uid;
   window.__visitLoggedToSheet = true;
-  logUserActivityToGoogleSheet("เข้าใช้งานหน้าเว็บ (Visit)", "เปิดใช้งานเว็บ (บันทึกอัตโนมัติ)", { force: true });
+  logUserActivityToGoogleSheet(
+    "เข้าสู่ระบบด้วย Google (Login)",
+    "ล็อกอินเข้าใช้งาน: " + u.displayName + (u.email ? " (" + u.email + ")" : ""),
+    { force: true, skipFirestore: true }
+  );
 }
+window.__onAuthReady = function(user) {
+  try { autoLogVisitToGoogleSheet(user); } catch (e) {}
+  try { if (typeof window.__renderAuthUserSlot === 'function') window.__renderAuthUserSlot(); } catch (e) {}
+};
 
 function _lookupJobLabel(k) {
   try {
@@ -7410,7 +7702,7 @@ function initPresenceTracker() {
   const ids = getLoggerIds();
   const tabSessionId = ids.sessionId;
   const deviceId = ids.deviceId;
-  try { autoLogVisitToGoogleSheet(); } catch (e) {}
+  if (window.__authUser) { try { autoLogVisitToGoogleSheet(window.__authUser); } catch (e) {} }
   try { initUniversalActivityLogger(); } catch (e) {}
 
   // 150s TTL + ~20s heartbeats survives Chrome/Edge background tab throttling (~60s)
@@ -7919,5 +8211,6 @@ function initPresenceTracker() {
 
 init();
 </script>
+<script type="module" src="/src/authGate.ts"></script>
 
 </body></html>

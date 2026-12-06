@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google user profile for PlanAFPL3",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Google account display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Gmail / Google email address"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Google avatar URL"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Access role (immutable by non-admin)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was first created"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest Google sign-in"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "lastLoginAt"]
+    },
+    "UserActivityLog": {
+      "title": "UserActivityLog",
+      "description": "Immutable user login and activity audit log entry",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Logged-in user display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Logged-in user verified email"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Recorded user action"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Contextual details for the activity"
+        },
+        "deviceId": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Client device identifier"
+        },
+        "os": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Operating system name"
+        },
+        "browser": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Browser name"
+        },
+        "pageUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Page URL where action occurred"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of log creation"
+        }
+      },
+      "required": ["uid", "displayName", "email", "action", "note", "deviceId", "os", "browser", "pageUrl", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator grant marker",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile storing authenticated Google user name, email, and login timestamps"
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/UserActivityLog" },
+      "description": "Append-only user login and activity audit logs"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role directory (read-only from clients)"
+    }
+  }
+}

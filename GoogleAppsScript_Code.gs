@@ -97,7 +97,10 @@ function handleLogRequest(e) {
     var thaiTime = Utilities.formatDate(now, "Asia/Bangkok", "HH:mm:ss");
     var fullTimestamp = Utilities.formatDate(now, "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
 
-    var sessionId = data.sessionId || data.id || "-";
+    var userDisplay = data.userName
+      ? (data.userName + (data.userEmail ? " (" + data.userEmail + ")" : ""))
+      : (data.userEmail || "");
+    var sessionId = userDisplay || data.sessionId || data.id || "-";
     var deviceId  = data.deviceId  || data.dev || "-";
     var os        = data.os        || "-";
     var browser   = data.browser   || "-";
