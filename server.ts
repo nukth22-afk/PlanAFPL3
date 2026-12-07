@@ -3,6 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import * as XLSX from 'xlsx';
 
 dotenv.config();
 
@@ -630,6 +631,457 @@ async function handleAreaRomData(req: Request, res: Response) {
 
 app.get('/apps/area-rom/api/data', handleAreaRomData);
 app.get('/api/area-rom/data', handleAreaRomData);
+
+// ===== Work Schedule (ตารางทำงาน ทีม Order Management) Endpoints =====
+const WORK_SCHEDULE_SHEET_ID =
+  (process.env.WORK_SCHEDULE_SPREADSHEET_ID || '1c3XsT4AyLpDgh4rbNhopDiW4fcbx4LcT-yoWjeyIFlw').trim();
+const WORK_SCHEDULE_CACHE_TTL_MS = 60 * 1000;
+
+type WorkTeamKey = 'Oursource' | '3BB Tier1' | 'Oursource Dotline' | '3BB Dotline';
+interface WorkTeamRoster {
+  morning: string[];
+  late: string[];
+}
+interface WorkDaySchedule {
+  isoDate: string;
+  displayDate: string;
+  thaiWeekday: string;
+  sheetName: string | null;
+  found: boolean;
+  reason?: string;
+  teams: Record<WorkTeamKey, WorkTeamRoster>;
+  totalMorning: number;
+  totalLate: number;
+}
+interface WorkTabInfo {
+  sheetId: number;
+  title: string;
+  monthIndex: number | null;
+  year: number | null;
+}
+interface WorkCachedWorkbook {
+  fetchedAt: number;
+  tabs: WorkTabInfo[];
+  rowsByTitle: Map<string, string[][]>;
+}
+
+const WORK_THAI_WEEKDAYS = [
+  'วันอาทิตย์',
+  'วันจันทร์',
+  'วันอังคาร',
+  'วันพุธ',
+  'วันพฤหัสบดี',
+  'วันศุกร์',
+  'วันเสาร์',
+];
+const WORK_TEAM_KEYS: WorkTeamKey[] = [
+  'Oursource',
+  '3BB Tier1',
+  'Oursource Dotline',
+  '3BB Dotline',
+];
+const WORK_MONTH_PATTERNS: Array<{ index: number; patterns: RegExp[] }> = [
+  { index: 0, patterns: [/\bjan(?:uary)?\b/i, /ม\.?\s*ค\.?/, /มกราคม/] },
+  { index: 1, patterns: [/\bfeb(?:ruary)?\b/i, /ก\.?\s*พ\.?/, /กุมภาพันธ์/] },
+  { index: 2, patterns: [/\bmar(?:ch)?\b/i, /มี\.?\s*ค\.?/, /มีนาคม/] },
+  { index: 3, patterns: [/\bapr(?:il)?\b/i, /เม\.?\s*ย\.?/, /เมษายน/] },
+  { index: 4, patterns: [/\bmay\b/i, /พ\.?\s*ค\.?/, /พฤษภาคม/] },
+  { index: 5, patterns: [/\bjun(?:e)?\b/i, /มิ\.?\s*ย\.?/, /มิถุนายน/] },
+  { index: 6, patterns: [/\bjul(?:y)?\b/i, /ก\.?\s*ค\.?/, /กรกฎาคม/] },
+  { index: 7, patterns: [/\baug(?:ust)?\b/i, /ส\.?\s*ค\.?/, /สิงหาคม/] },
+  { index: 8, patterns: [/\bsep(?:t|tember)?\b/i, /ก\.?\s*ย\.?/, /กันยายน/] },
+  { index: 9, patterns: [/\boct(?:ober)?\b/i, /ต\.?\s*ค\.?/, /ตุลาคม/] },
+  { index: 10, patterns: [/\bnov(?:ember)?\b/i, /พ\.?\s*ย\.?/, /พฤศจิกายน/] },
+  { index: 11, patterns: [/\bdec(?:ember)?\b/i, /ธ\.?\s*ค\.?/, /ธันวาคม/] },
+];
+
+let workScheduleCache: WorkCachedWorkbook | null = null;
+let workScheduleInFlight: Promise<WorkCachedWorkbook> | null = null;
+let workScheduleGasUrl: string = (process.env.GAS_WEB_APP_URL || '').trim();
+
+function isValidWorkGasUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname === 'script.google.com' &&
+      parsed.pathname.startsWith('/macros/s/')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function workCreateEmptyTeams(): Record<WorkTeamKey, WorkTeamRoster> {
+  return {
+    Oursource: { morning: [], late: [] },
+    '3BB Tier1': { morning: [], late: [] },
+    'Oursource Dotline': { morning: [], late: [] },
+    '3BB Dotline': { morning: [], late: [] },
+  };
+}
+
+function workParseISODate(isoDate: string) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const utcDate = new Date(Date.UTC(y, m - 1, d));
+  const year = utcDate.getUTCFullYear();
+  const monthIndex = utcDate.getUTCMonth();
+  const day = utcDate.getUTCDate();
+  const weekdayIndex = utcDate.getUTCDay();
+  const displayDate = `${String(day).padStart(2, '0')}/${String(monthIndex + 1).padStart(2, '0')}/${year}`;
+  return { year, monthIndex, day, weekdayIndex, displayDate, thaiWeekday: WORK_THAI_WEEKDAYS[weekdayIndex] };
+}
+
+function workParseSheetMonthYear(sheetName: string): { monthIndex: number | null; year: number | null } {
+  const cleaned = sheetName.replace(/\s+/g, ' ').trim();
+  let monthIndex: number | null = null;
+  for (const item of WORK_MONTH_PATTERNS) {
+    if (item.patterns.some((re) => re.test(cleaned))) {
+      monthIndex = item.index;
+      break;
+    }
+  }
+  let year: number | null = null;
+  const yearMatch = cleaned.match(/\b(20\d{2}|25\d{2})\b/);
+  if (yearMatch) {
+    const num = Number(yearMatch[1]);
+    year = num >= 2400 ? num - 543 : num;
+  }
+  return { monthIndex, year };
+}
+
+function workFindBestSheet(tabs: WorkTabInfo[], year: number, monthIndex: number): WorkTabInfo | null {
+  const exactYear = tabs.find((s) => s.monthIndex === monthIndex && s.year === year);
+  if (exactYear) return exactYear;
+  const yearless = tabs.find((s) => s.monthIndex === monthIndex && s.year === null);
+  if (yearless) return yearless;
+  return null;
+}
+
+function workDetectTeamKey(rawColA: unknown): WorkTeamKey | null {
+  const text = String(rawColA ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  const lower = text.toLowerCase();
+  if (lower.includes('dotline')) {
+    if (lower.includes('3bb')) return '3BB Dotline';
+    if (lower.includes('oursource') || lower.includes('outsource')) return 'Oursource Dotline';
+  }
+  if (lower.includes('3bb') && (lower.includes('tier') || lower.includes('t1'))) return '3BB Tier1';
+  if (lower.includes('oursource') || lower.includes('outsource')) return 'Oursource';
+  return null;
+}
+
+function workIsSummaryOrHeaderRow(rawColB: string, rawColA = ''): boolean {
+  const name = rawColB.replace(/\s+/g, ' ').trim();
+  const colA = rawColA.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!name || /^\d+$/.test(name)) return true;
+  const lower = name.toLowerCase();
+  const exactSkips = new Set([
+    'man per day', 'man/day', 'man perday', 'เช้า', 'สาย', 'หยุด', 'ลา',
+    'ot เช้า', 'ot สาย', '3+, โยกงาน เช้า', '3+, โยกงาน สาย', '3+ เช้า', '3+ สาย',
+    'โยกงาน เช้า', 'โยกงาน สาย', 'โทร confirm', 'confirm', 'รวม', 'รวมทั้งหมด',
+    'สรุป', 'total', 'summary', 'group', 'day', 'ชื่อ', 'ชื่อพนักงาน', 'พนักงาน',
+    'name', 'staff', 'team', 'ทีม', 'ลำดับ', 'no', 'no.', 'หมายเหตุ', 'remark', 'note', '-',
+  ]);
+  if (exactSkips.has(lower)) return true;
+  const partialSkips = [
+    'man per day', 'man/day', 'โยกงาน', 'โทร confirm', 'โทรconfirm',
+    '3+,', '3+ ', '3+เช้า', '3+สาย', 'รวมกะ', 'รวมพนักงาน', 'สรุปยอด',
+  ];
+  if (partialSkips.some((kw) => lower.includes(kw))) return true;
+  if (
+    colA &&
+    !workDetectTeamKey(colA) &&
+    (colA.includes('man per day') || colA.includes('สรุป') || colA.includes('total') || colA.includes('รวม') || colA.includes('หมายเหตุ'))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function workCleanEmployeeName(rawName: string): string {
+  return String(rawName ?? '')
+    .replace(/\u200B|\uFEFF/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(ี่){2,}/g, 'ี่')
+    .replace(/ี+่+/g, 'ี่')
+    .replace(/ิ+่+/g, 'ิ่')
+    .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, '$1')
+    .replace(/พี่ี่/g, 'พี่')
+    .trim();
+}
+
+function workClassifyShift(rawValue: unknown): 'morning' | 'late' | null {
+  const val = String(rawValue ?? '').replace(/\s+/g, ' ').trim();
+  if (!val) return null;
+  const lower = val.toLowerCase();
+  if (lower === 'หยุด' || lower === 'ลา' || lower === 'off' || lower === '-' || lower.startsWith('หยุด') || lower.startsWith('ลา')) {
+    return null;
+  }
+  if (val === 'เช้า' || /^ot\s*เช้า$/i.test(val) || /^เช้า\s*\(?ot\)?$/i.test(val) || lower === 'otเช้า') {
+    return 'morning';
+  }
+  if (val === 'สาย' || /^ot\s*สาย$/i.test(val) || /^สาย\s*\(?ot\)?$/i.test(val) || lower === 'otสาย') {
+    return 'late';
+  }
+  return null;
+}
+
+function workParseDayNumber(rawCell: unknown): number | null {
+  if (rawCell === null || rawCell === undefined || rawCell === '') return null;
+  if (typeof rawCell === 'number' && Number.isFinite(rawCell)) {
+    const rounded = Math.round(rawCell);
+    return rounded >= 1 && rounded <= 31 ? rounded : null;
+  }
+  const str = String(rawCell).trim();
+  if (/^0?[1-9]$|^[12]\d$|^3[01]$/.test(str)) return parseInt(str, 10);
+  const slashMatch = str.match(/^0?([1-9]|[12]\d|3[01])[/.-]\d{1,2}/);
+  if (slashMatch) return parseInt(slashMatch[1], 10);
+  return null;
+}
+
+function workExtractDaySchedule(rows: string[][], isoDate: string, sheetName: string | null): WorkDaySchedule {
+  const dateInfo = workParseISODate(isoDate);
+  const teams = workCreateEmptyTeams();
+  if (!rows || rows.length < 5) {
+    return {
+      isoDate, displayDate: dateInfo.displayDate, thaiWeekday: dateInfo.thaiWeekday,
+      sheetName, found: false, reason: 'ไม่พบข้อมูลแถวตารางงานในชีทนี้', teams, totalMorning: 0, totalLate: 0,
+    };
+  }
+
+  let dayRowIndex = 3;
+  let targetColIndex = -1;
+  const searchDayRow = (rIdx: number): number => {
+    const row = rows[rIdx];
+    if (!row) return -1;
+    for (let c = 2; c < row.length; c++) {
+      if (workParseDayNumber(row[c]) === dateInfo.day) return c;
+    }
+    return -1;
+  };
+  targetColIndex = searchDayRow(3);
+  if (targetColIndex === -1) {
+    for (const candidateRow of [2, 4, 1, 0]) {
+      const foundCol = searchDayRow(candidateRow);
+      if (foundCol !== -1) {
+        dayRowIndex = candidateRow;
+        targetColIndex = foundCol;
+        break;
+      }
+    }
+  }
+  if (targetColIndex === -1) {
+    return {
+      isoDate, displayDate: dateInfo.displayDate, thaiWeekday: dateInfo.thaiWeekday,
+      sheetName, found: false,
+      reason: `ไม่พบคอลัมน์วันที่ ${String(dateInfo.day).padStart(2, '0')} ในชีท ${sheetName ?? ''}`.trim(),
+      teams, totalMorning: 0, totalLate: 0,
+    };
+  }
+
+  let currentTeam: WorkTeamKey | null = null;
+  let detectedAnyTeam = false;
+  for (let r = dayRowIndex + 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row || row.length === 0) continue;
+    const rawColA = String(row[0] ?? '').trim();
+    const rawColB = String(row[1] ?? '').trim();
+    if (rawColA) {
+      const detected = workDetectTeamKey(rawColA);
+      if (detected) {
+        currentTeam = detected;
+        detectedAnyTeam = true;
+      } else if (
+        rawColA.toLowerCase() === 'group' ||
+        rawColA.toLowerCase().includes('man per day') ||
+        rawColA.toLowerCase().includes('total') ||
+        rawColA.includes('สรุป') ||
+        rawColA.includes('รวม')
+      ) {
+        currentTeam = null;
+        continue;
+      }
+    }
+    if (!currentTeam) continue;
+    if (workIsSummaryOrHeaderRow(rawColB, rawColA)) continue;
+    const employeeName = workCleanEmployeeName(rawColB);
+    if (!employeeName) continue;
+    const shiftType = workClassifyShift(row[targetColIndex]);
+    if (!shiftType) continue;
+    if (!teams[currentTeam][shiftType].includes(employeeName)) {
+      teams[currentTeam][shiftType].push(employeeName);
+    }
+  }
+
+  const totalMorning = WORK_TEAM_KEYS.reduce((sum, key) => sum + teams[key].morning.length, 0);
+  const totalLate = WORK_TEAM_KEYS.reduce((sum, key) => sum + teams[key].late.length, 0);
+  return {
+    isoDate, displayDate: dateInfo.displayDate, thaiWeekday: dateInfo.thaiWeekday,
+    sheetName, found: detectedAnyTeam,
+    reason: detectedAnyTeam ? undefined : 'ไม่พบกลุ่มทีมหลักในคอลัมน์ A ของชีทนี้',
+    teams, totalMorning, totalLate,
+  };
+}
+
+async function loadWorkScheduleWorkbook(forceRefresh = false): Promise<WorkCachedWorkbook> {
+  if (!forceRefresh && workScheduleCache && Date.now() - workScheduleCache.fetchedAt < WORK_SCHEDULE_CACHE_TTL_MS) {
+    return workScheduleCache;
+  }
+  if (!forceRefresh && workScheduleInFlight) {
+    return workScheduleInFlight;
+  }
+  const job = (async (): Promise<WorkCachedWorkbook> => {
+    const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(WORK_SCHEDULE_SHEET_ID)}/export?format=xlsx`;
+    const resp = await fetch(exportUrl, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(20000),
+      headers: { 'User-Agent': 'OrderManagementScheduleApp/1.0' },
+    });
+    if (!resp.ok) {
+      throw new Error(`ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ (HTTP ${resp.status})`);
+    }
+    const ct = resp.headers.get('content-type') || '';
+    if (ct.includes('text/html')) {
+      throw new Error('Google Sheet นี้ยังไม่ได้เปิดแชร์สาธารณะแบบ "ทุกคนที่มีลิงก์สามารถดูได้"');
+    }
+    const buf = Buffer.from(await resp.arrayBuffer());
+    const wb = XLSX.read(buf, { type: 'buffer', raw: false });
+    const tabs: WorkTabInfo[] = [];
+    const rowsByTitle = new Map<string, string[][]>();
+    wb.SheetNames.forEach((title, idx) => {
+      const ws = wb.Sheets[title];
+      if (!ws) return;
+      const rawRows = XLSX.utils.sheet_to_json<unknown[]>(ws, {
+        header: 1, defval: '', raw: false, blankrows: true,
+      });
+      const normalizedRows = rawRows.map((row) =>
+        Array.isArray(row) ? row.map((cell) => (cell === null || cell === undefined ? '' : String(cell))) : []
+      );
+      const { monthIndex, year } = workParseSheetMonthYear(title);
+      tabs.push({ sheetId: idx, title, monthIndex, year });
+      rowsByTitle.set(title, normalizedRows);
+    });
+    const result: WorkCachedWorkbook = { fetchedAt: Date.now(), tabs, rowsByTitle };
+    workScheduleCache = result;
+    return result;
+  })();
+  workScheduleInFlight = job;
+  try {
+    return await job;
+  } finally {
+    if (workScheduleInFlight === job) workScheduleInFlight = null;
+  }
+}
+
+async function handleWorkSchedules(req: Request, res: Response) {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const datesParam = String(req.query.dates || '').trim();
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const requestedDates = datesParam
+      .split(',')
+      .map((d) => d.trim())
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const cached = await loadWorkScheduleWorkbook(forceRefresh);
+    const schedules: Record<string, WorkDaySchedule> = {};
+    for (const isoDate of requestedDates) {
+      const info = workParseISODate(isoDate);
+      const matched = workFindBestSheet(cached.tabs, info.year, info.monthIndex);
+      if (!matched) {
+        schedules[isoDate] = {
+          isoDate, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+          sheetName: null, found: false,
+          reason: `ไม่พบชีทของเดือน ${String(info.monthIndex + 1).padStart(2, '0')}/${info.year} ใน Google Sheet`,
+          teams: workCreateEmptyTeams(), totalMorning: 0, totalLate: 0,
+        };
+        continue;
+      }
+      const rows = cached.rowsByTitle.get(matched.title) || [];
+      schedules[isoDate] = workExtractDaySchedule(rows, isoDate, matched.title);
+    }
+    res.json({
+      spreadsheetId: WORK_SCHEDULE_SHEET_ID,
+      sheets: cached.tabs,
+      schedules,
+      fetchedAt: cached.fetchedAt,
+      gasUrlConfigured: Boolean(workScheduleGasUrl),
+    });
+  } catch (err: any) {
+    res.status(502).json({ error: err?.message || 'เกิดข้อผิดพลาดในการโหลดข้อมูลจาก Google Sheet' });
+  }
+}
+
+function handleGetWorkGasConfig(_req: Request, res: Response) {
+  res.json({ configured: Boolean(workScheduleGasUrl), gasWebAppUrl: workScheduleGasUrl });
+}
+
+function handlePostWorkGasConfig(req: Request, res: Response) {
+  const rawUrl = String(req.body?.gasWebAppUrl || '').trim();
+  if (!rawUrl) {
+    workScheduleGasUrl = '';
+    return res.json({ configured: false, gasWebAppUrl: '' });
+  }
+  if (!isValidWorkGasUrl(rawUrl)) {
+    return res.status(400).json({
+      error: 'URL ของ Google Apps Script Web App ต้องขึ้นต้นด้วย https://script.google.com/macros/s/',
+    });
+  }
+  workScheduleGasUrl = rawUrl;
+  res.json({ configured: true, gasWebAppUrl: workScheduleGasUrl });
+}
+
+async function handleWorkGasUpload(req: Request, res: Response) {
+  try {
+    const targetUrl = String(req.body?.gasWebAppUrl || workScheduleGasUrl || '').trim();
+    const sheets = req.body?.sheets;
+    if (!targetUrl || !isValidWorkGasUrl(targetUrl)) {
+      return res.status(400).json({
+        error: 'กรุณาระบุ Google Apps Script Web App URL ที่ถูกต้อง (https://script.google.com/macros/s/...)',
+      });
+    }
+    if (!Array.isArray(sheets) || sheets.length === 0) {
+      return res.status(400).json({ error: 'ไม่พบข้อมูลชีทสำหรับอัปเดต' });
+    }
+    workScheduleGasUrl = targetUrl;
+    const gasRes = await fetch(targetUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(25000),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'uploadExcelSheets', sheets }),
+    });
+    const text = await gasRes.text();
+    if (!gasRes.ok) {
+      return res.status(502).json({ error: `Google Apps Script ตอบกลับผิดพลาด (HTTP ${gasRes.status})` });
+    }
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      return res.status(502).json({
+        error: 'Apps Script ไม่ได้ส่งผลลัพธ์เป็น JSON กรุณาตรวจสอบว่า Deploy ด้วยสิทธิ์ "Who has access: Anyone"',
+      });
+    }
+    if (parsed.error) {
+      return res.status(400).json({ error: String(parsed.error) });
+    }
+    workScheduleCache = null;
+    res.json(parsed);
+  } catch (err: any) {
+    res.status(502).json({ error: err?.message || 'ไม่สามารถส่งข้อมูลไปยัง Google Apps Script ได้' });
+  }
+}
+
+app.get('/apps/work-schedule/api/schedules', handleWorkSchedules);
+app.get('/api/schedules', handleWorkSchedules);
+app.get('/apps/work-schedule/api/gas/config', handleGetWorkGasConfig);
+app.post('/apps/work-schedule/api/gas/config', handlePostWorkGasConfig);
+app.post('/apps/work-schedule/api/gas/upload', handleWorkGasUpload);
+app.get('/api/gas/config', handleGetWorkGasConfig);
+app.post('/api/gas/config', handlePostWorkGasConfig);
+app.post('/api/gas/upload', handleWorkGasUpload);
 
 async function startServer() {
   app.get('/firebase-applet-config.json', (_req: Request, res: Response) => {

@@ -19,19 +19,28 @@
       color: #222;
     }
 
-    /* DARK MODE STYLES */
+    /* DARK MODE STYLES (Synced with Hub) */
+    html.dark-mode,
     body.dark-mode {
-      background: #121212;
-      color: #e0e0e0;
+      background: #0f172a;
+      color: #e2e8f0;
+      color-scheme: dark;
     }
 
     body.dark-mode .search-box,
     body.dark-mode .team-card,
     body.dark-mode .empty,
     body.dark-mode .stats-card {
-      background: #1e1e1e;
-      color: #e0e0e0;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45);
+    }
+
+    body.dark-mode .header h1,
+    body.dark-mode .result-header h2,
+    body.dark-mode .field label {
+      color: #f8fafc;
     }
 
     body.dark-mode .header p,
@@ -39,81 +48,107 @@
     body.dark-mode .summary,
     body.dark-mode .result-count,
     body.dark-mode .stats-label {
-      color: #aaa;
+      color: #94a3b8;
+    }
+
+    body.dark-mode .stats-value {
+      color: #60a5fa;
+    }
+
+    body.dark-mode .status {
+      color: #cbd5e1;
+    }
+    body.dark-mode .status.success {
+      color: #4ade80;
+    }
+    body.dark-mode .status.error {
+      color: #f87171;
+    }
+    body.dark-mode .status.info {
+      color: #60a5fa;
     }
 
     body.dark-mode .field input {
-      background: #2d2d2d;
-      border-color: #444;
-      color: #fff;
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    body.dark-mode .field input::placeholder {
+      color: #64748b;
     }
 
     body.dark-mode .field input:focus {
-      border-color: #90bce8;
-      box-shadow: 0 0 0 2px rgba(144, 188, 232, 0.2);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
+    }
+
+    body.dark-mode .address-field input {
+      border-color: #3b82f6;
     }
 
     body.dark-mode .suggestions {
-      background: #2d2d2d;
-      border-color: #444;
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.5);
     }
 
     body.dark-mode .suggestion-item {
-      color: #ddd;
+      color: #e2e8f0;
     }
 
     body.dark-mode .suggestion-item:hover {
-      background: #383838;
+      background: #334155;
     }
 
     body.dark-mode .suggestion-empty {
-      color: #aaa;
+      color: #94a3b8;
     }
 
     body.dark-mode .area-item {
-      border-top-color: #2d2d2d;
-      color: #ccc;
+      border-top-color: #334155;
+      color: #cbd5e1;
     }
 
     body.dark-mode .area-main .region,
     body.dark-mode .area-main .district,
     body.dark-mode .area-main .subdistrict {
-      color: #fff;
+      color: #f8fafc;
     }
 
     body.dark-mode .area-main .province {
-      color: #aaa;
+      color: #94a3b8;
     }
 
     body.dark-mode .team-area-count {
-      background: #2a3b4c;
-      color: #90bce8;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
     }
 
     body.dark-mode .copy-btn {
-      background: #2a3b4c;
-      color: #90bce8;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
     }
 
     body.dark-mode .copy-btn:hover {
-      background: #38516a;
+      background: rgba(59, 130, 246, 0.35);
     }
 
     body.dark-mode .filter-chip {
-      background: #2d2d2d;
-      border-color: #444;
-      color: #aaa;
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
     }
 
     body.dark-mode .filter-chip:hover {
-      background: #383838;
-      color: #fff;
+      background: #334155;
+      color: #f8fafc;
     }
 
     body.dark-mode .filter-chip.active {
-      background: #1976d2;
+      background: #2563eb;
       color: #fff;
-      border-color: #1976d2;
+      border-color: #3b82f6;
     }
 
     .container {
@@ -143,26 +178,6 @@
       margin: 0;
       color: #666;
       font-size: 15px;
-    }
-
-    /* DARK MODE TOGGLE BUTTON */
-    .dark-mode-btn {
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 20px;
-      padding: 8px 16px;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-      font-family: inherit;
-      color: #333;
-    }
-
-    .dark-mode-btn:hover {
-      background: #f1f5f9;
     }
 
     /* DASHBOARD STATS */
@@ -600,16 +615,12 @@
 
   <div class="container">
 
-    <!-- HEADER & DARK MODE TOGGLE -->
+    <!-- HEADER -->
     <div class="header-bar">
       <div class="header" style="text-align: left;">
         <h1 style="margin: 0 0 4px; font-size: 28px;">Area ROM Search</h1>
-        <p style="margin: 0; color: #666; font-size: 14px;">ค้นหาข้อมูลพื้นที่และทีม ROM จาก Google Sheets</p>
+        <p style="margin: 0; font-size: 14px;">ค้นหาข้อมูลพื้นที่และทีม ROM จาก Google Sheets</p>
       </div>
-
-      <button id="darkModeToggle" class="dark-mode-btn" type="button">
-        🌙 โหมดมืด
-      </button>
     </div>
 
     <!-- DASHBOARD STATS SUMMARY -->
@@ -795,7 +806,6 @@
     const statTotalRows = document.getElementById("statTotalRows");
     const statTotalTeams = document.getElementById("statTotalTeams");
     const statTotalRegions = document.getElementById("statTotalRegions");
-    const darkModeToggle = document.getElementById("darkModeToggle");
     const filterChips = document.querySelectorAll(".filter-chip");
 
 
@@ -853,20 +863,42 @@
 
 
     // ============================================
-    // DARK MODE HANDLER
+    // UNIFIED HUB DARK MODE SYNC
     // ============================================
 
-    darkModeToggle.addEventListener("click", function() {
-      document.body.classList.toggle("dark-mode");
-      const isDark = document.body.classList.contains("dark-mode");
-      darkModeToggle.innerHTML = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
-      safeSetStorage("rom_dark_mode", isDark ? "enabled" : "disabled");
+    function applySharedTheme(isDark) {
+      document.documentElement.classList.toggle("dark-mode", !!isDark);
+      document.body.classList.toggle("dark-mode", !!isDark);
+    }
+
+    function readSharedTheme() {
+      try {
+        if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+          return window.parent.document.documentElement.classList.contains("dark-mode");
+        }
+      } catch {}
+      const hubTheme = safeGetStorage("afpl_hub_theme");
+      if (hubTheme === "dark") return true;
+      if (hubTheme === "light") return false;
+      return safeGetStorage("rom_dark_mode") === "enabled";
+    }
+
+    applySharedTheme(readSharedTheme());
+
+    window.addEventListener("message", function(event) {
+      const msg = event && event.data;
+      if (msg && msg.type === "hub-theme-change") {
+        applySharedTheme(msg.theme === "dark");
+      }
     });
 
-    if (safeGetStorage("rom_dark_mode") === "enabled") {
-      document.body.classList.add("dark-mode");
-      darkModeToggle.innerHTML = "☀️ โหมดสว่าง";
-    }
+    window.addEventListener("storage", function(event) {
+      if (event.key === "afpl_hub_theme") {
+        applySharedTheme(event.newValue === "dark");
+      } else if (event.key === "rom_dark_mode" && !safeGetStorage("afpl_hub_theme")) {
+        applySharedTheme(event.newValue === "enabled");
+      }
+    });
 
 
     // ============================================

@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตารางทำงาน — ทีม Order Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', '"Prompt"', 'system-ui', 'sans-serif'],
+            display: ['"Prompt"', '"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    (function () {
+      function resolveDarkMode() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+            return window.parent.document.documentElement.classList.contains('dark-mode');
+          }
+        } catch (e) {}
+        try {
+          var saved = localStorage.getItem('afpl_hub_theme');
+          if (saved === 'dark') return true;
+          if (saved === 'light') return false;
+          return localStorage.getItem('rom_dark_mode') === 'enabled';
+        } catch (e) {}
+        return false;
+      }
+      function applyDarkMode(isDark) {
+        document.documentElement.classList.toggle('dark-mode', !!isDark);
+        if (document.body) {
+          document.body.classList.toggle('dark-mode', !!isDark);
+        }
+      }
+      applyDarkMode(resolveDarkMode());
+      document.addEventListener('DOMContentLoaded', function () {
+        applyDarkMode(resolveDarkMode());
+      });
+      window.addEventListener('message', function (e) {
+        if (e && e.data && e.data.type === 'hub-theme-change') {
+          applyDarkMode(e.data.theme === 'dark');
+        }
+      });
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'afpl_hub_theme') {
+          applyDarkMode(e.newValue === 'dark');
+        } else if (e.key === 'rom_dark_mode') {
+          applyDarkMode(e.newValue === 'enabled');
+        }
+      });
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast { animation: spin 0.9s linear infinite; }
+
+    /* ===== Shared Dark Mode (Synced with Hub #hubThemeBtn) ===== */
+    html.dark-mode,
+    html.dark-mode body {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark-mode header,
+    html.dark-mode .ws-surface {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    html.dark-mode .ws-surface-muted {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    html.dark-mode .ws-divider,
+    html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    html.dark-mode .border-slate-100,
+    html.dark-mode .border-slate-200,
+    html.dark-mode .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark-mode .bg-white {
+      background-color: #1e293b !important;
+    }
+    html.dark-mode .bg-slate-50 {
+      background-color: #0f172a !important;
+    }
+    html.dark-mode .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark-mode .text-slate-900,
+    html.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark-mode .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark-mode .text-slate-600,
+    html.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark-mode .text-slate-400 {
+      color: #64748b !important;
+    }
+    html.dark-mode .text-amber-800 {
+      color: #fbbf24 !important;
+    }
+    html.dark-mode .text-sky-800 {
+      color: #38bdf8 !important;
+    }
+    html.dark-mode .hover\:bg-slate-50:hover,
+    html.dark-mode .hover\:bg-slate-100:hover {
+      background-color: #334155 !important;
+    }
+    html.dark-mode input,
+    html.dark-mode select,
+    html.dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+      color-scheme: dark;
+    }
+    html.dark-mode input::placeholder {
+      color: #64748b !important;
+    }
+    html.dark-mode .ws-line-canvas {
+      background-color: rgba(30, 58, 95, 0.55) !important;
+    }
+    html.dark-mode .ws-line-bubble {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+      border: 1px solid #334155;
+    }
+    html.dark-mode .ws-alert-error {
+      background-color: rgba(127, 29, 29, 0.35) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+      color: #fecaca !important;
+    }
+    html.dark-mode .ws-alert-info {
+      background-color: rgba(6, 78, 59, 0.35) !important;
+      border-color: rgba(52, 211, 153, 0.4) !important;
+      color: #a7f3d0 !important;
+    }
+    html.dark-mode .ws-alert-warn {
+      background-color: rgba(120, 53, 15, 0.35) !important;
+      border-color: rgba(251, 191, 36, 0.4) !important;
+      color: #fde68a !important;
+    }
+    html.dark-mode .ws-nav-active {
+      color: #34d399 !important;
+      border-color: #34d399 !important;
+    }
+    html.dark-mode .ws-pill-active {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+    }
+    html.dark-mode .ws-dropzone {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+    }
+    html.dark-mode .ws-dropzone:hover {
+      border-color: #10b981 !important;
+    }
+    html.dark-mode .ws-skeleton {
+      background-color: #334155 !important;
+    }
+    html.dark-mode .ws-modal-card {
+      background-color: #1e293b !important;
+      border: 1px solid #334155 !important;
+    }
+    html.dark-mode .ws-table-head {
+      background-color: #0f172a !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+          <i data-lucide="calendar-days" class="h-4 w-4"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="block truncate font-display text-base font-bold tracking-tight text-slate-900">
+            ตารางทำงาน
+          </span>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 h-full" aria-label="เมนูตารางทำงาน">
+        <button type="button" data-tab="dashboard" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
+          หน้าหลัก
+        </button>
+        <button type="button" data-tab="upload" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
+          อัปโหลด Excel
+        </button>
+        <button type="button" data-tab="gas" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
+          Apps Script &amp; LINE Bot
+        </button>
+      </nav>
+
+      <!-- Right Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRefreshAll" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
+          <i id="refreshIcon" data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+          <span>รีเฟรชตารางงาน</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 bg-white">
+      <button type="button" data-tab-mobile="dashboard" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
+        หน้าหลัก
+      </button>
+      <button type="button" data-tab-mobile="upload" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
+        อัปโหลด Excel
+      </button>
+      <button type="button" data-tab-mobile="gas" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
+        Apps Script &amp; LINE Bot
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="calendar-check" class="h-6 w-6 text-emerald-600 shrink-0"></i>
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              ตารางวันทำงาน ทีม Order Management
+            </h1>
+            <p id="dataSourceBadge" class="mt-0.5 text-xs text-slate-500">
+              เชื่อมต่อข้อมูลสดจาก Google Sheets ตารางงานอัตโนมัติ
+            </p>
+          </div>
+        </div>
+        <button id="btnJumpUpload" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+          <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+          <span>อัปโหลด .xlsx</span>
+        </button>
+      </div>
+
+      <!-- Local Preview Banner (Hidden by default) -->
+      <div id="localPreviewBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ws-alert-info">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="file-spreadsheet" class="h-4 w-4 shrink-0"></i>
+          <span id="localPreviewText" class="truncate">กำลังแสดงข้อมูลตัวอย่างจากไฟล์ Excel ที่อัปโหลด</span>
+        </div>
+        <button id="btnClearLocalPreview" type="button" class="shrink-0 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 cursor-pointer">
+          กลับไปใช้ข้อมูล Google Sheets
+        </button>
+      </div>
+
+      <!-- Error Banner (Hidden by default) -->
+      <div id="errorBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 ws-alert-error">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>
+          <span id="errorBannerText" class="break-words"></span>
+        </div>
+        <button id="btnRetryLoad" type="button" class="shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 whitespace-nowrap cursor-pointer">
+          ลองใหม่อีกครั้ง
+        </button>
+      </div>
+
+      <!-- Today & Tomorrow Cards -->
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-2 items-stretch">
+        <div id="cardToday" class="flex flex-col"></div>
+        <div id="cardTomorrow" class="flex flex-col"></div>
+      </div>
+
+      <!-- Date Picker Search Section -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="search" class="h-4 w-4 text-emerald-600"></i>
+            <h2 class="font-display text-base font-semibold text-slate-900">
+              ค้นหาตารางการทำงานตามวันที่ (Date Picker)
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnPrevDay" type="button" title="วันก่อนหน้า" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <i data-lucide="chevron-left" class="h-4 w-4"></i>
+            </button>
+            <input id="searchDateInput" type="date" class="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none" />
+            <button id="btnNextDay" type="button" title="วันถัดไป" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </button>
+            <button id="btnSearchDate" type="button" class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+              <i data-lucide="search" class="h-3.5 w-3.5"></i>
+              <span>ค้นหา</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="cardSearchResult" class="mt-5"></div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: EXCEL UPLOAD ==================== -->
+    <div id="tab-upload" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-xl font-bold text-slate-900">อัปโหลดไฟล์ตารางงาน Excel (.xlsx)</h1>
+          <p class="mt-1 text-sm text-slate-500">
+            อ่านไฟล์ Excel ตารางงาน 4 ทีม ทำความสะอาดชื่อพนักงานอัตโนมัติ ดูตัวอย่างทันที และส่งอัปเดตไปยัง Google Sheets ผ่าน Apps Script
+          </p>
+        </div>
+        <button id="btnDownloadSample" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span>ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)</span>
+        </button>
+      </div>
+
+      <!-- Step 1: GAS Web App URL -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="link-2" class="h-4 w-4 text-emerald-600"></i>
+            <h2 class="text-sm font-semibold text-slate-900">
+              1. ตั้งค่า Google Apps Script Web App URL (สำหรับเขียนทับ/สร้างชีทลง Google Sheets)
+            </h2>
+          </div>
+          <button id="btnOpenGasGuide" type="button" class="text-xs font-medium text-emerald-600 hover:underline cursor-pointer">
+            ดูขั้นตอน Deploy Apps Script →
+          </button>
+        </div>
+
+        <div class="mt-3 flex flex-col sm:flex-row gap-2.5">
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none font-mono" />
+          <button id="btnSaveGasUrl" type="button" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            <i data-lucide="save" class="h-3.5 w-3.5"></i>
+            <span>บันทึก URL</span>
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">
+          หากยังไม่ได้ตั้งค่า URL คุณยังสามารถอัปโหลดไฟล์ .xlsx เพื่อดูตารางงานและคัดลอกข้อความ LINE ในเครื่องได้ทันที
+        </p>
+      </section>
+
+      <!-- Step 2: Dropzone -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
+        <h2 class="text-sm font-semibold text-slate-900 mb-3">
+          2. เลือกหรือวางไฟล์ Excel ตารางงาน (.xlsx / .xls)
+        </h2>
+
+        <div id="excelDropzone" class="ws-dropzone flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition-colors hover:border-emerald-500 cursor-pointer">
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <i data-lucide="file-spreadsheet" class="h-6 w-6"></i>
+          </div>
+          <p class="mt-3 text-sm font-semibold text-slate-900">
+            คลิกเพื่อเลือกไฟล์ หรือลากไฟล์ Excel (.xlsx) มาวางที่นี่
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            รองรับหลายชีทเดือนในไฟล์เดียว (เช่น ตารางงาน NOV, ตารางงาน DEC) ระบบจะแก้ไขคำพิมพ์ซ้ำอัตโนมัติ
+          </p>
+          <p id="selectedFileLabel" class="mt-3 hidden rounded-md bg-emerald-600/10 px-3 py-1 text-xs font-medium text-emerald-700"></p>
+        </div>
+
+        <div id="uploadParseError" class="hidden mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 ws-alert-error"></div>
+
+        <!-- Parsed Sheets Table -->
+        <div id="parsedSheetsContainer" class="hidden mt-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 id="parsedSheetsTitle" class="text-sm font-semibold text-slate-900">รายการชีทที่พบในไฟล์</h3>
+            <div class="flex items-center gap-2">
+              <button id="btnViewPreviewOnDashboard" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+                <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                <span>ดูตัวอย่างบนหน้าหลัก</span>
+              </button>
+              <button id="btnStartGasUpload" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-medium text-white hover:bg-emerald-700 whitespace-nowrap cursor-pointer">
+                <i data-lucide="cloud-upload" class="h-3.5 w-3.5"></i>
+                <span>อัปเดตไปยัง Google Sheets</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 ws-table-head">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">ชื่อชีทต้นทาง</th>
+                  <th class="px-4 py-2.5 font-semibold">ชื่อชีทปลายทาง</th>
+                  <th class="px-4 py-2.5 font-semibold">จำนวนแถว</th>
+                  <th class="px-4 py-2.5 font-semibold">การดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="parsedSheetsTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Upload Progress -->
+          <div id="uploadProgressBox" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 ws-alert-info">
+            <div class="flex items-center justify-between gap-2 font-medium">
+              <span id="uploadProgressLabel">กำลังอัปโหลด...</span>
+              <span id="uploadProgressCount" class="font-mono tabular-nums"></span>
+            </div>
+            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-emerald-200">
+              <div id="uploadProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: APPS SCRIPT & LINE BOT ==================== -->
+    <div id="tab-gas" class="hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+        <!-- LINE Chat Preview -->
+        <section class="lg:col-span-5 flex flex-col rounded-xl border border-slate-200 bg-white p-6 ws-surface">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="message-square" class="h-4 w-4 text-emerald-600"></i>
+              <h2 class="text-base font-semibold text-slate-900">ตัวอย่างข้อความบอท LINE</h2>
+            </div>
+            <button id="btnCopyLineSample" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700 whitespace-nowrap cursor-pointer">
+              <span>📋 คัดลอกตารางงาน</span>
+            </button>
+          </div>
+          <p id="lineSampleMeta" class="mt-3 text-xs text-slate-500">
+            ตัวอย่างรูปแบบมาตรฐานที่จะส่งเข้าห้องแชท LINE ทุกวัน
+          </p>
+          <div class="ws-line-canvas mt-4 flex-1 rounded-xl bg-[#8cabd9]/35 p-4">
+            <div id="lineSampleBubble" class="ws-line-bubble max-w-full rounded-xl bg-white p-4 text-xs leading-relaxed text-slate-900 shadow-sm whitespace-pre-wrap font-sans"></div>
+            <div class="mt-2 text-right text-[11px] text-slate-500 tabular-nums">
+              Order Management Bot · 15:50
+            </div>
+          </div>
+        </section>
+
+        <!-- Setup Guide -->
+        <section class="lg:col-span-7 flex flex-col rounded-xl border border-slate-200 bg-white p-6 ws-surface">
+          <h2 class="text-base font-semibold text-slate-900 border-b border-slate-200 pb-4">
+            ขั้นตอนติดตั้ง Google Apps Script &amp; ตั้งเวลาแจ้งเตือน LINE อัตโนมัติ
+          </h2>
+          <ol class="mt-4 flex-1 divide-y divide-slate-100 text-sm">
+            <li class="py-3.5">
+              <div class="font-semibold text-slate-900">01. เปิด Google Apps Script จากไฟล์ Google Sheet ของคุณ</div>
+              <p class="mt-1 text-slate-600 leading-relaxed">
+                เข้าไปที่ไฟล์ Google Sheet ตารางงานของคุณ เลือกเมนู <strong>Extensions → Apps Script</strong>
+              </p>
+            </li>
+            <li class="py-3.5">
+              <div class="font-semibold text-slate-900">02. วางโค้ด Code.gs และ Index.html</div>
+              <p class="mt-1 text-slate-600 leading-relaxed">
+                คัดลอกไฟล์ <span class="font-mono text-xs">Code.gs</span> วางทับไฟล์หลัก และกดเครื่องหมาย <span class="font-mono text-xs">+</span> สร้างไฟล์ HTML ชื่อ <span class="font-mono text-xs">Index</span> แล้ววางโค้ด <span class="font-mono text-xs">Index.html</span>
+              </p>
+            </li>
+            <li class="py-3.5">
+              <div class="font-semibold text-slate-900">03. เปิดสิทธิ์เข้ากลุ่มและตั้งค่า Messaging API ใน LINE</div>
+              <p class="mt-1 text-slate-600 leading-relaxed">
+                ใน LINE Official Account Manager ไปที่ <strong>ตั้งค่า → ตั้งค่าบัญชี → ฟีเจอร์แชท</strong> เปิด <strong>อนุญาตให้เข้าร่วมแชทกลุ่ม</strong> และเปิด <strong>Messaging API</strong> จากนั้นคัดลอก <span class="font-mono text-xs">Channel access token</span> จาก LINE Developers มาใส่ใน Apps Script (<strong>Project Settings → Script Properties</strong> ชื่อ <span class="font-mono text-xs">LINE_CHANNEL_ACCESS_TOKEN</span>)
+              </p>
+            </li>
+            <li class="py-3.5">
+              <div class="font-semibold text-slate-900">04. Deploy Web App, เชื่อม Webhook แล้วเชิญบอทเข้ากลุ่ม LINE</div>
+              <p class="mt-1 text-slate-600 leading-relaxed">
+                กด <strong>Deploy → New deployment → Web app</strong> (ตั้ง <em>Execute as: Me</em>, <em>Who has access: Anyone</em>) นำ URL ไปวางใน <strong>Webhook URL</strong> ของ LINE Developers แล้วเปิด <strong>Use webhook</strong> จากนั้นเชิญบอทเข้ากลุ่ม LINE — ระบบจะบันทึก Group ID ให้อัตโนมัติ พร้อมพิมพ์ <strong>วันนี้</strong> / <strong>พรุ่งนี้</strong> ในกลุ่มได้ทันที และรัน <span class="font-mono text-xs">setupDailyLineTriggers</span> 1 ครั้งเพื่อให้ส่งตารางงานวันถัดไปอัตโนมัติทุกวัน เวลา 15:50 น.
+              </p>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- Code Viewer -->
+      <section class="rounded-xl border border-slate-200 bg-white overflow-hidden ws-surface">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
+          <div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <button id="btnCodeTabGs" type="button" class="rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
+              Code.gs (Backend + LINE Bot)
+            </button>
+            <button id="btnCodeTabHtml" type="button" class="rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
+              Index.html (GAS Standalone UI)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnDownloadGasCode" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+              <span id="labelDownloadGasCode">ดาวน์โหลด Code.gs</span>
+            </button>
+            <button id="btnCopyGasCode" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              <span id="labelCopyGasCode">คัดลอก Code.gs</span>
+            </button>
+          </div>
+        </div>
+
+        <pre class="max-h-[520px] overflow-auto bg-slate-950 p-6 font-mono text-xs leading-relaxed text-slate-100"><code id="gasCodeViewer"></code></pre>
+      </section>
+    </div>
+  </main>
+
+  <!-- Confirmation Modal for Excel Upload -->
+  <div id="confirmUploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+    <div class="ws-modal-card w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">ยืนยันการอัปเดตข้อมูลไปยัง Google Sheets</h3>
+            <p class="text-xs text-slate-500">ตรวจสอบรายการชีทที่จะเขียนทับหรือสร้างใหม่ก่อนดำเนินการ</p>
+          </div>
+        </div>
+        <button id="btnCloseConfirmModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="confirmModalList" class="mt-4 max-h-60 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200 px-3 py-1 text-xs"></div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btnCancelConfirmModal" type="button" class="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+          ยกเลิก
+        </button>
+        <button id="btnExecuteConfirmUpload" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-medium text-white hover:bg-emerald-700 cursor-pointer">
+          <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+          <span>ยืนยันและอัปเดตทันที</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastRoot" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <i id="toastIcon" data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_SPREADSHEET_ID = '1c3XsT4AyLpDgh4rbNhopDiW4fcbx4LcT-yoWjeyIFlw';
+      const TEAM_ORDER = [
+        { key: 'Oursource', lineHeader: '👥 ทีม Oursource' },
+        { key: '3BB Tier1', lineHeader: '⭐ ทีม 3BB Tier1' },
+        { key: 'Oursource Dotline', lineHeader: '🌐 ทีม Oursource Dotline' },
+        { key: '3BB Dotline', lineHeader: '📡 ทีม 3BB Dotline' },
+      ];
+      const THAI_WEEKDAYS = [
+        'วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์',
+      ];
+      const MONTH_PATTERNS = [
+        { index: 0, patterns: [/\bjan(?:uary)?\b/i, /ม\.?\s*ค\.?/, /มกราคม/] },
+        { index: 1, patterns: [/\bfeb(?:ruary)?\b/i, /ก\.?\s*พ\.?/, /กุมภาพันธ์/] },
+        { index: 2, patterns: [/\bmar(?:ch)?\b/i, /มี\.?\s*ค\.?/, /มีนาคม/] },
+        { index: 3, patterns: [/\bapr(?:il)?\b/i, /เม\.?\s*ย\.?/, /เมษายน/] },
+        { index: 4, patterns: [/\bmay\b/i, /พ\.?\s*ค\.?/, /พฤษภาคม/] },
+        { index: 5, patterns: [/\bjun(?:e)?\b/i, /มิ\.?\s*ย\.?/, /มิถุนายน/] },
+        { index: 6, patterns: [/\bjul(?:y)?\b/i, /ก\.?\s*ค\.?/, /กรกฎาคม/] },
+        { index: 7, patterns: [/\baug(?:ust)?\b/i, /ส\.?\s*ค\.?/, /สิงหาคม/] },
+        { index: 8, patterns: [/\bsep(?:t|tember)?\b/i, /ก\.?\s*ย\.?/, /กันยายน/] },
+        { index: 9, patterns: [/\boct(?:ober)?\b/i, /ต\.?\s*ค\.?/, /ตุลาคม/] },
+        { index: 10, patterns: [/\bnov(?:ember)?\b/i, /พ\.?\s*ย\.?/, /พฤศจิกายน/] },
+        { index: 11, patterns: [/\bdec(?:ember)?\b/i, /ธ\.?\s*ค\.?/, /ธันวาคม/] },
+      ];
+      const MONTH_CANDIDATES = [
+        ['JAN', 'Jan', 'January', 'ม.ค.'],
+        ['FEB', 'Feb', 'February', 'ก.พ.'],
+        ['MAR', 'Mar', 'March', 'มี.ค.'],
+        ['APR', 'Apr', 'April', 'เม.ย.'],
+        ['MAY', 'May', 'พ.ค.'],
+        ['JUNE', 'JUN', 'Jun', 'June', 'มิ.ย.'],
+        ['JULY', 'JUL', 'Jul', 'July', 'ก.ค.'],
+        ['AUG', 'Aug', 'August', 'ส.ค.'],
+        ['SEP', 'Sep', 'SEPT', 'September', 'ก.ย.'],
+        ['OCT', 'Oct', 'October', 'ต.ค.'],
+        ['NOV', 'Nov', 'November', 'พ.ย.'],
+        ['DEC', 'Dec', 'December', 'ธ.ค.'],
+      ];
+
+      // ===== App State =====
+      let activeTab = 'dashboard';
+      let activeCodeTab = 'code';
+      let existingTabs = [];
+      let todaySchedule = null;
+      let tomorrowSchedule = null;
+      let searchedSchedule = null;
+      let searchDate = '';
+      let loadingMain = true;
+      let loadingSearch = false;
+      let localExcelSheets = null;
+      let localExcelFileName = '';
+      let parsedUploadSheets = [];
+      let pendingUploadPlan = null;
+      let rawPreviewOpen = { today: false, tomorrow: false, search: false };
+      const gvizMonthCache = new Map();
+      let toastTimer = null;
+
+      // ===== Date & Formatting Helpers =====
+      function getBangkokTodayISO(offsetDays) {
+        const now = new Date();
+        const bkk = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+        if (offsetDays) bkk.setUTCDate(bkk.getUTCDate() + offsetDays);
+        const y = bkk.getUTCFullYear();
+        const m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(bkk.getUTCDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function shiftISODate(isoDate, deltaDays) {
+        const parts = isoDate.split('-').map(Number);
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
+        return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+      }
+
+      function parseISODate(isoDate) {
+        const parts = isoDate.split('-').map(Number);
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        const year = dt.getUTCFullYear();
+        const monthIndex = dt.getUTCMonth();
+        const day = dt.getUTCDate();
+        const weekdayIndex = dt.getUTCDay();
+        const displayDate = String(day).padStart(2, '0') + '/' + String(monthIndex + 1).padStart(2, '0') + '/' + year;
+        return { year, monthIndex, day, weekdayIndex, displayDate, thaiWeekday: THAI_WEEKDAYS[weekdayIndex] };
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatLineMessage(schedule) {
+        if (!schedule) return '';
+        const lines = [
+          '📢 ทีม Order Management',
+          '📅 (' + schedule.displayDate + ')',
+          '━━━━━━━━━━━━━━━━━━━',
+        ];
+        TEAM_ORDER.forEach(function (team, idx) {
+          const roster = (schedule.teams && schedule.teams[team.key]) || { morning: [], late: [] };
+          const morningStr = roster.morning.length > 0 ? roster.morning.join(', ') : '-';
+          const lateStr = roster.late.length > 0 ? roster.late.join(', ') : '-';
+          lines.push(team.lineHeader);
+          lines.push('🌅 กะเช้า: ' + morningStr);
+          lines.push('🌤️ กะสาย: ' + lateStr);
+          if (idx < TEAM_ORDER.length - 1) lines.push('');
+        });
+        lines.push('━━━━━━━━━━━━━━━━━━━');
+        return lines.join('\n');
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (e) {}
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function showToast(message, variant) {
+        const root = document.getElementById('toastRoot');
+        const msgEl = document.getElementById('toastMessage');
+        const iconEl = document.getElementById('toastIcon');
+        if (!root || !msgEl) return;
+        msgEl.textContent = message;
+        root.classList.remove('hidden', 'bg-slate-900', 'bg-rose-600');
+        root.classList.add('flex', variant === 'error' ? 'bg-rose-600' : 'bg-slate-900');
+        if (iconEl) {
+          iconEl.setAttribute('data-lucide', variant === 'error' ? 'alert-circle' : 'check-circle-2');
+          iconEl.className = variant === 'error' ? 'h-4 w-4 text-white' : 'h-4 w-4 text-emerald-400';
+          refreshIcons();
+        }
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          root.classList.add('hidden');
+          root.classList.remove('flex');
+        }, 2600);
+      }
+
+      function refreshIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (e) {}
+      }
+
+      // ===== Schedule Parser (Shared between GViz Fallback & Local Excel Upload) =====
+      function createEmptyTeams() {
+        return {
+          'Oursource': { morning: [], late: [] },
+          '3BB Tier1': { morning: [], late: [] },
+          'Oursource Dotline': { morning: [], late: [] },
+          '3BB Dotline': { morning: [], late: [] },
+        };
+      }
+
+      function parseSheetMonthYear(sheetName) {
+        const cleaned = String(sheetName || '').replace(/\s+/g, ' ').trim();
+        let monthIndex = null;
+        for (let i = 0; i < MONTH_PATTERNS.length; i++) {
+          if (MONTH_PATTERNS[i].patterns.some(function (re) { return re.test(cleaned); })) {
+            monthIndex = MONTH_PATTERNS[i].index;
+            break;
+          }
+        }
+        let year = null;
+        const ym = cleaned.match(/\b(20\d{2}|25\d{2})\b/);
+        if (ym) {
+          const num = Number(ym[1]);
+          year = num >= 2400 ? num - 543 : num;
+        }
+        return { monthIndex: monthIndex, year: year };
+      }
+
+      function detectTeamKey(rawColA) {
+        const text = String(rawColA == null ? '' : rawColA).replace(/\s+/g, ' ').trim();
+        if (!text) return null;
+        const lower = text.toLowerCase();
+        if (lower.includes('dotline')) {
+          if (lower.includes('3bb')) return '3BB Dotline';
+          if (lower.includes('oursource') || lower.includes('outsource')) return 'Oursource Dotline';
+        }
+        if (lower.includes('3bb') && (lower.includes('tier') || lower.includes('t1'))) return '3BB Tier1';
+        if (lower.includes('oursource') || lower.includes('outsource')) return 'Oursource';
+        return null;
+      }
+
+      function cleanEmployeeName(rawName) {
+        return String(rawName == null ? '' : rawName)
+          .replace(/\u200B|\uFEFF/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/(ี่){2,}/g, 'ี่')
+          .replace(/ี+่+/g, 'ี่')
+          .replace(/ิ+่+/g, 'ิ่')
+          .replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, '$1')
+          .replace(/พี่ี่/g, 'พี่')
+          .trim();
+      }
+
+      function isSummaryOrHeaderRow(rawColB, rawColA) {
+        const name = String(rawColB || '').replace(/\s+/g, ' ').trim();
+        const colA = String(rawColA || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!name || /^\d+$/.test(name)) return true;
+        const lower = name.toLowerCase();
+        const exactSkips = {
+          'man per day': 1, 'man/day': 1, 'man perday': 1, 'เช้า': 1, 'สาย': 1, 'หยุด': 1, 'ลา': 1,
+          'ot เช้า': 1, 'ot สาย': 1, '3+, โยกงาน เช้า': 1, '3+, โยกงาน สาย': 1, '3+ เช้า': 1, '3+ สาย': 1,
+          'โยกงาน เช้า': 1, 'โยกงาน สาย': 1, 'โทร confirm': 1, 'confirm': 1, 'รวม': 1, 'รวมทั้งหมด': 1,
+          'สรุป': 1, 'total': 1, 'summary': 1, 'group': 1, 'day': 1, 'ชื่อ': 1, 'ชื่อพนักงาน': 1,
+          'พนักงาน': 1, 'name': 1, 'staff': 1, 'team': 1, 'ทีม': 1, 'ลำดับ': 1, 'no': 1, 'no.': 1,
+          'หมายเหตุ': 1, 'remark': 1, 'note': 1, '-': 1,
+        };
+        if (exactSkips[lower]) return true;
+        const partialSkips = ['man per day', 'man/day', 'โยกงาน', 'โทร confirm', 'โทรconfirm', '3+,', '3+ ', '3+เช้า', '3+สาย', 'รวมกะ', 'รวมพนักงาน', 'สรุปยอด'];
+        if (partialSkips.some(function (kw) { return lower.includes(kw); })) return true;
+        if (colA && !detectTeamKey(colA) && (colA.includes('man per day') || colA.includes('สรุป') || colA.includes('total') || colA.includes('รวม') || colA.includes('หมายเหตุ'))) {
+          return true;
+        }
+        return false;
+      }
+
+      function classifyShift(rawValue) {
+        const val = String(rawValue == null ? '' : rawValue).replace(/\s+/g, ' ').trim();
+        if (!val) return null;
+        const lower = val.toLowerCase();
+        if (lower === 'หยุด' || lower === 'ลา' || lower === 'off' || lower === '-' || lower.startsWith('หยุด') || lower.startsWith('ลา')) {
+          return null;
+        }
+        if (val === 'เช้า' || /^ot\s*เช้า$/i.test(val) || /^เช้า\s*\(?ot\)?$/i.test(val) || lower === 'otเช้า') return 'morning';
+        if (val === 'สาย' || /^ot\s*สาย$/i.test(val) || /^สาย\s*\(?ot\)?$/i.test(val) || lower === 'otสาย') return 'late';
+        return null;
+      }
+
+      function parseDayNumber(rawCell) {
+        if (rawCell === null || rawCell === undefined || rawCell === '') return null;
+        if (typeof rawCell === 'number' && Number.isFinite(rawCell)) {
+          const rounded = Math.round(rawCell);
+          return rounded >= 1 && rounded <= 31 ? rounded : null;
+        }
+        const str = String(rawCell).trim();
+        if (/^0?[1-9]$|^[12]\d$|^3[01]$/.test(str)) return parseInt(str, 10);
+        const m = str.match(/^0?([1-9]|[12]\d|3[01])[/.-]\d{1,2}/);
+        if (m) return parseInt(m[1], 10);
+        return null;
+      }
+
+      function extractDaySchedule(rows, isoDate, sheetName) {
+        const info = parseISODate(isoDate);
+        const teams = createEmptyTeams();
+        if (!rows || rows.length < 5) {
+          return {
+            isoDate: isoDate, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+            sheetName: sheetName, found: false, reason: 'ไม่พบข้อมูลแถวตารางงานในชีทนี้',
+            teams: teams, totalMorning: 0, totalLate: 0,
+          };
+        }
+        let dayRowIndex = 3;
+        let targetColIndex = -1;
+        function searchRow(rIdx) {
+          const row = rows[rIdx];
+          if (!row) return -1;
+          for (let c = 2; c < row.length; c++) {
+            if (parseDayNumber(row[c]) === info.day) return c;
+          }
+          return -1;
+        }
+        targetColIndex = searchRow(3);
+        if (targetColIndex === -1) {
+          const candidates = [2, 4, 1, 0];
+          for (let i = 0; i < candidates.length; i++) {
+            const col = searchRow(candidates[i]);
+            if (col !== -1) {
+              dayRowIndex = candidates[i];
+              targetColIndex = col;
+              break;
+            }
+          }
+        }
+        if (targetColIndex === -1) {
+          return {
+            isoDate: isoDate, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+            sheetName: sheetName, found: false,
+            reason: ('ไม่พบคอลัมน์วันที่ ' + String(info.day).padStart(2, '0') + ' ในชีท ' + (sheetName || '')).trim(),
+            teams: teams, totalMorning: 0, totalLate: 0,
+          };
+        }
+
+        let currentTeam = null;
+        let detectedAnyTeam = false;
+        for (let r = dayRowIndex + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || row.length === 0) continue;
+          const rawColA = String(row[0] == null ? '' : row[0]).trim();
+          const rawColB = String(row[1] == null ? '' : row[1]).trim();
+          if (rawColA) {
+            const detected = detectTeamKey(rawColA);
+            if (detected) {
+              currentTeam = detected;
+              detectedAnyTeam = true;
+            } else if (
+              rawColA.toLowerCase() === 'group' ||
+              rawColA.toLowerCase().includes('man per day') ||
+              rawColA.toLowerCase().includes('total') ||
+              rawColA.includes('สรุป') ||
+              rawColA.includes('รวม')
+            ) {
+              currentTeam = null;
+            }
+          }
+          if (!currentTeam || !rawColB) continue;
+          if (isSummaryOrHeaderRow(rawColB, rawColA)) continue;
+          const shift = classifyShift(row[targetColIndex]);
+          if (!shift) continue;
+          const cleanName = cleanEmployeeName(rawColB);
+          if (!cleanName) continue;
+          const list = teams[currentTeam][shift];
+          if (list.indexOf(cleanName) === -1) list.push(cleanName);
+        }
+
+        const totalMorning = TEAM_ORDER.reduce(function (acc, t) { return acc + teams[t.key].morning.length; }, 0);
+        const totalLate = TEAM_ORDER.reduce(function (acc, t) { return acc + teams[t.key].late.length; }, 0);
+        const found = detectedAnyTeam && (totalMorning + totalLate > 0);
+        return {
+          isoDate: isoDate, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+          sheetName: sheetName, found: found,
+          reason: found ? undefined : (detectedAnyTeam ? 'ไม่มีรายชื่อพนักงานเข้ากะเช้าหรือกะสายในวันนี้' : 'โครงสร้างชีทไม่ตรงกับตารางงาน Order Management'),
+          teams: teams, totalMorning: totalMorning, totalLate: totalLate,
+        };
+      }
+
+      // ===== Direct Browser Google GViz JSONP Fallback (Works on GitHub Pages) =====
+      function fetchGvizSheetJsonp(sheetTitle) {
+        return new Promise(function (resolve) {
+          const cbName = '__wsGviz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          let settled = false;
+          const script = document.createElement('script');
+          const timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(null);
+          }, 9000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = function (resp) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (!resp || resp.status === 'error' || !resp.table || !Array.isArray(resp.table.rows)) {
+              resolve(null);
+              return;
+            }
+            const rows = resp.table.rows.map(function (r) {
+              if (!r || !Array.isArray(r.c)) return [];
+              return r.c.map(function (cell) {
+                if (!cell) return '';
+                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') return String(cell.f);
+                if (cell.v !== undefined && cell.v !== null) return String(cell.v);
+                return '';
+              });
+            });
+            resolve(rows);
+          };
+
+          script.onerror = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(null);
+          };
+          script.src =
+            'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(DEFAULT_SPREADSHEET_ID) +
+            '/gviz/tq?tqx=' + encodeURIComponent('out:json;responseHandler:' + cbName) +
+            '&headers=0&sheet=' + encodeURIComponent(sheetTitle) +
+            '&t=' + Date.now();
+          document.head.appendChild(script);
+        });
+      }
+
+      function rowsLookLikeScheduleSheet(rows) {
+        if (!rows || rows.length < 6) return false;
+        let hasDays = false;
+        for (let r = 0; r < Math.min(6, rows.length); r++) {
+          let dayHits = 0;
+          const row = rows[r] || [];
+          for (let c = 2; c < Math.min(36, row.length); c++) {
+            const n = parseDayNumber(row[c]);
+            if (n !== null && n >= 1 && n <= 31) dayHits++;
+          }
+          if (dayHits >= 10) { hasDays = true; break; }
+        }
+        if (!hasDays) return false;
+        for (let r = 0; r < Math.min(45, rows.length); r++) {
+          if (detectTeamKey(rows[r] && rows[r][0])) return true;
+        }
+        return false;
+      }
+
+      function buildSheetCandidatesForMonth(year, monthIndex) {
+        const names = MONTH_CANDIDATES[monthIndex] || [];
+        const beYear = year + 543;
+        const out = [];
+        names.forEach(function (m) { out.push('ตารางงาน ' + m + ' ' + year); });
+        names.forEach(function (m) { out.push('ตารางงาน ' + m); });
+        names.forEach(function (m) { out.push('ตารางงาน ' + m + ' ' + beYear); });
+        names.forEach(function (m) { out.push(m + ' ' + year); });
+        names.forEach(function (m) { out.push(m); });
+        return Array.from(new Set(out));
+      }
+
+      async function resolveMonthRowsViaGviz(year, monthIndex, forceRefresh) {
+        const key = year + '-' + monthIndex;
+        if (!forceRefresh && gvizMonthCache.has(key)) {
+          return gvizMonthCache.get(key);
+        }
+        const candidates = buildSheetCandidatesForMonth(year, monthIndex);
+        // Probe in small batches of 4 so we find the matching sheet rapidly
+        for (let i = 0; i < candidates.length; i += 4) {
+          const batch = candidates.slice(i, i + 4);
+          const results = await Promise.all(batch.map(async function (title) {
+            const rows = await fetchGvizSheetJsonp(title);
+            if (rows && rowsLookLikeScheduleSheet(rows)) {
+              return { title: title, rows: rows };
+            }
+            return null;
+          }));
+          const hit = results.find(function (r) { return r !== null; });
+          if (hit) {
+            gvizMonthCache.set(key, hit);
+            return hit;
+          }
+        }
+        gvizMonthCache.set(key, null);
+        return null;
+      }
+
+      async function fetchSchedulesDirectFromBrowser(isoDates, forceRefresh) {
+        const schedules = {};
+        const discoveredTabs = [];
+        const seenTab = new Set();
+        for (let i = 0; i < isoDates.length; i++) {
+          const iso = isoDates[i];
+          const info = parseISODate(iso);
+          const sheetHit = await resolveMonthRowsViaGviz(info.year, info.monthIndex, forceRefresh);
+          if (!sheetHit) {
+            schedules[iso] = {
+              isoDate: iso, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+              sheetName: null, found: false,
+              reason: 'ไม่พบชีทตารางงานของเดือนนี้ (' + info.displayDate.slice(3) + ') ใน Google Sheets',
+              teams: createEmptyTeams(), totalMorning: 0, totalLate: 0,
+            };
+          } else {
+            if (!seenTab.has(sheetHit.title)) {
+              seenTab.add(sheetHit.title);
+              const parsed = parseSheetMonthYear(sheetHit.title);
+              discoveredTabs.push({ sheetId: 0, title: sheetHit.title, monthIndex: parsed.monthIndex, year: parsed.year });
+            }
+            schedules[iso] = extractDaySchedule(sheetHit.rows, iso, sheetHit.title);
+          }
+        }
+        return { tabs: discoveredTabs, schedules: schedules, source: 'gviz' };
+      }
+
+      async function fetchSchedulesLive(isoDates, forceRefresh) {
+        if (localExcelSheets && localExcelSheets.length > 0) {
+          const schedules = {};
+          isoDates.forEach(function (iso) {
+            const info = parseISODate(iso);
+            const exact = localExcelSheets.find(function (s) { return s.monthIndex === info.monthIndex && s.year === info.year; });
+            const yearless = localExcelSheets.find(function (s) { return s.monthIndex === info.monthIndex && s.year === null; });
+            const target = exact || yearless || null;
+            if (!target) {
+              schedules[iso] = {
+                isoDate: iso, displayDate: info.displayDate, thaiWeekday: info.thaiWeekday,
+                sheetName: null, found: false,
+                reason: 'ไม่พบชีทของเดือน ' + info.displayDate.slice(3) + ' ในไฟล์ Excel ที่อัปโหลด',
+                teams: createEmptyTeams(), totalMorning: 0, totalLate: 0,
+              };
+            } else {
+              schedules[iso] = extractDaySchedule(target.rows, iso, target.sheetName);
+            }
+          });
+          return { tabs: existingTabs, schedules: schedules, source: 'local-excel' };
+        }
+
+        const isStaticGitHubPages = /github\.io$/i.test(window.location.hostname || '');
+        if (!isStaticGitHubPages) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(function () { controller.abort(); }, 15000);
+            const url = './api/schedules?dates=' + encodeURIComponent(isoDates.join(',')) + (forceRefresh ? '&refresh=1' : '') + '&t=' + Date.now();
+            const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+            clearTimeout(timer);
+            const ct = res.headers.get('content-type') || '';
+            if (res.ok && ct.includes('application/json')) {
+              const data = await res.json();
+              if (data && data.schedules) {
+                return { tabs: data.sheets || data.tabs || [], schedules: data.schedules, source: 'server' };
+              }
+            }
+          } catch (e) {
+            // Fall through to direct browser GViz JSONP
+          }
+        }
+
+        return await fetchSchedulesDirectFromBrowser(isoDates, forceRefresh);
+      }
+
+      // ===== Card Rendering =====
+      function renderLoadingCardHtml() {
+        let rows = '';
+        for (let i = 0; i < 4; i++) {
+          rows +=
+            '<div class="space-y-2 py-4">' +
+            '<div class="ws-skeleton h-4 w-36 animate-pulse rounded bg-slate-100"></div>' +
+            '<div class="ws-skeleton h-4 w-full animate-pulse rounded bg-slate-100"></div>' +
+            '<div class="ws-skeleton h-4 w-3/4 animate-pulse rounded bg-slate-100"></div>' +
+            '</div>';
+        }
+        return (
+          '<section class="ws-surface flex-1 rounded-xl border border-slate-200 bg-white p-6">' +
+          '<div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">' +
+          '<div class="space-y-2">' +
+          '<div class="ws-skeleton h-5 w-44 animate-pulse rounded bg-slate-100"></div>' +
+          '<div class="ws-skeleton h-4 w-60 animate-pulse rounded bg-slate-100"></div>' +
+          '</div>' +
+          '<div class="ws-skeleton h-10 w-36 animate-pulse rounded-lg bg-slate-100"></div>' +
+          '</div>' +
+          '<div class="divide-y divide-slate-100 pt-2">' + rows + '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderScheduleCard(containerId, cardKey, title, schedule, isLoading) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        if (isLoading) {
+          container.innerHTML = renderLoadingCardHtml();
+          return;
+        }
+
+        const totalWorking = schedule ? (schedule.totalMorning + schedule.totalLate) : 0;
+        const showRaw = !!rawPreviewOpen[cardKey];
+        const lineText = schedule ? formatLineMessage(schedule) : '';
+
+        let metaHtml = '';
+        if (schedule) {
+          metaHtml =
+            '<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-slate-500 tabular-nums">' +
+            '<span class="font-medium text-slate-700">' + escapeHtml(schedule.thaiWeekday) + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span class="font-mono text-slate-700">' + escapeHtml(schedule.displayDate) + '</span>' +
+            (schedule.sheetName ? '<span aria-hidden="true">·</span><span class="truncate">' + escapeHtml(schedule.sheetName) + '</span>' : '') +
+            (schedule.found ? '<span aria-hidden="true">·</span><span>รวม ' + totalWorking + ' คน (เช้า ' + schedule.totalMorning + ' / สาย ' + schedule.totalLate + ')</span>' : '') +
+            '</div>';
+        }
+
+        let bodyHtml = '';
+        if (!schedule || !schedule.found) {
+          bodyHtml =
+            '<div class="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">' +
+            '<i data-lucide="calendar-x-2" class="h-8 w-8 text-slate-300"></i>' +
+            '<p class="mt-3 text-sm font-medium text-slate-700">' + escapeHtml((schedule && schedule.reason) || 'ยังไม่มีข้อมูลตารางงานสำหรับวันนี้') + '</p>' +
+            '<p class="mt-1 max-w-sm text-xs text-slate-500">ตรวจสอบชื่อชีทใน Google Sheets หรืออัปโหลดไฟล์ Excel (.xlsx) ที่มีชีทของเดือนนี้เพื่อแสดงรายชื่อพนักงานแต่ละกะ</p>' +
+            '<button type="button" data-action="go-upload" class="mt-4 inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer whitespace-nowrap">อัปโหลดไฟล์ Excel (.xlsx)</button>' +
+            '</div>';
+        } else {
+          let teamsHtml = '';
+          TEAM_ORDER.forEach(function (team) {
+            const roster = (schedule.teams && schedule.teams[team.key]) || { morning: [], late: [] };
+            const morningText = roster.morning.length > 0 ? roster.morning.join(', ') : '-';
+            const lateText = roster.late.length > 0 ? roster.late.join(', ') : '-';
+            teamsHtml +=
+              '<div class="py-4">' +
+              '<div class="flex items-baseline justify-between gap-2">' +
+              '<h3 class="text-sm font-semibold text-slate-900">' + escapeHtml(team.lineHeader) + '</h3>' +
+              '<span class="text-xs text-slate-400 tabular-nums whitespace-nowrap">เช้า ' + roster.morning.length + ' · สาย ' + roster.late.length + '</span>' +
+              '</div>' +
+              '<dl class="mt-2.5 space-y-1.5 text-sm">' +
+              '<div class="grid grid-cols-[84px_1fr] items-baseline gap-2">' +
+              '<dt class="font-medium text-amber-800 whitespace-nowrap">🌅 กะเช้า:</dt>' +
+              '<dd class="' + (roster.morning.length > 0 ? 'text-slate-800 leading-relaxed' : 'text-slate-400') + '">' + escapeHtml(morningText) + '</dd>' +
+              '</div>' +
+              '<div class="grid grid-cols-[84px_1fr] items-baseline gap-2">' +
+              '<dt class="font-medium text-sky-800 whitespace-nowrap">🌤️ กะสาย:</dt>' +
+              '<dd class="' + (roster.late.length > 0 ? 'text-slate-800 leading-relaxed' : 'text-slate-400') + '">' + escapeHtml(lateText) + '</dd>' +
+              '</div>' +
+              '</dl>' +
+              '</div>';
+          });
+
+          const rawHtml = showRaw
+            ? '<div class="mb-4 mt-2 border-t border-slate-200 pt-4">' +
+              '<div class="mb-2 flex items-center justify-between text-xs text-slate-500">' +
+              '<span>รูปแบบข้อความมาตรฐานสำหรับส่งเข้า LINE</span>' +
+              '<span class="font-mono tabular-nums">' + lineText.length + ' ตัวอักษร</span>' +
+              '</div>' +
+              '<pre class="overflow-x-auto rounded-lg bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 whitespace-pre-wrap">' + escapeHtml(lineText) + '</pre>' +
+              '</div>'
+            : '';
+
+          bodyHtml = '<div class="flex-1 px-6 py-2"><div class="divide-y divide-slate-100">' + teamsHtml + '</div>' + rawHtml + '</div>';
+        }
+
+        const previewBtnHtml = schedule && schedule.found
+          ? '<button type="button" data-action="toggle-raw" data-card="' + cardKey + '" class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer">' +
+            '<i data-lucide="' + (showRaw ? 'eye-off' : 'eye') + '" class="h-3.5 w-3.5"></i>' +
+            '<span>' + (showRaw ? 'ซ่อนข้อความ' : 'ตัวอย่าง LINE') + '</span>' +
+            '</button>'
+          : '';
+
+        container.innerHTML =
+          '<section class="ws-surface flex flex-1 flex-col rounded-xl border border-slate-200 bg-white">' +
+          '<div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">' +
+          '<div class="min-w-0">' +
+          '<h2 class="font-display text-lg font-semibold tracking-tight text-slate-900">' + escapeHtml(title) + '</h2>' +
+          metaHtml +
+          '</div>' +
+          '<div class="flex items-center gap-2 shrink-0">' +
+          previewBtnHtml +
+          '<button type="button" data-action="copy-card" data-card="' + cardKey + '"' + (!schedule ? ' disabled' : '') + ' class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer">' +
+          '<span>📋 คัดลอกตารางงาน</span>' +
+          '</button>' +
+          '</div>' +
+          '</div>' +
+          bodyHtml +
+          '</section>';
+
+        // Wire card buttons
+        container.querySelectorAll('[data-action="toggle-raw"]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            rawPreviewOpen[cardKey] = !rawPreviewOpen[cardKey];
+            renderAllCards();
+          });
+        });
+        container.querySelectorAll('[data-action="copy-card"]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            if (!schedule) return;
+            const ok = await copyText(formatLineMessage(schedule));
+            if (ok) {
+              btn.innerHTML = '<i data-lucide="check" class="h-4 w-4"></i><span>คัดลอกแล้ว</span>';
+              refreshIcons();
+              showToast('คัดลอกเรียบร้อยแล้ว');
+              setTimeout(function () {
+                btn.innerHTML = '<span>📋 คัดลอกตารางงาน</span>';
+              }, 1800);
+            }
+          });
+        });
+        container.querySelectorAll('[data-action="go-upload"]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setActiveTab('upload');
+          });
+        });
+        refreshIcons();
+      }
+
+      function renderAllCards() {
+        renderScheduleCard('cardToday', 'today', 'ตารางการทำงานวันนี้ (Today)', todaySchedule, loadingMain);
+        renderScheduleCard('cardTomorrow', 'tomorrow', 'ตารางการทำงานพรุ่งนี้ (Tomorrow)', tomorrowSchedule, loadingMain);
+        renderScheduleCard('cardSearchResult', 'search', 'ผลการค้นหาตารางงาน', searchedSchedule, loadingSearch);
+        renderLineBotPreview();
+      }
+
+      // ===== Data Loading =====
+      function showError(msg) {
+        const banner = document.getElementById('errorBanner');
+        const textEl = document.getElementById('errorBannerText');
+        if (!banner || !textEl) return;
+        if (!msg) {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        } else {
+          textEl.textContent = msg;
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        }
+      }
+
+      function setRefreshSpinning(spinning) {
+        const btn = document.getElementById('btnRefreshAll');
+        const icon = document.getElementById('refreshIcon');
+        if (btn) btn.disabled = !!spinning;
+        if (icon) icon.classList.toggle('animate-spin-fast', !!spinning);
+      }
+
+      async function loadMainSchedules(forceRefresh) {
+        const todayISO = getBangkokTodayISO(0);
+        const tomorrowISO = getBangkokTodayISO(1);
+        if (!searchDate) {
+          searchDate = todayISO;
+          const dateInput = document.getElementById('searchDateInput');
+          if (dateInput) dateInput.value = searchDate;
+        }
+
+        loadingMain = true;
+        loadingSearch = true;
+        setRefreshSpinning(true);
+        showError('');
+        renderAllCards();
+
+        try {
+          const uniqueDates = Array.from(new Set([todayISO, tomorrowISO, searchDate]));
+          const result = await fetchSchedulesLive(uniqueDates, !!forceRefresh);
+          if (result.tabs && result.tabs.length > 0) {
+            existingTabs = result.tabs;
+          }
+          todaySchedule = result.schedules[todayISO] || null;
+          tomorrowSchedule = result.schedules[tomorrowISO] || null;
+          searchedSchedule = result.schedules[searchDate] || null;
+
+          const badge = document.getElementById('dataSourceBadge');
+          if (badge) {
+            if (result.source === 'local-excel') {
+              badge.textContent = 'กำลังแสดงข้อมูลจากไฟล์ Excel: ' + localExcelFileName;
+            } else {
+              const tabCount = existingTabs.length;
+              badge.textContent = tabCount > 0
+                ? 'เชื่อมต่อ Google Sheets สำเร็จ (' + tabCount + ' ชีทในระบบ)'
+                : 'เชื่อมต่อข้อมูลสดจาก Google Sheets อัตโนมัติ';
+            }
+          }
+        } catch (err) {
+          showError(err && err.message ? err.message : 'ไม่สามารถดึงข้อมูลตารางงานจาก Google Sheets ได้ในขณะนี้');
+        } finally {
+          loadingMain = false;
+          loadingSearch = false;
+          setRefreshSpinning(false);
+          renderAllCards();
+        }
+      }
+
+      async function loadSingleSearchDate(isoDate) {
+        if (!isoDate) return;
+        searchDate = isoDate;
+        const dateInput = document.getElementById('searchDateInput');
+        if (dateInput) dateInput.value = isoDate;
+        loadingSearch = true;
+        renderScheduleCard('cardSearchResult', 'search', 'ผลการค้นหาตารางงาน', searchedSchedule, true);
+        try {
+          const result = await fetchSchedulesLive([isoDate], false);
+          searchedSchedule = result.schedules[isoDate] || null;
+        } catch (err) {
+          showToast('ไม่สามารถค้นหาตารางงานสำหรับวันที่เลือกได้', 'error');
+        } finally {
+          loadingSearch = false;
+          renderScheduleCard('cardSearchResult', 'search', 'ผลการค้นหาตารางงาน', searchedSchedule, false);
+        }
+      }
+
+      // ===== Tab Navigation =====
+      function setActiveTab(tab) {
+        activeTab = tab;
+        ['dashboard', 'upload', 'gas'].forEach(function (t) {
+          const panel = document.getElementById('tab-' + t);
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.ws-tab-btn').forEach(function (btn) {
+          const isAct = btn.getAttribute('data-tab') === tab;
+          btn.classList.toggle('border-emerald-600', isAct);
+          btn.classList.toggle('text-emerald-700', isAct);
+          btn.classList.toggle('ws-nav-active', isAct);
+          btn.classList.toggle('border-transparent', !isAct);
+          btn.classList.toggle('text-slate-600', !isAct);
+          btn.classList.toggle('hover:text-slate-900', !isAct);
+        });
+        document.querySelectorAll('.ws-tab-mobile-btn').forEach(function (btn) {
+          const isAct = btn.getAttribute('data-tab-mobile') === tab;
+          btn.classList.toggle('bg-emerald-600', isAct);
+          btn.classList.toggle('text-white', isAct);
+          btn.classList.toggle('text-slate-600', !isAct);
+          btn.classList.toggle('hover:bg-slate-100', !isAct);
+        });
+        if (tab === 'gas') {
+          renderLineBotPreview();
+          renderGasCodeViewer();
+        }
+        refreshIcons();
+      }
+
+      // ===== Excel Upload & Sample Generator =====
+      function loadGasConfig() {
+        const input = document.getElementById('gasUrlInput');
+        try {
+          const saved = localStorage.getItem('om_gas_webapp_url');
+          if (saved && input) input.value = saved;
+        } catch (e) {}
+        if (!/github\.io$/i.test(window.location.hostname || '')) {
+          fetch('./api/gas/config')
+            .then(function (r) {
+              const ct = r.headers.get('content-type') || '';
+              return r.ok && ct.includes('application/json') ? r.json() : null;
+            })
+            .then(function (data) {
+              if (data && data.gasWebAppUrl && input) {
+                input.value = data.gasWebAppUrl;
+                try { localStorage.setItem('om_gas_webapp_url', data.gasWebAppUrl); } catch (e) {}
+              }
+            })
+            .catch(function () {});
+        }
+      }
+
+      async function handleSaveGasUrl() {
+        const input = document.getElementById('gasUrlInput');
+        const trimmed = (input ? input.value : '').trim();
+        if (trimmed && !trimmed.startsWith('https://script.google.com/macros/s/')) {
+          showToast('URL ของ Apps Script ต้องขึ้นต้นด้วย https://script.google.com/macros/s/', 'error');
+          return;
+        }
+        try {
+          if (trimmed) localStorage.setItem('om_gas_webapp_url', trimmed);
+          else localStorage.removeItem('om_gas_webapp_url');
+        } catch (e) {}
+        if (!/github\.io$/i.test(window.location.hostname || '')) {
+          try {
+            await fetch('./api/gas/config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ gasWebAppUrl: trimmed }),
+            });
+          } catch (e) {}
+        }
+        showToast(trimmed ? 'บันทึก Apps Script Web App URL เรียบร้อยแล้ว' : 'ล้าง Apps Script Web App URL แล้ว');
+      }
+
+      function downloadSampleExcel() {
+        if (!window.XLSX) {
+          showToast('กำลังโหลดตัวสร้างไฟล์ Excel กรุณาลองอีกครั้ง', 'error');
+          return;
+        }
+        const now = new Date();
+        const year = now.getFullYear();
+        const monthAbbr = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUNE', 'JULY', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][now.getMonth()];
+        const sheetTitle = 'ตารางงาน ' + monthAbbr + ' ' + year;
+        const daysInMonth = new Date(year, now.getMonth() + 1, 0).getDate();
+        const row1 = ['ตารางงานทีม Order Management ' + monthAbbr + ' ' + year];
+        const row2 = [];
+        const row3 = ['Group', 'Day'];
+        const row4 = ['', ''];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const wd = THAI_WEEKDAYS[new Date(year, now.getMonth(), d).getDay()].replace('วัน', '');
+          row3.push(wd);
+          row4.push(d);
+        }
+        function makeStaffRow(groupLabel, name, pattern) {
+          const r = [groupLabel, name];
+          for (let d = 1; d <= daysInMonth; d++) {
+            r.push(pattern[(d - 1) % pattern.length]);
+          }
+          return r;
+        }
+        const aoa = [
+          row1, row2, row3, row4,
+          makeStaffRow('Oursource', 'นุ๊ก', ['เช้า', 'เช้า', 'สาย', 'สาย', 'หยุด']),
+          makeStaffRow('', 'พี่โอม', ['สาย', 'เช้า', 'เช้า', 'หยุด', 'สาย']),
+          makeStaffRow('3BB Tier1', 'ต้น', ['เช้า', 'สาย', 'เช้า', 'เช้า', 'หยุด']),
+          makeStaffRow('', 'ฟ้า', ['สาย', 'สาย', 'หยุด', 'เช้า', 'เช้า']),
+          makeStaffRow('Oursource Dotline', 'เจมส์', ['เช้า', 'เช้า', 'หยุด', 'สาย', 'สาย']),
+          makeStaffRow('3BB Dotline', 'แบงค์', ['สาย', 'เช้า', 'เช้า', 'สาย', 'หยุด']),
+        ];
+        const wb = window.XLSX.utils.book_new();
+        const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+        window.XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
+        window.XLSX.writeFile(wb, 'Order_Management_Schedule_Template.xlsx');
+        showToast('ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx) เรียบร้อยแล้ว');
+      }
+
+      async function handleExcelFile(file) {
+        const errBox = document.getElementById('uploadParseError');
+        const labelEl = document.getElementById('selectedFileLabel');
+        const container = document.getElementById('parsedSheetsContainer');
+        if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+
+        if (!/\.(xlsx|xls)$/i.test(file.name)) {
+          if (errBox) {
+            errBox.textContent = 'กรุณาเลือกไฟล์ Excel นามสกุล .xlsx หรือ .xls เท่านั้น';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!window.XLSX) {
+          showToast('ยังไม่พร้อมอ่านไฟล์ Excel กรุณารีเฟรชหน้าเว็บ', 'error');
+          return;
+        }
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = window.XLSX.read(buffer, { type: 'array' });
+          const parsed = [];
+          workbook.SheetNames.forEach(function (name) {
+            const ws = workbook.Sheets[name];
+            if (!ws) return;
+            const rawRows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+            const cleanedRows = rawRows.map(function (row, rowIdx) {
+              return row.map(function (cell, colIdx) {
+                const str = cell == null ? '' : String(cell);
+                if (rowIdx >= 4 && colIdx === 1) return cleanEmployeeName(str);
+                return str.trim();
+              });
+            });
+            const my = parseSheetMonthYear(name);
+            if (my.monthIndex !== null || rowsLookLikeScheduleSheet(cleanedRows)) {
+              parsed.push({
+                sheetName: name,
+                monthIndex: my.monthIndex,
+                year: my.year,
+                rows: cleanedRows,
+              });
+            }
+          });
+
+          if (parsed.length === 0) {
+            if (errBox) {
+              errBox.textContent = 'ไม่พบชีทตารางงานเดือนที่รองรับในไฟล์นี้ (ตรวจสอบชื่อชีทและแถววันที่ในแถวที่ 4)';
+              errBox.classList.remove('hidden');
+            }
+            if (container) container.classList.add('hidden');
+            return;
+          }
+
+          parsedUploadSheets = parsed;
+          localExcelSheets = parsed;
+          localExcelFileName = file.name;
+
+          if (labelEl) {
+            labelEl.textContent = 'ไฟล์ที่เลือก: ' + file.name + ' (' + parsed.length + ' ชีท)';
+            labelEl.classList.remove('hidden');
+          }
+          const localBanner = document.getElementById('localPreviewBanner');
+          const localBannerText = document.getElementById('localPreviewText');
+          if (localBanner && localBannerText) {
+            localBannerText.textContent = 'กำลังแสดงข้อมูลตัวอย่างจากไฟล์: ' + file.name + ' (' + parsed.length + ' ชีท)';
+            localBanner.classList.remove('hidden');
+            localBanner.classList.add('flex');
+          }
+
+          renderParsedSheetsTable();
+          showToast('อ่านไฟล์สำเร็จ พบ ' + parsed.length + ' ชีทเดือน พร้อมดูตัวอย่างและอัปเดต');
+          void loadMainSchedules(false);
+        } catch (err) {
+          if (errBox) {
+            errBox.textContent = 'ไม่สามารถอ่านไฟล์ Excel ได้: ' + (err && err.message ? err.message : String(err));
+            errBox.classList.remove('hidden');
+          }
+        }
+      }
+
+      function buildUploadPlan() {
+        return parsedUploadSheets.map(function (sheet) {
+          const match = existingTabs.find(function (t) {
+            if (t.title.trim().toLowerCase() === sheet.sheetName.trim().toLowerCase()) return true;
+            if (sheet.monthIndex !== null && t.monthIndex === sheet.monthIndex) {
+              if (sheet.year !== null && t.year !== null) return sheet.year === t.year;
+              if (sheet.year === null && t.year === null) return true;
+            }
+            return false;
+          });
+          return {
+            sheet: sheet,
+            targetTitle: match ? match.title : sheet.sheetName,
+            action: match ? 'overwrite' : 'create',
+          };
+        });
+      }
+
+      function renderParsedSheetsTable() {
+        const container = document.getElementById('parsedSheetsContainer');
+        const tbody = document.getElementById('parsedSheetsTbody');
+        const titleEl = document.getElementById('parsedSheetsTitle');
+        if (!container || !tbody) return;
+        const plan = buildUploadPlan();
+        if (titleEl) titleEl.textContent = 'รายการชีทที่พบในไฟล์ (' + plan.length + ' ชีท)';
+        tbody.innerHTML = plan.map(function (item) {
+          const badge = item.action === 'overwrite'
+            ? '<span class="inline-flex rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">เขียนทับชีทเดิม</span>'
+            : '<span class="inline-flex rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">สร้างชีทใหม่</span>';
+          return (
+            '<tr>' +
+            '<td class="px-4 py-2.5 font-medium text-slate-900">' + escapeHtml(item.sheet.sheetName) + '</td>' +
+            '<td class="px-4 py-2.5 font-mono text-slate-700">' + escapeHtml(item.targetTitle) + '</td>' +
+            '<td class="px-4 py-2.5 tabular-nums text-slate-600">' + item.sheet.rows.length + ' แถว</td>' +
+            '<td class="px-4 py-2.5">' + badge + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+        container.classList.remove('hidden');
+      }
+
+      function openConfirmUploadModal() {
+        if (parsedUploadSheets.length === 0) {
+          showToast('กรุณาเลือกไฟล์ Excel (.xlsx) ก่อนกดอัปโหลด', 'error');
+          return;
+        }
+        const gasUrl = (document.getElementById('gasUrlInput')?.value || '').trim();
+        if (!gasUrl) {
+          showToast('กรุณาวางและบันทึก Google Apps Script Web App URL ก่อนอัปเดตไปยัง Google Sheets', 'error');
+          return;
+        }
+        pendingUploadPlan = buildUploadPlan();
+        const listEl = document.getElementById('confirmModalList');
+        if (listEl) {
+          listEl.innerHTML = pendingUploadPlan.map(function (item) {
+            return (
+              '<div class="flex items-center justify-between gap-2 py-2">' +
+              '<span class="font-medium text-slate-900">' + escapeHtml(item.targetTitle) + '</span>' +
+              '<span class="' + (item.action === 'overwrite' ? 'text-amber-600' : 'text-emerald-600') + ' font-medium">' +
+              (item.action === 'overwrite' ? 'เขียนทับชีทเดิม' : 'สร้างชีทใหม่') +
+              ' (' + item.sheet.rows.length + ' แถว)</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+        const modal = document.getElementById('confirmUploadModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        refreshIcons();
+      }
+
+      function closeConfirmUploadModal() {
+        const modal = document.getElementById('confirmUploadModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      async function executeGasUpload() {
+        if (!pendingUploadPlan || pendingUploadPlan.length === 0) return;
+        const gasUrl = (document.getElementById('gasUrlInput')?.value || '').trim();
+        const plan = pendingUploadPlan;
+        pendingUploadPlan = null;
+        closeConfirmUploadModal();
+
+        const progBox = document.getElementById('uploadProgressBox');
+        const progLabel = document.getElementById('uploadProgressLabel');
+        const progCount = document.getElementById('uploadProgressCount');
+        const progBar = document.getElementById('uploadProgressBar');
+        if (progBox) progBox.classList.remove('hidden');
+        if (progLabel) progLabel.textContent = 'กำลังส่งข้อมูลไปยัง Google Apps Script...';
+        if (progCount) progCount.textContent = '0 / ' + plan.length;
+        if (progBar) progBar.style.width = '35%';
+
+        const payloadSheets = plan.map(function (item) {
+          return { name: item.targetTitle, rows: item.sheet.rows };
+        });
+
+        try {
+          let success = false;
+          if (!/github\.io$/i.test(window.location.hostname || '')) {
+            try {
+              const res = await fetch('./api/gas/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gasWebAppUrl: gasUrl, sheets: payloadSheets }),
+              });
+              const ct = res.headers.get('content-type') || '';
+              if (ct.includes('application/json')) {
+                const data = await res.json();
+                if (!res.ok || data.error) throw new Error(data.error || 'อัปเดตผ่าน Apps Script ไม่สำเร็จ');
+                success = true;
+              }
+            } catch (proxyErr) {
+              if (proxyErr && proxyErr.message && proxyErr.message.includes('Apps Script')) throw proxyErr;
+            }
+          }
+
+          if (!success) {
+            const directRes = await fetch(gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'uploadExcelSheets', sheets: payloadSheets }),
+            });
+            const text = await directRes.text();
+            let parsed = null;
+            try { parsed = JSON.parse(text); } catch (e) {}
+            if (!directRes.ok || (parsed && parsed.error)) {
+              throw new Error((parsed && parsed.error) || 'ไม่สามารถอัปเดตผ่าน Apps Script URL ได้');
+            }
+          }
+
+          if (progLabel) progLabel.textContent = 'อัปเดตข้อมูลไปยัง Google Sheets สำเร็จแล้ว!';
+          if (progCount) progCount.textContent = plan.length + ' / ' + plan.length;
+          if (progBar) progBar.style.width = '100%';
+          localExcelSheets = null;
+          localExcelFileName = '';
+          const localBanner = document.getElementById('localPreviewBanner');
+          if (localBanner) localBanner.classList.add('hidden');
+          gvizMonthCache.clear();
+          showToast('อัปเดตตารางงานลง Google Sheets สำเร็จ (' + plan.length + ' ชีท)');
+          await loadMainSchedules(true);
+        } catch (err) {
+          if (progBox) progBox.classList.add('hidden');
+          showToast(err && err.message ? err.message : 'อัปเดต Google Sheets ไม่สำเร็จ', 'error');
+        }
+      }
+
+      // ===== Apps Script Templates & LINE Preview =====
+      function getCodeGsTemplate() {
+        return [
+          '/**',
+          ' * Order Management — Work Schedule Web App & LINE Bot Backend (Google Apps Script)',
+          ' * Google Sheet ID: ' + DEFAULT_SPREADSHEET_ID,
+          ' * Script Properties:',
+          ' *  - LINE_CHANNEL_ACCESS_TOKEN : Channel Access Token จาก LINE Developers',
+          ' *  - LINE_TARGET_ID            : Group ID หรือ User ID ปลายทาง (บันทึกอัตโนมัติเมื่อเชิญบอทเข้ากลุ่ม)',
+          ' */',
+          '',
+          "const SPREADSHEET_ID = '" + DEFAULT_SPREADSHEET_ID + "';",
+          'const TEAM_CONFIG = [',
+          "  { key: 'Oursource', lineHeader: '👥 ทีม Oursource' },",
+          "  { key: '3BB Tier1', lineHeader: '⭐ ทีม 3BB Tier1' },",
+          "  { key: 'Oursource Dotline', lineHeader: '🌐 ทีม Oursource Dotline' },",
+          "  { key: '3BB Dotline', lineHeader: '📡 ทีม 3BB Dotline' }",
+          '];',
+          '',
+          'const MONTH_PATTERNS = [',
+          '  { index: 0, patterns: [/\\bjan(?:uary)?\\b/i, /ม\\.?\\s*ค\\.?/, /มกราคม/] },',
+          '  { index: 1, patterns: [/\\bfeb(?:ruary)?\\b/i, /ก\\.?\\s*พ\\.?/, /กุมภาพันธ์/] },',
+          '  { index: 2, patterns: [/\\bmar(?:ch)?\\b/i, /มี\\.?\\s*ค\\.?/, /มีนาคม/] },',
+          '  { index: 3, patterns: [/\\bapr(?:il)?\\b/i, /เม\\.?\\s*ย\\.?/, /เมษายน/] },',
+          '  { index: 4, patterns: [/\\bmay\\b/i, /พ\\.?\\s*ค\\.?/, /พฤษภาคม/] },',
+          '  { index: 5, patterns: [/\\bjun(?:e)?\\b/i, /มิ\\.?\\s*ย\\.?/, /มิถุนายน/] },',
+          '  { index: 6, patterns: [/\\bjul(?:y)?\\b/i, /ก\\.?\\s*ค\\.?/, /กรกฎาคม/] },',
+          '  { index: 7, patterns: [/\\baug(?:ust)?\\b/i, /ส\\.?\\s*ค\\.?/, /สิงหาคม/] },',
+          '  { index: 8, patterns: [/\\bsep(?:t|tember)?\\b/i, /ก\\.?\\s*ย\\.?/, /กันยายน/] },',
+          '  { index: 9, patterns: [/\\boct(?:ober)?\\b/i, /ต\\.?\\s*ค\\.?/, /ตุลาคม/] },',
+          '  { index: 10, patterns: [/\\bnov(?:ember)?\\b/i, /พ\\.?\\s*ย\\.?/, /พฤศจิกายน/] },',
+          '  { index: 11, patterns: [/\\bdec(?:ember)?\\b/i, /ธ\\.?\\s*ค\\.?/, /ธันวาคม/] }',
+          '];',
+          '',
+          'function doGet() {',
+          "  return HtmlService.createHtmlOutputFromFile('Index')",
+          "    .setTitle('ตารางทำงาน — ทีม Order Management')",
+          "    .addMetaTag('viewport', 'width=device-width, initial-scale=1')",
+          '    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);',
+          '}',
+          '',
+          'function doPost(e) {',
+          '  try {',
+          "    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';",
+          '    const body = JSON.parse(raw);',
+          "    if (body && (body.action === 'uploadExcelSheets' || body.action === 'uploadSheets') && Array.isArray(body.sheets)) {",
+          '      const res = uploadSheetsToSpreadsheet(body.sheets);',
+          '      return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);',
+          '    }',
+          '    if (body && Array.isArray(body.events)) {',
+          '      handleLineWebhookEvents(body.events);',
+          '    }',
+          "    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+          '  } catch (err) {',
+          '    return ContentService.createTextOutput(JSON.stringify({ error: String(err) })).setMimeType(ContentService.MimeType.JSON);',
+          '  }',
+          '}',
+          '',
+          'function uploadSheetsToSpreadsheet(sheetsPayload) {',
+          '  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
+          '  const updatedSheets = [];',
+          '  sheetsPayload.forEach(function(item) {',
+          "    const name = String(item.name || '').trim();",
+          '    const rows = Array.isArray(item.rows) ? item.rows : [];',
+          '    if (!name || rows.length === 0) return;',
+          '    let sheet = ss.getSheetByName(name);',
+          '    if (!sheet) sheet = ss.insertSheet(name);',
+          '    else sheet.clearContents();',
+          '    const maxCols = rows.reduce(function(m, r) { return Math.max(m, r.length); }, 1);',
+          '    const norm = rows.map(function(r) {',
+          '      const out = r.slice();',
+          "      while (out.length < maxCols) out.push('');",
+          '      return out;',
+          '    });',
+          '    sheet.getRange(1, 1, norm.length, maxCols).setValues(norm);',
+          '    updatedSheets.push(name);',
+          '  });',
+          '  return { ok: true, updatedCount: updatedSheets.length, updatedSheets: updatedSheets };',
+          '}',
+          '',
+          'function getScheduleForDateOffset(offsetDays) {',
+          '  const now = new Date();',
+          "  const tz = 'Asia/Bangkok';",
+          '  const target = new Date(now.getTime() + (offsetDays || 0) * 86400000);',
+          "  const iso = Utilities.formatDate(target, tz, 'yyyy-MM-dd');",
+          '  return getScheduleByIsoDate(iso);',
+          '}',
+          '',
+          'function getScheduleByIsoDate(isoDate) {',
+          "  const parts = isoDate.split('-').map(Number);",
+          '  const year = parts[0], monthIndex = parts[1] - 1, day = parts[2];',
+          "  const displayDate = ('0' + day).slice(-2) + '/' + ('0' + (monthIndex + 1)).slice(-2) + '/' + year;",
+          '  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
+          '  const sheets = ss.getSheets();',
+          '  let matched = null;',
+          '  for (let i = 0; i < sheets.length; i++) {',
+          '    const title = sheets[i].getName();',
+          '    const parsed = parseMonthYear_(title);',
+          '    if (parsed.monthIndex === monthIndex && parsed.year === year) { matched = sheets[i]; break; }',
+          '  }',
+          '  if (!matched) {',
+          '    for (let i = 0; i < sheets.length; i++) {',
+          '      const parsed = parseMonthYear_(sheets[i].getName());',
+          '      if (parsed.monthIndex === monthIndex && parsed.year === null) { matched = sheets[i]; break; }',
+          '    }',
+          '  }',
+          '  const teams = {};',
+          '  TEAM_CONFIG.forEach(function(t) { teams[t.key] = { morning: [], late: [] }; });',
+          '  if (!matched) return { found: false, displayDate: displayDate, sheetName: null, teams: teams };',
+          '  const rows = matched.getDataRange().getDisplayValues();',
+          '  let dayRowIndex = 3, colIndex = -1;',
+          '  for (let c = 2; c < (rows[3] || []).length; c++) {',
+          '    if (parseInt(String(rows[3][c]).trim(), 10) === day) { colIndex = c; break; }',
+          '  }',
+          '  if (colIndex === -1) return { found: false, displayDate: displayDate, sheetName: matched.getName(), teams: teams };',
+          '  let currentTeam = null;',
+          '  for (let r = dayRowIndex + 1; r < rows.length; r++) {',
+          "    const colA = String(rows[r][0] || '').trim();",
+          "    const colB = String(rows[r][1] || '').trim();",
+          '    if (colA) {',
+          '      const det = detectTeam_(colA);',
+          '      if (det) currentTeam = det;',
+          "      else if (/man per day|total|สรุป|รวม/i.test(colA)) currentTeam = null;",
+          '    }',
+          '    if (!currentTeam || !colB) continue;',
+          "    if (/^(man per day|เช้า|สาย|หยุด|ลา|รวม|สรุป|total|group|day)$/i.test(colB) || /โยกงาน|confirm|3\\+/i.test(colB)) continue;",
+          "    const val = String(rows[r][colIndex] || '').trim();",
+          "    const cleanName = colB.replace(/พี่ี่/g, 'พี่').replace(/(ี่){2,}/g, 'ี่').trim();",
+          "    if (val === 'เช้า' || /^ot\\s*เช้า$/i.test(val)) teams[currentTeam].morning.push(cleanName);",
+          "    else if (val === 'สาย' || /^ot\\s*สาย$/i.test(val)) teams[currentTeam].late.push(cleanName);",
+          '  }',
+          '  return { found: true, displayDate: displayDate, sheetName: matched.getName(), teams: teams };',
+          '}',
+          '',
+          'function formatLineMessage_(sched) {',
+          "  const lines = ['📢 ทีม Order Management', '📅 (' + sched.displayDate + ')', '━━━━━━━━━━━━━━━━━━━'];",
+          '  TEAM_CONFIG.forEach(function(t, idx) {',
+          '    const r = sched.teams[t.key] || { morning: [], late: [] };',
+          '    lines.push(t.lineHeader);',
+          "    lines.push('🌅 กะเช้า: ' + (r.morning.length ? r.morning.join(', ') : '-'));",
+          "    lines.push('🌤️ กะสาย: ' + (r.late.length ? r.late.join(', ') : '-'));",
+          "    if (idx < TEAM_CONFIG.length - 1) lines.push('');",
+          '  });',
+          "  lines.push('━━━━━━━━━━━━━━━━━━━');",
+          "  return lines.join('\\n');",
+          '}',
+          '',
+          'function sendTomorrowScheduleToLine() {',
+          '  const props = PropertiesService.getScriptProperties();',
+          "  const token = props.getProperty('LINE_CHANNEL_ACCESS_TOKEN');",
+          "  const targetId = props.getProperty('LINE_TARGET_ID');",
+          '  if (!token || !targetId) return;',
+          '  const sched = getScheduleForDateOffset(1);',
+          '  if (!sched.found) return;',
+          "  UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {",
+          "    method: 'post',",
+          "    contentType: 'application/json',",
+          "    headers: { Authorization: 'Bearer ' + token },",
+          "    payload: JSON.stringify({ to: targetId, messages: [{ type: 'text', text: formatLineMessage_(sched) }] })",
+          '  });',
+          '}',
+          '',
+          'function handleLineWebhookEvents(events) {',
+          '  const props = PropertiesService.getScriptProperties();',
+          "  const token = props.getProperty('LINE_CHANNEL_ACCESS_TOKEN');",
+          '  events.forEach(function(ev) {',
+          '    const src = ev.source || {};',
+          '    const gid = src.groupId || src.roomId || src.userId;',
+          "    if (gid && (ev.type === 'join' || !props.getProperty('LINE_TARGET_ID'))) {",
+          "      props.setProperty('LINE_TARGET_ID', gid);",
+          '    }',
+          "    if (ev.type === 'message' && ev.message && ev.message.type === 'text' && token) {",
+          "      const txt = String(ev.message.text || '').trim();",
+          '      let offset = null;',
+          "      if (txt === 'วันนี้' || txt === 'ตารางวันนี้') offset = 0;",
+          "      else if (txt === 'พรุ่งนี้' || txt === 'ตารางพรุ่งนี้') offset = 1;",
+          '      if (offset !== null) {',
+          '        const sched = getScheduleForDateOffset(offset);',
+          "        UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', {",
+          "          method: 'post', contentType: 'application/json',",
+          "          headers: { Authorization: 'Bearer ' + token },",
+          "          payload: JSON.stringify({ replyToken: ev.replyToken, messages: [{ type: 'text', text: formatLineMessage_(sched) }] })",
+          '        });',
+          '      }',
+          '    }',
+          '  });',
+          '}',
+          '',
+          'function setupDailyLineTriggers() {',
+          '  ScriptApp.getProjectTriggers().forEach(function(t) {',
+          "    if (t.getHandlerFunction() === 'sendTomorrowScheduleToLine') ScriptApp.deleteTrigger(t);",
+          '  });',
+          "  ScriptApp.newTrigger('sendTomorrowScheduleToLine').timeBased().everyDays(1).atHour(15).nearMinute(50).create();",
+          '}',
+          '',
+          'function parseMonthYear_(title) {',
+          "  const cleaned = String(title || '').replace(/\\s+/g, ' ').trim();",
+          '  let monthIndex = null;',
+          '  for (let i = 0; i < MONTH_PATTERNS.length; i++) {',
+          '    if (MONTH_PATTERNS[i].patterns.some(function(re) { return re.test(cleaned); })) { monthIndex = MONTH_PATTERNS[i].index; break; }',
+          '  }',
+          '  const ym = cleaned.match(/\\b(20\\d{2}|25\\d{2})\\b/);',
+          '  let year = ym ? Number(ym[1]) : null;',
+          '  if (year && year >= 2400) year -= 543;',
+          '  return { monthIndex: monthIndex, year: year };',
+          '}',
+          '',
+          'function detectTeam_(colA) {',
+          "  const lower = String(colA || '').toLowerCase();",
+          "  if (lower.indexOf('dotline') !== -1) {",
+          "    if (lower.indexOf('3bb') !== -1) return '3BB Dotline';",
+          "    if (lower.indexOf('oursource') !== -1 || lower.indexOf('outsource') !== -1) return 'Oursource Dotline';",
+          '  }',
+          "  if (lower.indexOf('3bb') !== -1 && (lower.indexOf('tier') !== -1 || lower.indexOf('t1') !== -1)) return '3BB Tier1';",
+          "  if (lower.indexOf('oursource') !== -1 || lower.indexOf('outsource') !== -1) return 'Oursource';",
+          '  return null;',
+          '}',
+        ].join('\n');
+      }
+
+      function getIndexHtmlTemplate() {
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="th">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <title>ตารางทำงาน — ทีม Order Management</title>',
+          '  <style>',
+          '    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }',
+          '    .card { max-width: 720px; margin: 0 auto 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }',
+          '    pre { white-space: pre-wrap; font-family: inherit; line-height: 1.65; margin: 12px 0 0; }',
+          '    button { background: #059669; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }',
+          '  </style>',
+          '</head>',
+          '<body>',
+          '  <div class="card">',
+          '    <h2>ตารางทำงานวันนี้ — ทีม Order Management</h2>',
+          '    <button onclick="copyOut()">📋 คัดลอกตารางงาน</button>',
+          '    <pre id="out">กำลังโหลดข้อมูล...</pre>',
+          '  </div>',
+          '  <script>',
+          '    let latestText = "";',
+          '    google.script.run.withSuccessHandler(function(sched) {',
+          '      if (!sched || !sched.found) { document.getElementById("out").textContent = "ไม่พบข้อมูลตารางงานวันนี้"; return; }',
+          '      const order = [["Oursource","👥 ทีม Oursource"],["3BB Tier1","⭐ ทีม 3BB Tier1"],["Oursource Dotline","🌐 ทีม Oursource Dotline"],["3BB Dotline","📡 ทีม 3BB Dotline"]];',
+          '      const lines = ["📢 ทีม Order Management", "📅 (" + sched.displayDate + ")", "━━━━━━━━━━━━━━━━━━━"];',
+          '      order.forEach(function(o, i) {',
+          '        const r = sched.teams[o[0]] || { morning: [], late: [] };',
+          '        lines.push(o[1], "🌅 กะเช้า: " + (r.morning.join(", ") || "-"), "🌤️ กะสาย: " + (r.late.join(", ") || "-"));',
+          '        if (i < order.length - 1) lines.push("");',
+          '      });',
+          '      lines.push("━━━━━━━━━━━━━━━━━━━");',
+          '      latestText = lines.join("\\n");',
+          '      document.getElementById("out").textContent = latestText;',
+          '    }).getScheduleForDateOffset(0);',
+          '    function copyOut() { if (latestText) navigator.clipboard.writeText(latestText); }',
+          '  </' + 'script>',
+          '</body>',
+          '</html>',
+        ].join('\n');
+      }
+
+      function getCurrentLineSampleText() {
+        if (todaySchedule && todaySchedule.found) return formatLineMessage(todaySchedule);
+        return [
+          '📢 ทีม Order Management',
+          '📅 (' + parseISODate(getBangkokTodayISO(0)).displayDate + ')',
+          '━━━━━━━━━━━━━━━━━━━',
+          '👥 ทีม Oursource',
+          '🌅 กะเช้า: นุ๊ก, เอิร์ธ, พี่โอม',
+          '🌤️ กะสาย: มายด์, แพรว',
+          '',
+          '⭐ ทีม 3BB Tier1',
+          '🌅 กะเช้า: ต้น, บีม',
+          '🌤️ กะสาย: ฟ้า, ปอนด์',
+          '',
+          '🌐 ทีม Oursource Dotline',
+          '🌅 กะเช้า: เจมส์, แนท',
+          '🌤️ กะสาย: กิ๊ฟ',
+          '',
+          '📡 ทีม 3BB Dotline',
+          '🌅 กะเช้า: แบงค์, น้ำ',
+          '🌤️ กะสาย: เตย',
+          '━━━━━━━━━━━━━━━━━━━',
+        ].join('\n');
+      }
+
+      function renderLineBotPreview() {
+        const bubble = document.getElementById('lineSampleBubble');
+        const meta = document.getElementById('lineSampleMeta');
+        if (bubble) bubble.textContent = getCurrentLineSampleText();
+        if (meta) {
+          meta.textContent = todaySchedule && todaySchedule.found
+            ? 'แสดงข้อมูลจริงจากวันที่ ' + todaySchedule.displayDate + (todaySchedule.sheetName ? ' (' + todaySchedule.sheetName + ')' : '')
+            : 'ตัวอย่างรูปแบบมาตรฐานที่จะส่งเข้าห้องแชท LINE ทุกวัน';
+        }
+      }
+
+      function renderGasCodeViewer() {
+        const viewer = document.getElementById('gasCodeViewer');
+        const btnGs = document.getElementById('btnCodeTabGs');
+        const btnHtml = document.getElementById('btnCodeTabHtml');
+        const dlLabel = document.getElementById('labelDownloadGasCode');
+        const cpLabel = document.getElementById('labelCopyGasCode');
+        const isGs = activeCodeTab === 'code';
+        const filename = isGs ? 'Code.gs' : 'Index.html';
+        if (viewer) viewer.textContent = isGs ? getCodeGsTemplate() : getIndexHtmlTemplate();
+        if (dlLabel) dlLabel.textContent = 'ดาวน์โหลด ' + filename;
+        if (cpLabel) cpLabel.textContent = 'คัดลอก ' + filename;
+        if (btnGs) {
+          btnGs.className = isGs
+            ? 'ws-pill-active rounded-md bg-white px-3.5 py-1.5 text-xs font-medium text-slate-900 shadow-xs whitespace-nowrap cursor-pointer'
+            : 'rounded-md px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer';
+        }
+        if (btnHtml) {
+          btnHtml.className = !isGs
+            ? 'ws-pill-active rounded-md bg-white px-3.5 py-1.5 text-xs font-medium text-slate-900 shadow-xs whitespace-nowrap cursor-pointer'
+            : 'rounded-md px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer';
+        }
+      }
+
+      // ===== Event Wiring =====
+      function init() {
+        document.querySelectorAll('.ws-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setActiveTab(btn.getAttribute('data-tab'));
+          });
+        });
+        document.querySelectorAll('.ws-tab-mobile-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setActiveTab(btn.getAttribute('data-tab-mobile'));
+          });
+        });
+
+        document.getElementById('btnRefreshAll')?.addEventListener('click', function () {
+          gvizMonthCache.clear();
+          void loadMainSchedules(true);
+        });
+        document.getElementById('btnRetryLoad')?.addEventListener('click', function () {
+          gvizMonthCache.clear();
+          void loadMainSchedules(true);
+        });
+        document.getElementById('btnJumpUpload')?.addEventListener('click', function () {
+          setActiveTab('upload');
+        });
+        document.getElementById('btnOpenGasGuide')?.addEventListener('click', function () {
+          setActiveTab('gas');
+        });
+        document.getElementById('btnClearLocalPreview')?.addEventListener('click', function () {
+          localExcelSheets = null;
+          localExcelFileName = '';
+          const b = document.getElementById('localPreviewBanner');
+          if (b) { b.classList.add('hidden'); b.classList.remove('flex'); }
+          void loadMainSchedules(false);
+        });
+
+        // Date Picker
+        document.getElementById('btnPrevDay')?.addEventListener('click', function () {
+          const base = document.getElementById('searchDateInput')?.value || getBangkokTodayISO(0);
+          void loadSingleSearchDate(shiftISODate(base, -1));
+        });
+        document.getElementById('btnNextDay')?.addEventListener('click', function () {
+          const base = document.getElementById('searchDateInput')?.value || getBangkokTodayISO(0);
+          void loadSingleSearchDate(shiftISODate(base, 1));
+        });
+        document.getElementById('btnSearchDate')?.addEventListener('click', function () {
+          const val = document.getElementById('searchDateInput')?.value;
+          if (val) void loadSingleSearchDate(val);
+        });
+        document.getElementById('searchDateInput')?.addEventListener('change', function (e) {
+          if (e.target && e.target.value) void loadSingleSearchDate(e.target.value);
+        });
+
+        // Excel Upload
+        document.getElementById('btnSaveGasUrl')?.addEventListener('click', handleSaveGasUrl);
+        document.getElementById('btnDownloadSample')?.addEventListener('click', downloadSampleExcel);
+        const dropzone = document.getElementById('excelDropzone');
+        const fileInput = document.getElementById('excelFileInput');
+        if (dropzone && fileInput) {
+          dropzone.addEventListener('click', function () { fileInput.click(); });
+          dropzone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropzone.classList.add('border-emerald-500');
+          });
+          dropzone.addEventListener('dragleave', function () {
+            dropzone.classList.remove('border-emerald-500');
+          });
+          dropzone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('border-emerald-500');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) void handleExcelFile(f);
+          });
+          fileInput.addEventListener('change', function (e) {
+            const f = e.target && e.target.files && e.target.files[0];
+            if (f) void handleExcelFile(f);
+          });
+        }
+        document.getElementById('btnViewPreviewOnDashboard')?.addEventListener('click', function () {
+          setActiveTab('dashboard');
+        });
+        document.getElementById('btnStartGasUpload')?.addEventListener('click', openConfirmUploadModal);
+        document.getElementById('btnCloseConfirmModal')?.addEventListener('click', closeConfirmUploadModal);
+        document.getElementById('btnCancelConfirmModal')?.addEventListener('click', closeConfirmUploadModal);
+        document.getElementById('btnExecuteConfirmUpload')?.addEventListener('click', executeGasUpload);
+
+        // Apps Script & LINE Bot tab
+        document.getElementById('btnCopyLineSample')?.addEventListener('click', async function () {
+          const ok = await copyText(getCurrentLineSampleText());
+          if (ok) showToast('คัดลอกเรียบร้อยแล้ว');
+        });
+        document.getElementById('btnCodeTabGs')?.addEventListener('click', function () {
+          activeCodeTab = 'code';
+          renderGasCodeViewer();
+        });
+        document.getElementById('btnCodeTabHtml')?.addEventListener('click', function () {
+          activeCodeTab = 'html';
+          renderGasCodeViewer();
+        });
+        document.getElementById('btnCopyGasCode')?.addEventListener('click', async function () {
+          const isGs = activeCodeTab === 'code';
+          const content = isGs ? getCodeGsTemplate() : getIndexHtmlTemplate();
+          const ok = await copyText(content);
+          if (ok) showToast('คัดลอกโค้ด ' + (isGs ? 'Code.gs' : 'Index.html') + ' เรียบร้อยแล้ว');
+        });
+        document.getElementById('btnDownloadGasCode')?.addEventListener('click', function () {
+          const isGs = activeCodeTab === 'code';
+          const filename = isGs ? 'Code.gs' : 'Index.html';
+          const content = isGs ? getCodeGsTemplate() : getIndexHtmlTemplate();
+          const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('ดาวน์โหลดไฟล์ ' + filename + ' เรียบร้อยแล้ว');
+        });
+
+        loadGasConfig();
+        setActiveTab('dashboard');
+        renderGasCodeViewer();
+        refreshIcons();
+        void loadMainSchedules(false);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
