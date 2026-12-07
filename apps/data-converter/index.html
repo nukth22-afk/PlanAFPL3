@@ -462,7 +462,7 @@
         };
 
         const EXACT_DISTRICT_RULES = [
-            { match: ["พระโขนงเหนือ", "คลองเตยเหนือ", "คลองตันเหนือ", "phrakhanongnuea", "klongtoeynuea", "khlongtoenuea"], district: "วัฒนา" },
+            { match: ["พระโขนงเหนือ", "คลองเตยเหนือ", "คลองตันเหนือ", "phrakhanongnuea", "phrakanongnuea", "phrakhanongnua", "klongtoeynuea", "khlongtoeinuea", "klongtoeinuea", "khlongtoenuea", "khlongtannuea", "klongtannuea", "khlongtonnuea", "klongtonnuea"], district: "วัฒนา" },
             { match: ["เดอะนิช รัชดา ห้วยขวาง", "เดอะนิชรัชดาห้วยขวาง", "เดอะนิช รัชดา-ห้วยขวาง"], district: "ดินแดง" },
             { match: ["บางนา-สวนหลวง", "บางนาสวนหลวง", "ดอกไม้ ประเวศ", "แขวงดอกไม้"], district: "ประเวศ" },
             { match: ["ถนนนราธิวาสราชนครินทร์ ยานนาวา", "ยานนาวา สาทร", "ยานนาวาสาทร"], district: "สาทร" },
@@ -505,39 +505,78 @@
         const THAI_ALIASES = [["ป้อมปราบ", "ป้อมปราบศัตรูพ่าย"]];
 
         const EN_DISTRICTS = {
-            "ratchathewi": "ราชเทวี", "rajthevi": "ราชเทวี", "makkasan": "ราชเทวี",
-            "bangkapi": "บางกะปิ", "bang kapi": "บางกะปิ", "huamak": "บางกะปิ", "hua mak": "บางกะปิ", "khlongchan": "บางกะปิ",
-            "huaikhwang": "ห้วยขวาง", "huai khwang": "ห้วยขวาง", "huaikwang": "ห้วยขวาง", "huaykwang": "ห้วยขวาง", "samsennok": "ห้วยขวาง", "sam sen nok": "ห้วยขวาง",
-            "watthana": "วัฒนา", "wattana": "วัฒนา", "thonglor": "วัฒนา", "ekkamai": "วัฒนา",
-            "khlongtoei": "คลองเตย", "khlong toei": "คลองเตย", "klongtoey": "คลองเตย",
-            "phayathai": "พญาไท", "phaya thai": "พญาไท", "samsennai": "พญาไท", "sam sen nai": "พญาไท",
-            "dindaeng": "ดินแดง", "din daeng": "ดินแดง",
-            "chatuchak": "จตุจักร", "chatu chak": "จตุจักร", "jatujak": "จตุจักร", "chomphon": "จตุจักร",
-            "ladprao": "ลาดพร้าว", "latphrao": "ลาดพร้าว", "lat phrao": "ลาดพร้าว",
-            "wangthonglang": "วังทองหลาง", "wang thong lang": "วังทองหลาง",
-            "bangna": "บางนา", "bang na": "บางนา",
-            "phrakhanong": "พระโขนง", "phra khanong": "พระโขนง",
-            "prawet": "ประเวศ", "pravet": "ประเวศ", "dokmai": "ประเวศ",
-            "suanluang": "สวนหลวง", "suan luang": "สวนหลวง",
-            "sathon": "สาทร", "sathorn": "สาทร", "bangrak": "บางรัก", "bang rak": "บางรัก",
-            "pathumwan": "ปทุมวัน", "dusit": "ดุสิต", "phranakhon": "พระนคร", "pomprapsattruphai": "ป้อมปราบศัตรูพ่าย",
-            "samphanthawong": "สัมพันธวงศ์", "yannawa": "ยานนาวา", "bangkholaem": "บางคอแหลม", "bangsue": "บางซื่อ",
-            "bangkhen": "บางเขน", "bang khen": "บางเขน", "tharaeng": "บางเขน", "tha raeng": "บางเขน",
-            "donmueang": "ดอนเมือง", "donmuang": "ดอนเมือง", "saimai": "สายไหม", "laksi": "หลักสี่",
-            "khlongsamwa": "คลองสามวา", "nongchok": "หนองจอก", "minburi": "มีนบุรี", "latkrabang": "ลาดกระบัง",
-            "saphansung": "สะพานสูง", "buengkum": "บึงกุ่ม", "khannayao": "คันนายาว",
-            "thawiwatthana": "ทวีวัฒนา", "talingchan": "ตลิ่งชัน", "bangphlat": "บางพลัด",
-            "bangkoknoi": "บางกอกน้อย", "bangkokyai": "บางกอกใหญ่", "phasicharoen": "ภาษีเจริญ",
-            "bangkhae": "บางแค", "nongkhaem": "หนองแขม", "thonburi": "ธนบุรี", "khlongsan": "คลองสาน",
-            "bangbon": "บางบอน", "chomthong": "จอมทอง", "bangkhunthian": "บางขุนเทียน",
-            "thungkhru": "ทุ่งครุ", "ratburana": "ราษฎร์บูรณะ",
-            "muangnonthaburi": "เมืองนนทบุรี", "pakkret": "ปากเกร็ด", "bangbuathong": "บางบัวทอง",
-            "bangyai": "บางใหญ่", "bangkruai": "บางกรวย", "sainoi": "ไทรน้อย",
-            "muangpathumthani": "เมืองปทุมธานี", "khlongluang": "คลองหลวง", "thanyaburi": "ธัญบุรี",
-            "lamlukka": "ลำลูกกา", "samkhok": "สามโคก", "nongsua": "หนองเสือ", "latlumkaeo": "ลาดหลุมแก้ว",
-            "muangsamutprakan": "เมืองสมุทรปราการ", "bangphli": "บางพลี", "bangbo": "บางบ่อ",
-            "bangsaothong": "บางเสาธง", "phrapradaeng": "พระประแดง", "phrasamutchedi": "พระสมุทรเจดีย์",
-            "kosamui": "เกาะสมุย", "huahin": "หัวหิน"
+            "ratchathewi": "ราชเทวี", "rajthevi": "ราชเทวี", "ratchatewi": "ราชเทวี", "rajathewi": "ราชเทวี", "makkasan": "ราชเทวี", "thung phaya thai": "ราชเทวี",
+            "bang kapi": "บางกะปิ", "hua mak": "บางกะปิ", "khlong chan": "บางกะปิ", "klong chan": "บางกะปิ",
+            "huai khwang": "ห้วยขวาง", "huai kwang": "ห้วยขวาง", "huay khwang": "ห้วยขวาง", "huay kwang": "ห้วยขวาง", "sam sen nok": "ห้วยขวาง",
+            "vadhana": "วัฒนา", "wadhana": "วัฒนา", "watthana": "วัฒนา", "wattana": "วัฒนา", "watana": "วัฒนา", "vattana": "วัฒนา", "thong lor": "วัฒนา", "thong lo": "วัฒนา", "ekkamai": "วัฒนา", "ekamai": "วัฒนา",
+            "khlong tan nuea": "วัฒนา", "klong tan nuea": "วัฒนา", "khlong ton nuea": "วัฒนา", "klong ton nuea": "วัฒนา", "khlong toei nuea": "วัฒนา", "klong toey nuea": "วัฒนา", "phra khanong nuea": "วัฒนา",
+            "khlong toei": "คลองเตย", "klong toey": "คลองเตย", "klong toei": "คลองเตย", "khlong toey": "คลองเตย", "khlong tan": "คลองเตย", "klong tan": "คลองเตย",
+            "phaya thai": "พญาไท", "phayatai": "พญาไท", "payathai": "พญาไท", "sam sen nai": "พญาไท",
+            "din daeng": "ดินแดง", "din dang": "ดินแดง",
+            "chatu chak": "จตุจักร", "jatu jak": "จตุจักร", "chom phon": "จตุจักร", "lat yao": "จตุจักร", "lad yao": "จตุจักร", "sena nikhom": "จตุจักร", "chan kasem": "จตุจักร",
+            "lat phrao": "ลาดพร้าว", "lad prao": "ลาดพร้าว", "lad phrao": "ลาดพร้าว", "lat prao": "ลาดพร้าว", "chorakhe bua": "ลาดพร้าว",
+            "wang thong lang": "วังทองหลาง", "phlapphla": "วังทองหลาง", "plabpla": "วังทองหลาง", "khlong chaokhun sing": "วังทองหลาง",
+            "bang na": "บางนา", "bang na nuea": "บางนา", "bang na tai": "บางนา",
+            "phra khanong": "พระโขนง", "pra khanong": "พระโขนง", "prakanong": "พระโขนง", "bang chak": "พระโขนง",
+            "prawet": "ประเวศ", "pravet": "ประเวศ", "dok mai": "ประเวศ", "nong bon": "ประเวศ",
+            "suan luang": "สวนหลวง", "phatthanakan": "สวนหลวง", "pattanakarn": "สวนหลวง", "on nut": "สวนหลวง",
+            "sathon": "สาทร", "sathorn": "สาทร", "thung mahamek": "สาทร", "thung maha mek": "สาทร", "thung wat don": "สาทร",
+            "bang rak": "บางรัก", "si lom": "บางรัก", "suriyawong": "บางรัก", "si phraya": "บางรัก",
+            "pathum wan": "ปทุมวัน", "patum wan": "ปทุมวัน", "lumphini": "ปทุมวัน", "lumpini": "ปทุมวัน", "rong mueang": "ปทุมวัน", "wang mai": "ปทุมวัน",
+            "dusit": "ดุสิต", "wachiraphayaban": "ดุสิต",
+            "phra nakhon": "พระนคร", "pra nakhon": "พระนคร", "chana songkhram": "พระนคร", "bowon niwet": "พระนคร",
+            "pom prap sattru phai": "ป้อมปราบศัตรูพ่าย", "pom prap": "ป้อมปราบศัตรูพ่าย", "pom prab": "ป้อมปราบศัตรูพ่าย",
+            "samphanthawong": "สัมพันธวงศ์", "sampanthawong": "สัมพันธวงศ์", "samphanthawongse": "สัมพันธวงศ์", "talat noi": "สัมพันธวงศ์",
+            "yan nawa": "ยานนาวา", "chong nonsi": "ยานนาวา", "chong nonsee": "ยานนาวา", "bang phongphang": "ยานนาวา",
+            "bang kho laem": "บางคอแหลม", "bang ko laem": "บางคอแหลม", "wat phraya krai": "บางคอแหลม", "bang khlo": "บางคอแหลม",
+            "bang sue": "บางซื่อ", "bang su": "บางซื่อ", "wong sawang": "บางซื่อ",
+            "bang khen": "บางเขน", "bang ken": "บางเขน", "tha raeng": "บางเขน", "anusawari": "บางเขน",
+            "don mueang": "ดอนเมือง", "don muang": "ดอนเมือง", "si kan": "ดอนเมือง",
+            "sai mai": "สายไหม", "o ngoen": "สายไหม", "or ngoen": "สายไหม",
+            "lak si": "หลักสี่", "thung song hong": "หลักสี่",
+            "khlong sam wa": "คลองสามวา", "klong sam wa": "คลองสามวา", "sam wa tawan tok": "คลองสามวา", "sam wa tawan ok": "คลองสามวา",
+            "nong chok": "หนองจอก", "nong jok": "หนองจอก", "krathum rai": "หนองจอก",
+            "min buri": "มีนบุรี", "saen saep": "มีนบุรี",
+            "lat krabang": "ลาดกระบัง", "lad krabang": "ลาดกระบัง", "khlong song ton nun": "ลาดกระบัง", "khlong sam prawet": "ลาดกระบัง",
+            "saphan sung": "สะพานสูง", "sapan sung": "สะพานสูง",
+            "bueng kum": "บึงกุ่ม", "bung kum": "บึงกุ่ม", "nuan chan": "บึงกุ่ม", "khlong kum": "บึงกุ่ม",
+            "khan na yao": "คันนายาว", "kan na yao": "คันนายาว",
+            "thawi watthana": "ทวีวัฒนา", "tawee wattana": "ทวีวัฒนา", "tawi wattana": "ทวีวัฒนา", "sala thammasop": "ทวีวัฒนา",
+            "taling chan": "ตลิ่งชัน", "chimphli": "ตลิ่งชัน", "bang phrom": "ตลิ่งชัน",
+            "bang phlat": "บางพลัด", "bang plad": "บางพลัด", "bang yi khan": "บางพลัด", "bang bamru": "บางพลัด",
+            "bangkok noi": "บางกอกน้อย", "bang khun non": "บางกอกน้อย", "bang khun si": "บางกอกน้อย", "arun amarin": "บางกอกน้อย",
+            "bangkok yai": "บางกอกใหญ่", "wat arun": "บางกอกใหญ่", "wat tha phra": "บางกอกใหญ่",
+            "phasi charoen": "ภาษีเจริญ", "pasi charoen": "ภาษีเจริญ", "bang wa": "ภาษีเจริญ", "bang duan": "ภาษีเจริญ",
+            "bang khae": "บางแค", "bang kae": "บางแค", "lak song": "บางแค", "bang khae nuea": "บางแค",
+            "nong khaem": "หนองแขม", "nong kaem": "หนองแขม", "nong kang phlu": "หนองแขม",
+            "thon buri": "ธนบุรี", "talat phlu": "ธนบุรี", "dao khanong": "ธนบุรี", "bukkhalo": "ธนบุรี",
+            "khlong san": "คลองสาน", "klong san": "คลองสาน", "khlong ton sai": "คลองสาน",
+            "bang bon": "บางบอน",
+            "chom thong": "จอมทอง", "jom thong": "จอมทอง", "bang kho": "จอมทอง",
+            "bang khun thian": "บางขุนเทียน", "bang khun tian": "บางขุนเทียน", "tha kham": "บางขุนเทียน", "samae dam": "บางขุนเทียน",
+            "thung khru": "ทุ่งครุ", "tung kru": "ทุ่งครุ",
+            "rat burana": "ราษฎร์บูรณะ", "raj burana": "ราษฎร์บูรณะ", "bang pakok": "ราษฎร์บูรณะ",
+            "mueang nonthaburi": "เมืองนนทบุรี", "muang nonthaburi": "เมืองนนทบุรี", "talat khwan": "เมืองนนทบุรี", "bang kraso": "เมืองนนทบุรี", "tha sai": "เมืองนนทบุรี", "bang rak noi": "เมืองนนทบุรี",
+            "pak kret": "ปากเกร็ด", "pak kred": "ปากเกร็ด", "bang talat": "ปากเกร็ด", "bang phut": "ปากเกร็ด", "khlong kluea": "ปากเกร็ด",
+            "bang bua thong": "บางบัวทอง", "bang khu rat": "บางบัวทอง", "phimon rat": "บางบัวทอง",
+            "bang yai": "บางใหญ่", "sao thong hin": "บางใหญ่", "bang mae nang": "บางใหญ่",
+            "bang kruai": "บางกรวย", "maha sawat": "บางกรวย", "plai bang": "บางกรวย",
+            "sai noi": "ไทรน้อย",
+            "mueang pathum thani": "เมืองปทุมธานี", "muang pathum thani": "เมืองปทุมธานี", "bang khu wat": "เมืองปทุมธานี", "lak hok": "เมืองปทุมธานี",
+            "khlong luang": "คลองหลวง", "klong luang": "คลองหลวง",
+            "thanya buri": "ธัญบุรี", "tanya buri": "ธัญบุรี", "prachathipat": "ธัญบุรี", "rangsit": "ธัญบุรี",
+            "lam luk ka": "ลำลูกกา", "lam luka": "ลำลูกกา", "khu khot": "ลำลูกกา", "lat sawai": "ลำลูกกา", "bueng kham phroi": "ลำลูกกา",
+            "sam khok": "สามโคก",
+            "nong sua": "หนองเสือ", "nong suea": "หนองเสือ",
+            "lat lum kaeo": "ลาดหลุมแก้ว", "lad lum kaew": "ลาดหลุมแก้ว", "lat lum kaew": "ลาดหลุมแก้ว",
+            "mueang samut prakan": "เมืองสมุทรปราการ", "muang samut prakan": "เมืองสมุทรปราการ", "pak nam": "เมืองสมุทรปราการ", "samrong nuea": "เมืองสมุทรปราการ", "thepharak": "เมืองสมุทรปราการ", "phraek sa": "เมืองสมุทรปราการ",
+            "bang phli": "บางพลี", "bang plee": "บางพลี", "racha thewa": "บางพลี", "bang kaeo": "บางพลี", "bang chalong": "บางพลี",
+            "bang bo": "บางบ่อ", "bang bor": "บางบ่อ", "bang phriang": "บางบ่อ",
+            "bang sao thong": "บางเสาธง",
+            "phra pradaeng": "พระประแดง", "pra padaeng": "พระประแดง", "samrong tai": "พระประแดง",
+            "phra samut chedi": "พระสมุทรเจดีย์", "pra samut chedi": "พระสมุทรเจดีย์",
+            "ko samui": "เกาะสมุย", "koh samui": "เกาะสมุย", "samui": "เกาะสมุย", "bo phut": "เกาะสมุย",
+            "hua hin": "หัวหิน", "nong kae": "หัวหิน"
         };
 
         const SUBDISTRICT_MAP = {
@@ -605,66 +644,78 @@
         ];
 
         let DEFAULT_IGNORED_TITLES = [
-            "FTTH - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
-            "FTTH - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
-            "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN",
-            "FTTR - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
             "FTTH - (ใช้เฉพาะ OS Assigner) Support Heat Map",
-            "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7",
-            "Fixed Line VoIP - L1 - อุปกรณ์ Router ไม่รองรับ Fixed Line",
-            "FTTH - (ใช้เฉพาะ NOC) Home Wi-Fi Procare - AP Long Offline/Weak Signal Detected",
-            "FTTH - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)",
-            "FTTH - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)",
-            "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)",
-            "FTTH - (ใช้เฉพาะ OS Assigner) งานเก็บอุปกรณ์ SP L3",
-            "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]",
-            "FTTR - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
-            "FTTH - L3 - Application - Website AISPLAY ดูไม่ได้/กระตุก บน Computer/Mobile Device",
-            "FTTH - L3 - Application - เล่น Game online ไม่ได้/หลุดบ่อย ผ่านสัญญาณ Wi-Fi",
+            "FTTR - (Welve) (Unable to use) Drop optic connector(SC) ภายในบ้านลูกค้า หัก/เสียหาย",
+            "FTTH - (ใช้เฉพาะ OS Assigner) Support ย้ายแนวสาย",
+            "FTTR - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)",
+            "FTTH - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
+            "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN",
+            "FTTH - (Cloud IP Camera) - L3 - Application ดูกล้องแบบ Live View ไม่ได้",
+            "FTTR - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]",
+            "FTTH - L1 - (Empowerment) ส่งช่างเข้าเดินสาย LAN",
+            "FTTH - L1 - (Customer Request) ขอ Sub เข้าดำเนินการเดินสายร้อยท่อ/เดินรางครอบสาย/เข้าหัว LAN (เก็บเงินหน้างาน)",
             "FTTR - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
-            "FTTH - L1 - (Unable to use) Drop optic cable ภายนอกบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย",
+            "3BB GIGATV BOX - Unstable - ดู Live TV ไม่คมชัด /สะดุด",
+            "FTTH - (Customer Request) Home FibreLan 1Gbps ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)",
+            "FTTH - L1 - (Request) (Account Test AWN) นิติฯ โครงการขอย้ายจุดติดตั้ง",
+            "FTTH - (ใช้เฉพาะ OS Assigner) Support Stream",
+            "FTTH - (ใช้เฉพาะ OS Assigner) Support เก็บสายหย่อน",
+            "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่านสาย LAN",
+            "3BB GIGATV BOX - อุปกรณ์ชำรุด สูญหาย",
+            "FTTH - (ใช้เฉพาะ OS Assigner) Support Activity Fault MEA",
+            "3BB GIGATV BOX - Unable to use - ปัญหา GIGATV BOX WI-FI หรือ สาย LAN ขึ้นสถานะไม่เชื่อมต่อ",
+            "3BB GIGATV BOX - Unable to use - กล่อง GIGATV BOX ต่อผ่าน LAN หรือ WiFi แจ้งเตือนแสดง Error Code",
+            "Fixed Line VoIP - L3 - โทรเข้า-รับสายไม่ได้ทุกเบอร์",
+            "FTTB - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot",
+            "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS III หรือ MAX 2Gbps (2 Room)",
+            "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7",
             "FTTH - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change",
             "FTTH - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot",
+            "FTTH - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)",
+            "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN",
+            "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)",
+            "FTTH - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)",
+            "FTTH - L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน",
+            "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]",
+            "FTTH - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
+            "FTTH - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
+            "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่าน Wi-Fi",
+            "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานหลุดบ่อย",
+            "FTTH - Proactive customer experience",
+            "FTTR - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
+            "FTTR - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
+            "FTTR - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
+            "FTTR - Proactive customer experience",
+            "SOUNDBAR - L1 - กล่อง SOUNDBAR ไฟไม่เข้า",
+            "Fixed Line VoIP - L1 - อุปกรณ์ Router ไม่รองรับ Fixed Line",
+            "FTTH - (ใช้เฉพาะ NOC) Home Wi-Fi Procare - AP Long Offline/Weak Signal Detected",
+            "FTTH - (ใช้เฉพาะ OS Assigner) งานเก็บอุปกรณ์ SP L3",
+            "FTTH - L3 - Application - Website AISPLAY ดูไม่ได้/กระตุก บน Computer/Mobile Device",
+            "FTTH - L1 - (Unable to use) Drop optic cable ภายนอกบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย",
             "FTTH - L3 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่าน Wi-Fi",
             "FTTH - ลูกค้าขอ Renew ส่งช่างไปติดตั้งอุปกรณ์ใหม่",
             "FTTH - L2 - Slow Speed - ใช้งานได้ช้า ไม่สามารถ Call Lan Sync ได้",
-            "Fixed Line VoIP – L3 – โทรเข้า-รับสายไม่ได้ทุกเบอร์",
             "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Router Net SmartBackup",
             "FTTH - L1 - (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย",
-            "FTTH - Proactive customer experience",
-            "FTTH - (Customer Request) Home FibreLan 1Gbps ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)",
-            "FTTH – L1 - (Empowerment) ส่งช่างเข้าเดินสาย LAN",
             "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Office FibreLAN 1Gbps",
-            "FTTH - L2 - (Request) อุปกรณ์ Access point มีปัญหา ต้องการให้เจ้าหน้าที่เข้าแก้ไข",
             "FTTH - (ใช้เฉพาะ NOC Existing) Signal Quality Low - Request Indoor",
-            "FTTR - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)",
             "FTTR - L1 - (Request) (Account Test AWN) นิติฯโครงการขอย้ายจุดติดตั้ง",
-            "FTTR - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
-            "FTTH - L1 - (Request) (Account Test AWN) นิติฯ โครงการขอย้ายจุดติดตั้ง",
             "FTTH - L1 - Customer Request - Customer Complaint ติดตั้งไม่เรียบร้อย",
             "FTTH - (ใช้เฉพาะ NOC) Application - Device Performance Prove",
-            "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN",
             "FTTR - (ใช้เฉพาะ NOC) Home Wi-Fi Procare - AP Long Offline/Weak Signal Detected",
             "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Office FibreLAN 1Gbps (2 Room)",
             "FTTR - L1 - (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย",
             "FTTR - L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน",
-            "Fixed Line VoIP – L3 – โทรออกหรือรับสายแล้วได้ยินเสียงเงียบ",
-            "FTTH - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low",
-            "FTTR - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]",
+            "Fixed Line VoIP - L3 - โทรออกหรือรับสายแล้วได้ยินเสียงเงียบ",
             "FTTR - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)",
             "FTTH - (Cloud IP Camera) - L1 - Unable to Use ตัวกล้องไฟไม่เข้า/ปุ่ม Reset ไม่ตอบสนอง",
-            "Fixed Line VoIP – L3 – อุปกรณ์ ATA มีปัญหา",
+            "Fixed Line VoIP - L3 - อุปกรณ์ ATA มีปัญหา",
             "FTTH - (Cloud IP Camera) - L3 - Unable to Use ฟังก์ชั่นการทำงานกล้องผิดปกติ",
             "FTTR - L1 - (Welve) (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย",
             "FTTH - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
             "FTTH - L1 - (Request) Campaign ขอ Empowerment ลูกค้า Nokia B1 เปลี่ยน Router หลักเป็น Super Mesh Wifi Router",
-            "FTTH – L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน",
-            "FTTH - (ใช้เฉพาะ OS Assigner) Support Stream",
             "FTTH - (ใช้เฉพาะ OS Assigner) Support Operation FTTH",
-            "FTTH - (ใช้เฉพาะ OS Assigner) Support Activity Fault MEA",
             "FTTH - L2 - Unstable - Log Smart และ LAN Loss หลุดมากกว่า 12 ครั้ง",
-            "FTTH - L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน",
-            "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS III หรือ MAX 2Gbps (2 Room)",
             "SOUNDBAR - L2 - กล่อง SOUNDBAR มีภาพ ไม่มีเสียง",
             "FTTR - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)",
             "SOUNDBAR - L2 - กล่อง SOUNDBAR หน้าจอ TV ขึ้นไม่มีสัญญาณ",
@@ -674,24 +725,20 @@
             "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานไม่ได้",
             "FTTR - L1 - (Empowerment) ย้ายจุดติดตั้ง Router ภายในห้อง",
             "FTTH - L3 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่านสาย LAN",
-            "FTTR - Proactive customer experience",
             "FTTH - (ใช้เฉพาะ FSS) Improvement & Solution",
             "FTTR - (Last mile) (เฉพาะ NOC) ส่งติดตั้ง 4G Router ระหว่างรอแก้ไขแนวสาย Fiber Optic",
             "FTTH (FTTR) - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง",
-            "FTTR - L1 - Customer Request – Customer Complaint ติดตั้งไม่เรียบร้อย",
+            "FTTR - L1 - Customer Request - Customer Complaint ติดตั้งไม่เรียบร้อย",
             "FTTR - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change",
             "FTTR - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot",
             "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Router WiFi7",
             "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Router WiFi7",
             "FTTH - (ใช้เฉพาะ FSS) Support Case VIP Group",
-            "FTTH - L1 - (Customer Request) ขอ Sub เข้าดำเนินการเดินสายร้อยท่อ/เดินรางครอบสาย/เข้าหัว LAN (เก็บเงินหน้างาน)",
-            "FTTH - (ใช้เฉพาะ OS Assigner) Support เก็บสายหย่อน",
             "FTTH - L3 - (ใช้เฉพาะ NOC) VIP internal - Slow Speed",
             "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Standard_High (with Mesh)",
-            "FTTR - L1 - Customer Request – Customer Complaint ทำทรัพย์สินเสียหาย",
+            "FTTR - L1 - Customer Request - Customer Complaint ทำทรัพย์สินเสียหาย",
             "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Standard_High 1Gbps (with Mesh)",
             "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special 1 ตัว",
-            "SOUNDBAR - L1 - กล่อง SOUNDBAR ไฟไม่เข้า",
             "FTTH - L1 - (Empowerment) ส่งช่างเดินสายร้อยท่อ/underground ใหม่ (ติดสัญญา 12 เดือน)",
             "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานได้ช้า",
             "3BB GIGATV BOX - L1 - กล่อง GIGATV BOX ไม่ทำงาน (ไฟไม่ติด)",
@@ -700,13 +747,10 @@
             "FTTH - (ใช้เฉพาะ NOC) Router Replacement",
             "FTTH - (ใช้เฉพาะทีม NOC) Engineering Reserve Time Slot",
             "3BB GIGATV App - Unable to use - ดู Live TV ไม่ได้ /หน้าจอดำ",
-            "3BB GIGATV BOX - Unable to use - กล่อง GIGATV BOX ต่อผ่าน LAN หรือ WiFi แจ้งเตือนแสดง Error Code",
             "FTTH - (ใช้เฉพาะ NOC Existing) Signal Quality Low",
             "FTTH - (ใช้เฉพาะ Engineer Region) Signal Quality Low (Lastmile)",
             "FTTH - (ใช้เฉพาะ Engineer Region) ใช้งาน Internet ได้ไม่เสถียร (Disconnected)",
             "3BB GIGATV BOX - Unable to use - ดู Live TV ไม่ได้ /หน้าจอดำ",
-            "3BB GIGATV BOX - Unable to use - ปัญหา GIGATV BOX WI-FI หรือ สาย LAN ขึ้นสถานะไม่เชื่อมต่อ",
-            "3BB GIGATV BOX - Unstable - ดู Live TV ไม่คมชัด /สะดุด",
             "3BB GIGATV App - Unable to use - ปัญหารับชม Content VOD ไม่ได้/หน้าจอดำ/มี Error",
             "FTTH - (ใช้เฉพาะ OS Assigner) Support งานแก้ไข Repeat job",
             "FTTH - (ใช้เฉพาะทีมช่าง 3BB) เพื่อเข้าแก้ไขงานติดตั้ง/งานซ่อมไม่ได้มาตรฐาน",
@@ -714,16 +758,20 @@
             "FTTB - L1 - (Empowerment) ย้ายจุดติดตั้ง Router ภายในห้อง",
             "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS (2 Room)",
             "FTTR - (Cloud IP Camera) - L3 - Unable to Use ปัญหาเชื่อมต่อผ่านสัญญาณ Wi-Fi 2.4 ไม่ได้",
+            "FTTR - (ใช้เฉพาะ OS Assigner) Support Heat Map",
             "AIS PLAYBOX - L1 - ส่งช่างเข้าเปลี่ยน Remote AIS PLAYBOX รุ่นใหม่ ปี 2022",
             "FTTH - L3 - Customer Request - ตรวจสอบการเชื่อมต่อกับ Printer",
             "FTTH - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม",
             "FTTR - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม",
             "FTTB - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม",
-            "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานหลุดบ่อย",
             "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ไม่ทราบ AIS Fibre ID-กรุงเทพฯ/ปริมณฑล]",
             "FTTH - (ใช้เฉพาะ NOC) Application - Performance Prove อุปกรณ์ 1Gbps Every Room"
         ];
-        DEFAULT_IGNORED_TITLES = [...new Set(DEFAULT_IGNORED_TITLES)];
+        const DEFAULT_IGNORED_PACKAGES = [
+            "3BB Home FibreLan PLUS 4Room 1000M/1000M 24M (PlayTV Play M) + AIS SIM 20GB (1499Baht) 24Month (CUR)",
+            "SUPER FAST PLUS7 Package 1000/1000 Mbps 799THB 24 Months"
+        ];
+        const IGNORED_TITLES_VER = '2026-12-07-v2';
 
         function loadStore(key, def) {
             try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : [...def]; }
@@ -736,6 +784,22 @@
         function compactText(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
         function normText(s) {
             return String(s || '').normalize('NFC').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+        DEFAULT_IGNORED_TITLES = DEFAULT_IGNORED_TITLES.filter((item, idx, arr) => {
+            const key = normText(item);
+            return arr.findIndex(x => normText(x) === key) === idx;
+        });
+
+        function loadIgnoredTitles() {
+            try {
+                if (localStorage.getItem('custom_ignored_titles_ver') !== IGNORED_TITLES_VER) {
+                    const fresh = [...DEFAULT_IGNORED_TITLES];
+                    saveStore('custom_ignored_titles', fresh);
+                    localStorage.setItem('custom_ignored_titles_ver', IGNORED_TITLES_VER);
+                    return fresh;
+                }
+            } catch (e) {}
+            return loadStore('custom_ignored_titles', DEFAULT_IGNORED_TITLES);
         }
 
         const _rxCache = new Map();
@@ -750,7 +814,7 @@
         }
 
         let teamMappings = loadStore('custom_team_mappings', DEFAULT_TEAM_MAPPINGS);
-        let ignoredTitles = loadStore('custom_ignored_titles', DEFAULT_IGNORED_TITLES);
+        let ignoredTitles = loadIgnoredTitles();
 
         let rawRows = [];
         let passedData = [];
@@ -897,11 +961,12 @@
                 }
             }
 
-            const enPrefixMatch = addrLower.match(/\b(?:khet|amphoe|amphur|district)\s+([a-z\s]+)/i);
+            const enPrefixMatch = addrLower.match(/\b(?:khet|amphoe|amphur|district)\s+([a-z\s-]+)/i);
             if (enPrefixMatch) {
                 const rawEn = enPrefixMatch[1].replace(/[^a-z]/g, '');
                 for (const k of EN_KEYS_BY_LEN) {
-                    if (rawEn.startsWith(k)) return EN_DISTRICTS[k];
+                    const ck = k.replace(/\s+/g, '');
+                    if (rawEn.startsWith(ck)) return EN_DISTRICTS[k];
                 }
             }
 
@@ -944,12 +1009,14 @@
                 candidates.push({ district, score, matchedText, index });
             };
 
-            // English & Bilingual scan
+            // English & Bilingual scan (supports spaced, hyphenated, and unspaced variants with word boundaries)
             for (const enKey of EN_KEYS_BY_LEN) {
-                const compactEn = enKey.replace(/\s+/g, '');
-                let pos = addrLower.indexOf(enKey);
-                if (pos === -1 && addrCompact.includes(compactEn)) pos = addrCompact.indexOf(compactEn);
-                if (pos !== -1) addCandidate(EN_DISTRICTS[enKey], pos, enKey, 500);
+                const pattern = enKey.trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\-]*');
+                const rx = new RegExp('(?<![a-z])' + pattern + '(?![a-z])', 'ig');
+                let m;
+                while ((m = rx.exec(addrLower)) !== null) {
+                    addCandidate(EN_DISTRICTS[enKey], m.index, m[0], 500);
+                }
             }
 
             // Thai scan
@@ -1131,12 +1198,24 @@
                     }
                 }
 
-                // เงื่อนไข: Service Package Name > 1000 (ยกเว้น Title มีคำว่า PLAYBOX หรือ ATV ให้เก็บไว้)
-                if (!shouldSkip && isPackageGreaterThan1000(servicePackage)) {
-                    const hasPlayboxOrAtv = /(playbox|atv)/i.test(symtom);
-                    if (!hasPlayboxOrAtv) {
-                        shouldSkip = true;
-                        rejectReason = `Service Package > 1000 (ไม่มี PLAYBOX/ATV)`;
+                // เงื่อนไข: Service Package Name ตรงกับรายการคัดกรองออก หรือ > 1000 (ยกเว้น Title มีคำว่า PLAYBOX หรือ ATV ให้คงงานไว้)
+                if (!shouldSkip && servicePackage) {
+                    const nPkg = normText(servicePackage);
+                    const hasPlayboxOrAtv = /(playbox|(?<![a-z])atv(?![a-z]))/i.test(symtom);
+                    const matchedIgnoredPkg =
+                        DEFAULT_IGNORED_PACKAGES.some(p => { const np = normText(p); return np && nPkg.includes(np); }) ||
+                        ignoredTitles.some(t => { const nt = normText(t); return nt && nPkg.includes(nt); });
+
+                    if (matchedIgnoredPkg) {
+                        if (!hasPlayboxOrAtv) {
+                            shouldSkip = true;
+                            rejectReason = `Service Package ตรงกับรายการคัดกรองออก (ไม่มี PLAYBOX/ATV)`;
+                        }
+                    } else if (isPackageGreaterThan1000(servicePackage)) {
+                        if (!hasPlayboxOrAtv) {
+                            shouldSkip = true;
+                            rejectReason = `Service Package > 1000 (ไม่มี PLAYBOX/ATV)`;
+                        }
                     }
                 }
 

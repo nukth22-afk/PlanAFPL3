@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ติดตามใบงาน Failed</title>
+  <meta name="description" content="ติดตามใบงาน Failed นำเข้าไฟล์ Excel/CSV กรองตามทีมและวันเวลา คัดลอกลงชีต แจ้งทีมพื้นที่ และจัดข้อความรีพอทหัวหน้า">
+  <meta property="og:title" content="ติดตามใบงาน Failed">
+  <meta property="og:description" content="ติดตามใบงาน Failed นำเข้าไฟล์ Excel/CSV กรองตามทีมและวันเวลา คัดลอกลงชีต แจ้งทีมพื้นที่ และจัดข้อความรีพอทหัวหน้า">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='12' y1='8' x2='12' y2='12'/><line x1='12' y1='16' x2='12.01' y2='16'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(220, 38, 38, 0.08);
+      --accent-border: rgba(220, 38, 38, 0.28);
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --copied-bg: #fef9c3;
+      --copied-border: #eab308;
+      --copied-text: #713f12;
+      --ok-bg: #0f172a;
+      --ok-text: #f8fafc;
+      --err-bg: #b91c1c;
+      --err-text: #ffffff;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+    }
+
+    html.dark-mode {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --surface-hover: #172033;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --accent-border: rgba(248, 113, 113, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.32);
+      --warn-text: #fcd34d;
+      --copied-bg: rgba(234, 179, 8, 0.18);
+      --copied-border: #eab308;
+      --copied-text: #fef08a;
+      --ok-bg: #f8fafc;
+      --ok-text: #0f172a;
+      --err-bg: #dc2626;
+      --err-text: #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'IBM Plex Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html.dark-mode body {
+      letter-spacing: 0.005em;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Sticky Flat Header */
+    .ft-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ft-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ft-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ft-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ft-brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .ft-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .ft-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace Container */
+    .ft-main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Surface Panels */
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12.5px; }
+
+    /* Dropzone */
+    .drop {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .drop:hover,
+    .drop.over {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .drop:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .drop-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .file-meta-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    #p5fileinfo {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    #p5fileinfo b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .privacy-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-muted);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active { transform: scale(0.985); }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn.small {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 7px;
+    }
+
+    .btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: var(--accent-fg);
+    }
+
+    .btn.danger {
+      background-color: var(--surface);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn.danger:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Inputs & Selects */
+    input[type="text"],
+    input[type="search"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="search"]:focus,
+    input[type="date"]:focus,
+    input[type="time"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Collapsible Filter Bar (#p5flt) */
+    .p5flt .fbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .p5flt details {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+
+    .p5flt details:hover {
+      border-color: var(--border-strong);
+    }
+
+    .p5flt details[open] {
+      flex: 1 1 100%;
+    }
+
+    .p5flt summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .p5flt summary::-webkit-details-marker { display: none; }
+
+    .p5flt summary::after {
+      content: '▾';
+      margin-left: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .p5flt details[open] summary::after {
+      content: '▴';
+    }
+
+    .p5flt .fpanel {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .p5flt .frow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .p5flt .frow b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .p5flt .fchips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .p5flt .fchip {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .p5flt .fchip button {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    .p5flt .fchip button:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .p5flt .fchip .fdel {
+      color: var(--accent);
+      font-weight: 700;
+      padding: 4px 8px;
+      border-left: 1px solid var(--accent-border);
+    }
+
+    .p5flt .fcols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .p5flt .fcols > div {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .p5flt .fcols b {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .p5flt .fchk {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p5flt .fchk:hover { color: var(--text); }
+
+    /* Column Mapping Panel */
+    #p5mapPanel summary {
+      cursor: pointer;
+      font-family: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    #p5mapPanel summary::-webkit-details-marker { display: none; }
+    #p5mapPanel summary::after {
+      content: '▾';
+      margin-left: auto;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    #p5mapPanel details[open] summary::after { content: '▴'; }
+
+    .maps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px 14px;
+      margin-top: 10px;
+    }
+
+    .maps label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .maps select {
+      width: 100%;
+      font-size: 12.5px;
+      padding: 6px 8px;
+    }
+
+    /* Segmented 3-View Switcher */
+    .p5tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .p5tab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .p5tab:hover {
+      border-color: var(--accent-border);
+      background-color: var(--surface-hover);
+    }
+
+    .p5tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .p5tab .tn {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .p5tab .tt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .p5tab .tt b {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p5tab .tt small {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p5tab.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .p5tab.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .p5tab.primary .tn {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .p5tab.primary .tt small {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    @media (max-width: 820px) {
+      .p5tabs { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Output Workspace Surface */
+    .ft-output-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Filter Toolbar inside Output */
+    .ft-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ft-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .ft-search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 360px;
+    }
+
+    .ft-search-wrap input {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    .ft-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      width: 15px;
+      height: 15px;
+    }
+
+    .ft-team-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ft-team-label select {
+      max-width: 260px;
+    }
+
+    .ft-only-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    /* High-Density Data Table */
+    .tscroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #p5tbl th,
+    #p5tbl td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #p5tbl thead th {
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    #p5tbl tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    #p5tbl tbody tr:hover td {
+      background-color: var(--surface-hover);
+    }
+
+    .tscroll th.cpcol,
+    .tscroll td.cpcol {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+      max-width: none;
+    }
+
+    .tscroll thead th.cpcol {
+      background-color: var(--surface-muted);
+      z-index: 3;
+    }
+
+    .tscroll tbody tr:hover td.cpcol {
+      background-color: var(--surface-hover);
+    }
+
+    #p5tbl tr.copied td,
+    #p5tbl tr.copied td.cpcol {
+      background-color: var(--copied-bg);
+      color: var(--copied-text);
+    }
+
+    #p5tbl tr.copied td.cpcol {
+      border-right-color: var(--copied-border);
+    }
+
+    /* Job Preview Blocks (Views 2 & 3) */
+    .job {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      overflow: hidden;
+      margin-top: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .job.copied {
+      background-color: var(--copied-bg);
+      border-color: var(--copied-border);
+    }
+
+    .job header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .job.copied header {
+      background-color: transparent;
+      border-bottom-color: var(--copied-border);
+    }
+
+    .job header b {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .job .col {
+      padding: 12px 14px;
+    }
+
+    .job pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', 'IBM Plex Sans Thai', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Info / Warning Banner */
+    .banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      line-height: 1.6;
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .banner.warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    #p5rep {
+      width: 100%;
+      min-height: 136px;
+      font-family: 'JetBrains Mono', 'IBM Plex Sans Thai', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    /* Empty State */
+    .ft-empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    .ft-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .ft-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ft-toast.err {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    @media (max-width: 680px) {
+      .ft-header-inner { padding: 0 14px; }
+      .ft-main { padding: 14px 14px 36px; }
+      .ft-count { display: none; }
+      .panel, .ft-output-shell { padding: 14px; }
+    }
+  </style>
+  <script>
+    (function () {
+      function applySharedTheme(isDark) {
+        document.documentElement.classList.toggle('dark-mode', !!isDark);
+        if (document.body) document.body.classList.toggle('dark-mode', !!isDark);
+      }
+      function readSharedTheme() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+            return window.parent.document.documentElement.classList.contains('dark-mode');
+          }
+        } catch (e) {}
+        try {
+          var t = localStorage.getItem('afpl_hub_theme');
+          if (t === 'dark') return true;
+          if (t === 'light') return false;
+          return localStorage.getItem('rom_dark_mode') === 'enabled';
+        } catch (e) {}
+        return false;
+      }
+      applySharedTheme(readSharedTheme());
+      window.addEventListener('message', function (ev) {
+        if (ev && ev.data && ev.data.type === 'hub-theme-change') {
+          applySharedTheme(!!ev.data.dark);
+        }
+      });
+      window.addEventListener('storage', function (ev) {
+        if (!ev || ev.key === 'afpl_hub_theme' || ev.key === 'rom_dark_mode') {
+          applySharedTheme(readSharedTheme());
+        }
+      });
+      window.addEventListener('DOMContentLoaded', function () {
+        applySharedTheme(readSharedTheme());
+      });
+    })();
+  </script>
+</head>
+<body>
+  <header class="ft-header">
+    <div class="ft-header-inner">
+      <div class="ft-brand">
+        <div class="ft-brand-icon" aria-hidden="true">
+          <i data-lucide="alert-circle" width="18" height="18"></i>
+        </div>
+        <h1 class="ft-brand-title">ติดตามใบงาน Failed</h1>
+      </div>
+      <div class="ft-header-meta">
+        <span class="ft-count" id="p5count"></span>
+        <button type="button" class="btn danger small" id="p5clear" title="ล้างไฟล์และข้อมูลที่แสดงอยู่ทั้งหมด">
+          <i data-lucide="trash-2" width="14" height="14"></i>
+          <span>ล้างข้อมูล</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ft-main" id="p5">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>01. นำเข้าไฟล์ Excel / CSV</h2>
+        <p class="privacy-note">ประมวลผลในเบราว์เซอร์เท่านั้น ไม่บันทึกหรือส่งออกข้อมูลลูกค้าไปยังเซิร์ฟเวอร์ภายนอก</p>
+      </div>
+      <div class="drop" id="p5drop" tabindex="0" role="button" aria-label="อัปโหลดไฟล์ Excel หรือ CSV">
+        <i data-lucide="upload-cloud" width="20" height="20" class="drop-icon"></i>
+        <span>ลากไฟล์ Excel / CSV มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (.xlsx, .xls, .csv)</span>
+      </div>
+      <input type="file" id="p5file" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      <div class="file-meta-row">
+        <div id="p5fileinfo"></div>
+      </div>
+    </section>
+
+    <div id="p5flt" class="p5flt" hidden></div>
+
+    <section class="panel" id="p5mapPanel" hidden>
+      <details>
+        <summary>02. ตรวจสอบการจับคู่คอลัมน์ <span class="muted small" style="font-weight:400">(กดเพื่อดูหรือปรับ — ช่องที่ไม่มีข้อมูลในไฟล์จะเว้นว่าง)</span></summary>
+        <label style="display:inline-flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="p5hdr">
+          <span>แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</span>
+        </label>
+        <div class="maps" id="p5maps"></div>
+      </details>
+    </section>
+
+    <section id="p5out" class="ft-output-shell">
+      <div class="p5tabs" role="tablist" aria-label="เลือกหน้าแสดงผล">
+        <button type="button" class="p5tab primary" id="p5v1" role="tab" aria-selected="true" data-p5v="1">
+          <span class="tn">1</span>
+          <span class="tt"><b>เก็บข้อมูลลงชีต</b><small>คัดลอกไปวางใน Excel</small></span>
+        </button>
+        <button type="button" class="p5tab" id="p5v2" role="tab" aria-selected="false" data-p5v="2">
+          <span class="tn">2</span>
+          <span class="tt"><b>ทำรีพอทหัวหน้า</b><small>วางแถวจากชีตแล้วจัดข้อความ</small></span>
+        </button>
+        <button type="button" class="p5tab" id="p5v3" role="tab" aria-selected="false" data-p5v="3">
+          <span class="tn">3</span>
+          <span class="tt"><b>แจ้งทีมพื้นที่</b><small>ข้อความแยกตามบริษัท</small></span>
+        </button>
+      </div>
+
+      <div class="ft-toolbar" id="p5toolbar">
+        <div class="ft-toolbar-left">
+          <div class="ft-search-wrap">
+            <i data-lucide="search" class="ft-search-icon"></i>
+            <input type="search" id="p5q" placeholder="ค้นหา Access Number / Request No. / ลูกค้า">
+          </div>
+          <label class="ft-team-label">
+            <span>ทีม</span>
+            <select id="p5team"></select>
+          </label>
+        </div>
+        <label class="ft-only-label">
+          <input type="checkbox" id="p5only" checked>
+          <span>เฉพาะ Task Status = Failed</span>
+        </label>
+      </div>
+
+      <div id="p5body"></div>
+    </section>
+  </main>
+
+  <div id="p5toast" class="ft-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* ===== Toast Helper ===== */
+    let _toastTimer = null;
+    function toast(msg, kind) {
+      const el = document.getElementById('p5toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'ft-toast show' + (kind === 'err' ? ' err' : '');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2400);
+    }
+
+    /* ===== CSV / Text / Excel Readers ===== */
+    function parseCSV(text) {
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      const first = text.split(/\r?\n/)[0] || '';
+      const cands = [',', ';', '\t', '|'];
+      let delim = ',', best = -1;
+      cands.forEach(d => { const c = first.split(d).length; if (c > best) { best = c; delim = d; } });
+      const rows = []; let row = [], cur = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+          if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c;
+        } else if (c === '"') q = true;
+        else if (c === delim) { row.push(cur); cur = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += c;
+      }
+      if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    function decodeText(buf) {
+      let t = new TextDecoder('utf-8').decode(buf);
+      if (t.indexOf('\uFFFD') >= 0) {
+        try { t = new TextDecoder('windows-874').decode(buf); } catch (e) {}
+      }
+      return t;
+    }
+
+    async function readAnyFile(file) {
+      const buf = await file.arrayBuffer();
+      const u8 = new Uint8Array(buf.slice(0, 8));
+      const isZip = u8[0] === 0x50 && u8[1] === 0x4B;
+      const isOle = u8[0] === 0xD0 && u8[1] === 0xCF;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+      if (isZip || isOle) {
+        if (typeof XLSX === 'undefined') throw new Error('ไม่สามารถโหลดตัวอ่าน Excel ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
+        const wb = XLSX.read(buf, { type: 'array', raw: true });
+        return wb.SheetNames.map(n => ({
+          name: n,
+          rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' })
+        }));
+      }
+
+      if (ext === 'xlsx' || ext === 'xls') {
+        if (typeof XLSX !== 'undefined') {
+          try {
+            const wb = XLSX.read(buf, { type: 'array', raw: true });
+            if (wb && wb.SheetNames && wb.SheetNames.length) {
+              return wb.SheetNames.map(n => ({
+                name: n,
+                rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' })
+              }));
+            }
+          } catch (e) {}
+        }
+        throw new Error('ไฟล์นามสกุล .' + ext + ' แต่เนื้อไฟล์ไม่ใช่ Excel กรุณาตรวจสอบไฟล์');
+      }
+
+      return [{ name: 'CSV', rows: parseCSV(decodeText(buf)) }];
+    }
+
+    /* ===== โปรแกรมติดตามใบงาน Failed ===== */
+    const P5 = (() => {
+      const $$ = id => document.getElementById(id);
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      // คอลัมน์ผลลัพธ์ตามลำดับที่กำหนด (copy ไปวางชีตได้ทันที)
+      const COLS = [
+        { k: 'symptom', th: 'Symptom', syn: ['symptom', 'อาการ', 'title'] },
+        { k: 'req', th: 'Siebel Request No.', syn: ['siebelrequestno', 'requestno', 'requestnumber'] },
+        { k: 'acc', th: 'Access Number', syn: ['accessnumber', 'accessno'] },
+        { k: 'cust', th: 'Customer Name', syn: ['customername', 'ชื่อลูกค้า'] },
+        { k: 'team', th: 'Contract Team', syn: ['contractteam', 'team', 'ทีม'] },
+        { k: 'region', th: 'Region', syn: ['region'] },
+        { k: 'owner', th: 'Product Owner', syn: ['productowner'] },
+        { k: 'reason', th: 'Fail Reason', syn: [] },
+        { k: 'failTime', th: 'เวลาที่ ตก Fail', syn: [] },
+        { k: 'plan', th: 'Plan Arrival Time', syn: ['planarrivaltime', 'planarrival'] },
+        { k: 'assign', th: 'Assign Technician Time', syn: ['assigntechniciantime', 'assigntime'] },
+        { k: 'd1', th: 'Diff Time(K-J)', syn: ['difftimekj'] },
+        { k: 'd2', th: 'Diff Time(K-L)', syn: ['difftimekl'] },
+        { k: 'sla', th: 'SLA (IN/OUT)', syn: ['slainout', 'sla'] },
+        { k: 'remark', th: 'Remark', syn: ['remark', 'หมายเหตุ'] }
+      ];
+      const STAT = { k: 'status', th: 'Task Status (ใช้กรอง Failed)', syn: ['taskstatus'] };
+      const CREATE = { k: 'create', th: 'Create Time (ใช้ในหน้า 2 เท่านั้น)', syn: ['createtime', 'createdate'] };
+      const ALL = COLS.concat([STAT, CREATE]);
+
+      let raw = [], hasHdr = false, map = {}, srcName = '', recs = [], view = 1, lastCopied = null, repText = '';
+
+      const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]+/g, '');
+
+      function autoMap(rows) {
+        const hdr = (rows[0] || []).map(norm), m = {};
+        let hits = 0;
+        ALL.forEach(f => {
+          const i = hdr.findIndex(x => x && f.syn.includes(x));
+          if (i >= 0) { m[f.k] = i; hits++; }
+        });
+        return { m, hits };
+      }
+
+      function serialToStr(v) {
+        const d = new Date(Math.round((v - 25569) * 86400) * 1000);
+        const p = n => String(n).padStart(2, '0');
+        return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+      }
+
+      function cell(row, k) {
+        const i = map[k];
+        if (i == null || i < 0) return '';
+        const v = row[i];
+        if (v == null || v === '') return '';
+        if (typeof v === 'number') return (['plan', 'failTime', 'assign', 'create'].includes(k) && v > 25569 && v < 90000) ? serialToStr(v) : String(v);
+        if (v instanceof Date) return serialToStr(v.getTime() / 86400000 + 25569);
+        return String(v).replace(/\s*[\r\n\t]+\s*/g, ' ').trim();
+      }
+
+      function build() {
+        recs = [];
+        raw.slice(hasHdr ? 1 : 0).forEach(row => {
+          if (!row || !row.some(x => x !== '' && x != null)) return;
+          const f = {};
+          ALL.forEach(c => { f[c.k] = cell(row, c.k); });
+          recs.push({
+            n: recs.length + 1,
+            f,
+            line: COLS.map(c => f[c.k]).join('\t'),
+            failed: String(f.status).trim().toLowerCase() === 'failed'
+          });
+        });
+      }
+
+      const hasStatus = () => map.status != null && map.status >= 0;
+
+      function visible() {
+        const only = $$('p5only').checked && hasStatus();
+        const q = ($$('p5q').value || '').trim().toLowerCase();
+        const tm = $$('p5team').value;
+        return recs.filter(r =>
+          (!only || r.failed) &&
+          !exMatch(r) &&
+          !dtHidden(r) &&
+          (!tm || (tm === '__none' ? !r.f.team : r.f.team === tm)) &&
+          (!q || [r.f.acc, r.f.req, r.f.cust].some(x => String(x).toLowerCase().includes(q)))
+        );
+      }
+
+      /* ===== ตัวกรองหลังอัปโหลด: คัดทีม/คีย์เวิร์ดออก + เลือกวัน/เวลา (อิง Plan Arrival Time) ===== */
+      let exList = [];
+      try { exList = JSON.parse(localStorage.getItem('tp_p5_ex') || '[]').filter(x => typeof x === 'string'); } catch (e) {}
+      const hideD = new Set(), hideT = new Set(), rng = { d0: '', d1: '', t0: '', t1: '' };
+      const nz = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+      const saveEx = () => { try { localStorage.setItem('tp_p5_ex', JSON.stringify(exList)); } catch (e) {} };
+
+      function planParts(r) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(fmtDT(r.f.plan));
+        return m ? { d: m[1] + '-' + m[2] + '-' + m[3], t: m[4] != null ? String(m[4]).padStart(2, '0') + ':' + m[5] : '' } : { d: '', t: '' };
+      }
+
+      const exMatch = r => {
+        const t = nz(r.f.team);
+        return exList.some(k => nz(k) && t.includes(nz(k)));
+      };
+
+      const dtHidden = r => {
+        const q = planParts(r);
+        if (hideD.has(q.d) || hideT.has(q.t)) return true;
+        if ((rng.d0 || rng.d1) && (!q.d || (rng.d0 && q.d < rng.d0) || (rng.d1 && q.d > rng.d1))) return true;
+        if ((rng.t0 || rng.t1) && (!q.t || (rng.t0 && q.t < rng.t0) || (rng.t1 && q.t > rng.t1))) return true;
+        return false;
+      };
+
+      const rngOn = () => !!(rng.d0 || rng.d1 || rng.t0 || rng.t1);
+
+      function dayLabel(d) {
+        if (!d) return '(ไม่มีวันเวลา)';
+        const n = new Date(), p = x => String(x).padStart(2, '0');
+        const ds = x => x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
+        const t1 = new Date(n), y1 = new Date(n);
+        t1.setDate(n.getDate() + 1);
+        y1.setDate(n.getDate() - 1);
+        const tag = d === ds(n) ? ' · วันนี้' : d === ds(t1) ? ' · พรุ่งนี้' : d === ds(y1) ? ' · เมื่อวาน' : '';
+        return d + tag;
+      }
+
+      function renderFlt() {
+        const box = $$('p5flt');
+        if (!box) return;
+        box.hidden = !recs.length;
+        const was = box.querySelector('details.fdt') && box.querySelector('details.fdt').open;
+        const wasEx = box.querySelector('details.fex') && box.querySelector('details.fex').open;
+        const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed);
+        const dc = {}, tc = {};
+        base.forEach(r => {
+          const q = planParts(r);
+          dc[q.d] = (dc[q.d] || 0) + 1;
+          tc[q.t] = (tc[q.t] || 0) + 1;
+        });
+        const ds = Object.keys(dc).sort(), ts = Object.keys(tc).sort();
+        const teams = [...new Set(base.map(r => r.f.team).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+        const nEx = base.filter(exMatch).length;
+        const nDt = base.filter(r => !exMatch(r) && dtHidden(r)).length;
+        const chk = (kind, v, label, n, hid) =>
+          '<label class="fchk"><input type="checkbox" data-flt="' + kind + '" data-v="' + esc(v) + '"' + (hid ? '' : ' checked') + '> ' + esc(label) + ' <span class="muted">(' + n + ')</span></label>';
+
+        box.innerHTML =
+          '<div class="fbar">' +
+          '<details class="fex"' + (wasEx ? ' open' : '') + '><summary>คัดทีมออก · <span class="tabular-nums">' + exList.length + '</span>' + (nEx ? ' · ซ่อน ' + nEx + ' ใบงาน' : '') + '</summary><div class="fpanel">' +
+          '<p class="muted small" style="margin:0 0 8px">เลือกชื่อทีมจากรายการ หรือพิมพ์ชื่อทีม/คีย์เวิร์ด (ตรงบางส่วนก็ได้ ไม่สนช่องว่าง/ตัวพิมพ์) ใบงานของทีมที่ตรงจะถูกซ่อนจากทุกหน้า รายการนี้จำไว้ในเครื่องนี้</p>' +
+          '<div class="frow"><select id="p5exSel"><option value="">— เลือกทีมที่ไม่ต้องการ —</option>' + teams.filter(t => !exList.includes(t)).map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('') + '</select><button type="button" class="btn small" data-flt="exAddSel">+ เพิ่มจากรายการ</button></div>' +
+          '<div class="frow"><input type="text" id="p5exTxt" placeholder="หรือพิมพ์ชื่อทีม / คีย์เวิร์ด แล้วกด Enter" style="flex:1;min-width:200px"><button type="button" class="btn small primary" data-flt="exAddTxt">+ เพิ่ม</button></div>' +
+          '<div class="fchips">' + (exList.length ? exList.map((k, i) => '<span class="fchip"><button type="button" class="fedit" data-flt="exEdit" data-i="' + i + '" title="คลิกเพื่อแก้ไข">' + esc(k) + '</button><button type="button" class="fdel" data-flt="exDel" data-i="' + i + '" aria-label="ลบ ' + esc(k) + '">✕</button></span>').join('') : '<span class="muted small">ยังไม่มีรายการ — ทุกทีมแสดงอยู่</span>') + '</div>' +
+          (exList.length ? '<button type="button" class="btn small" data-flt="exClear">ลบทั้งหมด</button>' : '') +
+          '</div></details>' +
+          '<details class="fdt"' + (was ? ' open' : '') + '><summary>วัน/เวลางาน' + (hideD.size + hideT.size || rngOn() ? ' · ซ่อนบางส่วน' : ' · แสดงทั้งหมด') + (nDt ? ' · ซ่อน ' + nDt + ' ใบงาน' : '') + '</summary><div class="fpanel">' +
+          '<p class="muted small" style="margin:0 0 8px">อิง Plan Arrival Time · ติ๊กออกเพื่อซ่อนวัน/เวลานั้น หรือกำหนดช่วงด้านล่าง (รวมค่าต้นและปลายช่วง · เว้นว่างช่องใดคือไม่จำกัดด้านนั้น)</p>' +
+          '<div class="frow"><b>ช่วงเวลา</b> จาก <input type="time" data-rng="t0" value="' + rng.t0 + '"> ถึง <input type="time" data-rng="t1" value="' + rng.t1 + '"><b style="margin-left:10px">ช่วงวัน</b> จาก <input type="date" data-rng="d0" value="' + rng.d0 + '"> ถึง <input type="date" data-rng="d1" value="' + rng.d1 + '"><button type="button" class="btn small" data-flt="rngClear">ล้างช่วง</button></div>' +
+          '<div class="frow"><button type="button" class="btn small" data-flt="dAll">แสดงทั้งหมด</button><button type="button" class="btn small" data-flt="dOnly" data-v="tomorrow">เฉพาะพรุ่งนี้</button><button type="button" class="btn small" data-flt="dOnly" data-v="today">เฉพาะวันนี้</button></div>' +
+          '<div class="fcols"><div><b>วัน</b>' + (ds.map(d => chk('d', d, dayLabel(d), dc[d], hideD.has(d))).join('') || '<span class="muted small">—</span>') + '</div><div><b>เวลา</b>' + (ts.map(t => chk('t', t, t || '(ไม่มีเวลา)', tc[t], hideT.has(t))).join('') || '<span class="muted small">—</span>') + '</div></div>' +
+          '</div></details>' +
+          '</div>';
+      }
+
+      function fltClick(e) {
+        const b = e.target.closest('[data-flt]');
+        if (!b || b.tagName === 'INPUT') return;
+        const a = b.dataset.flt;
+        const add = v => {
+          v = String(v || '').trim();
+          if (v && !exList.some(x => nz(x) === nz(v))) { exList.push(v); saveEx(); }
+        };
+        if (a === 'exAddSel') add($$('p5exSel').value);
+        else if (a === 'exAddTxt') add($$('p5exTxt').value);
+        else if (a === 'exDel') { exList.splice(+b.dataset.i, 1); saveEx(); }
+        else if (a === 'exEdit') {
+          const v = exList[+b.dataset.i];
+          exList.splice(+b.dataset.i, 1);
+          saveEx();
+          lastCopied = null;
+          render();
+          const t = $$('p5exTxt');
+          if (t) { t.value = v; t.focus(); }
+          return;
+        }
+        else if (a === 'exClear') { exList = []; saveEx(); }
+        else if (a === 'dAll') { hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; }
+        else if (a === 'rngClear') { rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; }
+        else if (a === 'dOnly') {
+          const n = new Date(), p = x => String(x).padStart(2, '0');
+          if (b.dataset.v === 'tomorrow') n.setDate(n.getDate() + 1);
+          const want = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+          hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = '';
+          recs.forEach(r => { const q = planParts(r); if (q.d !== want) hideD.add(q.d); });
+        }
+        else return;
+        lastCopied = null;
+        render();
+      }
+
+      function fltChange(e) {
+        const i = e.target;
+        if (i.dataset && i.dataset.rng) {
+          rng[i.dataset.rng] = i.value;
+          lastCopied = null;
+          render();
+          return;
+        }
+        if (!i.dataset || !i.dataset.flt || i.tagName !== 'INPUT') return;
+        const s = i.dataset.flt === 'd' ? hideD : hideT;
+        if (i.checked) s.delete(i.dataset.v);
+        else s.add(i.dataset.v);
+        lastCopied = null;
+        render();
+      }
+
+      function teamList() {
+        const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed);
+        const cnt = {};
+        base.forEach(r => { if (r.f.team) cnt[r.f.team] = (cnt[r.f.team] || 0) + 1; });
+        const sel = $$('p5team'), cur = sel.value;
+        const t = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'th'));
+        sel.innerHTML =
+          '<option value="">ทุกทีม (' + base.length + ')</option>' +
+          t.map(x => '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + ' (' + cnt[x] + ')</option>').join('') +
+          (base.some(r => !r.f.team) ? '<option value="__none"' + (cur === '__none' ? ' selected' : '') + '>(ไม่มีทีม)</option>' : '');
+      }
+
+      function renderMap() {
+        const cols = Math.max.apply(null, raw.slice(0, 20).map(r => r.length).concat([0]));
+        const hdr = hasHdr ? raw[0] : [];
+        const letter = i => {
+          let s = '', n = i + 1;
+          while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+          return s;
+        };
+        const opts = sel =>
+          '<option value="-1"' + (sel == null || sel < 0 ? ' selected' : '') + '>— ไม่มีในไฟล์ (เว้นว่าง) —</option>' +
+          Array.from({ length: cols }, (_, i) => '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>คอลัมน์ ' + (i + 1) + ' (' + letter(i) + ')' + (hdr[i] ? ' · ' + esc(String(hdr[i]).slice(0, 24)) : '') + '</option>').join('');
+        $$('p5maps').innerHTML = ALL.map(f => '<label>' + esc(f.th) + '<select data-p5map="' + f.k + '">' + opts(map[f.k]) + '</select></label>').join('');
+        $$('p5mapPanel').hidden = false;
+        $$('p5hdr').checked = hasHdr;
+      }
+
+      function viewSheet(list) {
+        if (!recs.length) {
+          return '<div class="ft-empty">อัปโหลดไฟล์ Excel หรือ CSV ด้านบน เพื่อเริ่มตรวจสอบและคัดลอกใบงาน Failed</div>';
+        }
+        const th = '<tr><th class="cpcol"><button type="button" class="btn small primary" data-p5="all">คัดลอกทั้งหมด (' + list.length + ')</button></th><th>#</th>' + COLS.map(c => '<th>' + esc(c.th) + '</th>').join('') + '</tr>';
+        const rows = list.map(r =>
+          '<tr data-n="' + r.n + '" class="' + (lastCopied === 'all' || lastCopied === r.n ? 'copied' : '') + '">' +
+          '<td class="cpcol"><button type="button" class="btn small" data-p5="row" data-n="' + r.n + '">' + (lastCopied === 'all' || lastCopied === r.n ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td>' +
+          '<td class="mono">' + r.n + '</td>' +
+          COLS.map(c => '<td>' + esc(r.f[c.k]) + '</td>').join('') +
+          '</tr>'
+        ).join('');
+        return '<div class="tools"><span class="muted small">คัดลอกแล้วกด Ctrl+V ในชีต Excel ได้ทันที (คั่นด้วย Tab ตามลำดับคอลัมน์ด้านล่าง) · ช่องที่ไม่มีข้อมูลในไฟล์ถูกเว้นว่างไว้ ไม่เดาข้อมูล</span></div>' +
+          '<div class="tscroll"><table class="data" id="p5tbl"><thead>' + th + '</thead><tbody>' +
+          (rows || '<tr><td colspan="' + (COLS.length + 2) + '" class="muted" style="text-align:center;padding:24px">ไม่พบใบงานตามเงื่อนไข</td></tr>') +
+          '</tbody></table></div>';
+      }
+
+      const NHEAD = 'รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ';
+      const pastedReqs = () => {
+        const s = new Set();
+        try { repJobs().forEach(j => { const k = kn(j.f.req); if (k) s.add(k); }); } catch (e) {}
+        return s;
+      };
+      const bodyText = (team, rows) => (team || '(ไม่มีทีม)') + '\n' + rows.map(r => [r.f.acc, r.f.req, fmtDT(r.f.plan)].join(' | ')).join('\n');
+      const teamText = (team, rows) => NHEAD + '\n\n' + bodyText(team, rows);
+
+      function teamGroups(list) {
+        const ps = pastedReqs();
+        list = list.filter(r => ps.has(kn(r.f.req)));
+        const g = {};
+        list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); });
+        return Object.keys(g)
+          .sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th'))
+          .map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]), body: bodyText(t, g[t]) }));
+      }
+
+      function viewNotify(list) {
+        const gs = teamGroups(list);
+        const total = gs.reduce((n, g) => n + g.rows.length, 0);
+        const ps = pastedReqs();
+        const o =
+          '<p class="muted small" style="margin:0 0 10px">แสดงเฉพาะใบงานที่มีเลขที่ใบงาน (Request No.) อยู่ในแถวที่วางในเมนู 2 — ' +
+          (ps.size ? 'เมนู 2 มี ' + ps.size + ' เลขที่ใบงาน · ตรงกับไฟล์ ' + total + ' ใบงาน' : '<b>ยังไม่ได้วางแถวในเมนู 2</b> จึงยังไม่มีใบงานแสดง') +
+          '</p>' +
+          '<div class="tools"><button type="button" class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + total + ' ใบงาน)</button></div>';
+        return o + (gs.map((x, i) =>
+          '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '">' +
+          '<header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted small tabular-nums">' + x.rows.length + ' งาน</span><span style="flex:1"></span><button type="button" class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header>' +
+          '<div class="col"><pre>' + esc(x.text) + '</pre></div></div>'
+        ).join('') || '<div class="ft-empty">ไม่พบใบงานตามเงื่อนไข</div>');
+      }
+
+      /* ===== หน้า 2: ทำรีพอทหัวหน้า ===== */
+      function fmtDT(v) {
+        v = String(v || '').trim();
+        if (!v) return '';
+        const m = /^(\d{1,2})-(\d{1,2})-(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(v);
+        const p = n => String(n).padStart(2, '0');
+        if (!m) return v;
+        let y = +m[3];
+        if (y < 100) y += 2000;
+        return y + '-' + p(m[2]) + '-' + p(m[1]) + (m[4] != null ? ' ' + p(m[4]) + ':' + m[5] + ':' + p(m[6] || 0) : '');
+      }
+
+      const toSheetDT = v => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(v || ''));
+        return m ? m[3] + '-' + m[2] + '-' + m[1].slice(2) + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(v || '');
+      };
+
+      const kn = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9\u0E00-\u0E7F]+/g, '');
+
+      function findRec(f) {
+        const rk = kn(f.req), ak = kn(f.acc);
+        let r = rk ? recs.find(x => kn(x.f.req) === rk) : null;
+        if (!r && ak) {
+          const m = recs.filter(x => kn(x.f.acc) === ak);
+          if (m.length === 1) r = m[0];
+        }
+        return r || null;
+      }
+
+      function repJobs() {
+        const out = [];
+        let idx = null;
+        repText.replace(/\r/g, '').split('\n').forEach(l => {
+          if (!l.trim()) return;
+          const c = l.split('\t').map(x => x.trim());
+          if (c.length < 2) return;
+          if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) {
+            const h = c.map(norm);
+            idx = {};
+            COLS.forEach((x, i) => { const j = h.indexOf(norm(x.th)); idx[x.k] = j >= 0 ? j : i; });
+            return;
+          }
+          const f = {};
+          COLS.forEach((x, i) => { f[x.k] = c[idx ? idx[x.k] : i] || ''; });
+          if (!idx) {
+            const dts = c.filter(x => /^\d{1,2}-\d{1,2}-\d{2,4}\s+\d{1,2}:\d{2}/.test(x));
+            if (dts.length >= 2) f.plan = dts[1];
+          }
+          const rec = findRec(f);
+          const create = rec ? fmtDT(rec.f.create) : '';
+          const planOut = rec && rec.f.plan ? toSheetDT(rec.f.plan) : f.plan;
+          const hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
+          const lines = [
+            'Siebel Request No.' + f.req,
+            'FibreNet ID ' + f.acc,
+            f.symptom,
+            'Create Date ' + create,
+            'Plan Arrival Time ' + planOut,
+            f.team
+          ];
+          if (hist) lines.push(hist);
+          out.push({ f, text: lines.join('\n'), hasCreate: !!create });
+        });
+        return out;
+      }
+
+      const REP_SEP = '\n\n--------------\n';
+
+      function repOut() {
+        const js = repJobs();
+        if (!js.length) return '<div class="ft-empty">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</div>';
+        const missJ = js.filter(j => !j.hasCreate), miss = missJ.length;
+        const why = !recs.length
+          ? 'ยังไม่ได้อัปโหลดไฟล์ในข้อ 01'
+          : (map.create == null || map.create < 0)
+            ? 'ไฟล์ไม่มีคอลัมน์ Create Time (เลือกคอลัมน์ในข้อ 02 ได้)'
+            : 'ไม่พบ Request No. / Access Number นี้ในไฟล์ หรือช่อง Create Time ของแถวนั้นว่าง';
+        return (miss ? '<div class="banner warn" style="margin-top:12px">' + miss + ' ใบงานไม่มี Create Date — ' + why + ' จึงเว้นว่างไว้: ' + esc(missJ.map(j => j.f.req || j.f.acc).join(', ')) + '</div>' : '') +
+          '<div class="tools" style="margin-top:12px"><button type="button" class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted small">ตอนคัดลอกรวม แต่ละชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่ · ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด คัดลอกเฉพาะใบงานนั้น</span></div>' +
+          js.map((j, i) =>
+            '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '">' +
+            '<header><button type="button" class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button><b class="mono">' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted small mono">' + esc(j.f.acc) + '</span></header>' +
+            '<div class="col"><pre>' + esc(j.text) + '</pre></div></div>'
+          ).join('');
+      }
+
+      function viewReport() {
+        return '<div class="banner warn" style="margin-bottom:12px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ 01 ก่อน) · Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลด (จับคู่ด้วย Request No.) แสดงแบบ dd-mm-yy hh:mm ถ้าไม่พบในไฟล์จะใช้ค่าที่วางมา · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
+          '<textarea id="p5rep" placeholder="วางแถวที่กรอกเสร็จแล้วจากชีต Excel (คั่นด้วย Tab ตามลำดับคอลัมน์หน้า 1 · จะมีหัวตารางหรือไม่ก็ได้)">' + esc(repText) + '</textarea>' +
+          '<div id="p5repOut">' + repOut() + '</div>';
+      }
+
+      function render() {
+        teamList();
+        renderFlt();
+        const list = visible(), nf = recs.filter(r => r.failed).length;
+        $$('p5out').hidden = false;
+        $$('p5count').textContent = recs.length
+          ? (hasStatus() ? 'Failed ' + nf + ' จาก ' + recs.length + ' ใบงาน' : recs.length + ' ใบงาน') + (srcName ? ' · ' + srcName : '')
+          : '';
+
+        $$('p5v1').classList.toggle('primary', view === 1);
+        $$('p5v2').classList.toggle('primary', view === 2);
+        $$('p5v3').classList.toggle('primary', view === 3);
+        $$('p5v1').setAttribute('aria-selected', String(view === 1));
+        $$('p5v2').setAttribute('aria-selected', String(view === 2));
+        $$('p5v3').setAttribute('aria-selected', String(view === 3));
+
+        $$('p5toolbar').style.display = view === 2 ? 'none' : '';
+        $$('p5flt').style.display = view === 2 ? 'none' : '';
+
+        $$('p5body').innerHTML = view === 1 ? viewSheet(list) : view === 2 ? viewReport() : viewNotify(list);
+      }
+
+      function refresh() {
+        build();
+        renderMap();
+        lastCopied = null;
+        render();
+      }
+
+      function setRaw(rows, name) {
+        raw = rows.filter(r => r && r.length);
+        srcName = name || '';
+        if (!raw.length) { toast('ไม่พบข้อมูลในไฟล์', 'err'); return; }
+        const a = autoMap(raw);
+        hasHdr = a.hits >= 3;
+        map = {};
+        ALL.forEach(f => { map[f.k] = (hasHdr && a.m[f.k] != null) ? a.m[f.k] : -1; });
+        $$('p5team').value = '';
+        refresh();
+        const lack = COLS.filter(f => map[f.k] < 0).map(f => f.th);
+        const nf = recs.filter(r => r.failed).length;
+        $$('p5fileinfo').innerHTML =
+          'อ่านแล้ว <b>' + recs.length + '</b> แถว · ' +
+          (hasHdr
+            ? (hasStatus() ? 'พบ Failed <b>' + nf + '</b> ใบงาน' : '<b>ไม่พบคอลัมน์ Task Status — แสดงทุกแถว</b> (เลือกคอลัมน์ในข้อ 02 ได้)')
+            : '<b>ไม่พบหัวตาราง</b> — กรุณาเลือกคอลัมน์ในข้อ 02') +
+          (lack.length && hasHdr ? '<br><span class="muted">ไม่มีในไฟล์ (เว้นว่างไว้): ' + esc(lack.join(', ')) + '</span>' : '');
+        if (hasHdr && hasStatus() && !nf) {
+          $$('p5fileinfo').innerHTML += '<br><b>ไม่พบใบงานที่ Task Status = Failed ในไฟล์นี้</b> (ติ๊กออกที่ "เฉพาะ Task Status = Failed" เพื่อดูทุกแถว)';
+        }
+      }
+
+      async function loadFile(f) {
+        if (!f) return;
+        try {
+          const sheets = await readAnyFile(f);
+          const sh = sheets.find(s => s.rows && s.rows.some(r => r && r.length)) || sheets[0];
+          setRaw(sh.rows.map(r => r || []), f.name + (sheets.length > 1 ? ' [' + sh.name + ']' : ''));
+        } catch (e) {
+          toast('อ่านไฟล์ไม่ได้: ' + e.message, 'err');
+        }
+      }
+
+      async function copy(t) {
+        try {
+          await navigator.clipboard.writeText(t);
+          toast('คัดลอกแล้ว', 'ok');
+          return true;
+        } catch (e) {}
+        const ta = document.createElement('textarea');
+        ta.value = t;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        toast(ok ? 'คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', ok ? 'ok' : 'err');
+        return ok;
+      }
+
+      function init() {
+        $$('p5clear').addEventListener('click', () => {
+          hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = '';
+          raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1; repText = '';
+          $$('p5q').value = '';
+          $$('p5team').innerHTML = '';
+          $$('p5only').checked = true;
+          $$('p5fileinfo').textContent = '';
+          $$('p5maps').innerHTML = '';
+          $$('p5mapPanel').hidden = true;
+          $$('p5body').innerHTML = '';
+          $$('p5count').textContent = '';
+          render();
+          toast('ล้างข้อมูลแล้ว', 'ok');
+        });
+
+        render();
+
+        $$('p5drop').addEventListener('click', () => $$('p5file').click());
+        $$('p5drop').addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $$('p5file').click(); }
+        });
+        $$('p5file').addEventListener('change', e => {
+          const f = e.target.files[0];
+          e.target.value = '';
+          loadFile(f);
+        });
+        ['dragover', 'dragenter'].forEach(ev => $$('p5drop').addEventListener(ev, e => {
+          e.preventDefault();
+          $$('p5drop').classList.add('over');
+        }));
+        ['dragleave', 'drop'].forEach(ev => $$('p5drop').addEventListener(ev, e => {
+          e.preventDefault();
+          $$('p5drop').classList.remove('over');
+        }));
+        $$('p5drop').addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+
+        $$('p5flt').addEventListener('click', fltClick);
+        $$('p5flt').addEventListener('change', fltChange);
+        $$('p5flt').addEventListener('keydown', e => {
+          if (e.key === 'Enter' && e.target.id === 'p5exTxt') {
+            e.preventDefault();
+            const btn = document.querySelector('[data-flt=exAddTxt]');
+            if (btn) fltClick({ target: btn });
+          }
+        });
+
+        $$('p5hdr').addEventListener('change', e => { hasHdr = e.target.checked; refresh(); });
+        $$('p5maps').addEventListener('change', e => {
+          const k = e.target.dataset.p5map;
+          if (!k) return;
+          map[k] = +e.target.value;
+          build();
+          lastCopied = null;
+          render();
+        });
+
+        $$('p5q').addEventListener('input', () => { lastCopied = null; render(); });
+        $$('p5only').addEventListener('change', () => { lastCopied = null; render(); });
+        $$('p5team').addEventListener('change', () => { lastCopied = null; render(); });
+
+        document.querySelectorAll('[data-p5v]').forEach(b => b.addEventListener('click', () => {
+          view = +b.dataset.p5v;
+          lastCopied = null;
+          render();
+        }));
+
+        $$('p5body').addEventListener('input', e => {
+          if (e.target.id === 'p5rep') {
+            repText = e.target.value;
+            lastCopied = null;
+            $$('p5repOut').innerHTML = repOut();
+          }
+        });
+
+        $$('p5body').addEventListener('click', async e => {
+          const b = e.target.closest('[data-p5]');
+          if (!b) return;
+          const a = b.dataset.p5, list = visible();
+          if (a === 'row') {
+            const r = recs.find(x => x.n === +b.dataset.n);
+            if (r && await copy(r.line)) { lastCopied = r.n; render(); }
+          } else if (a === 'all') {
+            if (list.length && await copy(list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); }
+          } else if (a === 'team') {
+            const gs = teamGroups(list), g = gs[+b.dataset.i];
+            if (g && await copy(g.text)) { lastCopied = 't' + b.dataset.i; render(); }
+          } else if (a === 'rep') {
+            const j = repJobs()[+b.dataset.i];
+            if (j && await copy(j.text)) { lastCopied = 'r' + b.dataset.i; render(); }
+          } else if (a === 'repAll') {
+            const js = repJobs();
+            if (js.length && await copy(js.map(j => j.text).join(REP_SEP))) { lastCopied = 'rall'; render(); }
+          } else if (a === 'notifyAll') {
+            const gs = teamGroups(list);
+            if (gs.length && await copy(NHEAD + '\n\n' + gs.map(g => g.body).join('\n\n'))) { lastCopied = 'all'; render(); }
+          }
+        });
+      }
+
+      return { init };
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      P5.init();
+    });
+  </script>
+</body>
+</html>
