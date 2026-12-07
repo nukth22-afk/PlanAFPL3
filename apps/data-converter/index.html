@@ -3,93 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบแปลงและกรองข้อมูลงานดิบ (Data Mapper & Filter Pro)</title>
+    <title>Data Mapper &amp; Filter</title>
     <meta name="description" content="ระบบแปลงและกรองข้อมูลงานดิบอัตโนมัติ คำนวณ Slot โซน แมปทีม และส่งออก Excel" />
-    <meta property="og:title" content="Data Mapper & Filter Pro" />
+    <meta property="og:title" content="Data Mapper &amp; Filter" />
     <meta property="og:description" content="ระบบแปลงและกรองข้อมูลงานดิบอัตโนมัติ คำนวณ Slot โซน แมปทีม และส่งออก Excel" />
-    <!-- Favicon แว่นขยาย -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F46E5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS for Excel Read & Export -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-    <!-- Google Fonts (Prompt) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', '"Prompt"', 'system-ui', 'sans-serif'],
+                        display: ['"Prompt"', '"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <style>
-        body { font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --surface-hover: #f8fafc;
+            --border: #e2e8f0;
+            --border-subtle: #f1f5f9;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.08);
+            --accent-border: rgba(79, 70, 229, 0.25);
+            --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.08);
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.08);
+        }
 
-        /* ===== Unified Hub Dark Mode (Data Mapper & Filter) ===== */
-        html.dark-mode { color-scheme: dark; background-color: #0f172a; }
-        html.dark-mode body { background-color: #0f172a !important; color: #e2e8f0 !important; }
-        html.dark-mode header { background: linear-gradient(to right, #1e1b4b, #312e81, #1e1b4b) !important; border-bottom: 1px solid #334155; }
-        html.dark-mode .bg-white { background-color: #1e293b !important; }
-        html.dark-mode .bg-slate-50 { background-color: #0f172a !important; }
+        html.dark-mode {
+            color-scheme: dark;
+            --bg: #0b1120;
+            --surface: #111827;
+            --surface-muted: #1e293b;
+            --surface-hover: #1e293b;
+            --border: #1e293b;
+            --border-subtle: #1e293b;
+            --text: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent: #818cf8;
+            --accent-hover: #6366f1;
+            --accent-soft: rgba(129, 140, 248, 0.14);
+            --accent-border: rgba(129, 140, 248, 0.35);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.14);
+            --success: #34d399;
+            --success-soft: rgba(52, 211, 153, 0.14);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'IBM Plex Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .dm-surface {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .dm-header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+        .dm-input {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .dm-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .dm-input::placeholder { color: var(--text-muted); }
+
+        .dm-btn-ghost {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .dm-btn-ghost:hover {
+            background-color: var(--surface-muted);
+            color: var(--text);
+        }
+
+        .dm-metric-btn {
+            background-color: var(--surface);
+            text-align: left;
+            transition: background-color 0.15s ease;
+            position: relative;
+        }
+        .dm-metric-btn:hover {
+            background-color: var(--surface-hover);
+        }
+        .dm-metric-btn::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: transparent;
+            transition: background-color 0.15s ease;
+        }
+        .dm-metric-btn[data-metric-card="passed"].is-active::after { background-color: var(--accent); }
+        .dm-metric-btn[data-metric-card="filteredOut"].is-active::after { background-color: var(--danger); }
+        .dm-metric-btn[data-metric-card="mapped"].is-active::after { background-color: var(--success); }
+
+        .dm-dropzone {
+            background-color: var(--bg);
+            border: 1.5px dashed var(--border);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .dm-dropzone:hover {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+        }
+
+        /* Dark-mode parity for dynamically rendered table & modal rows */
+        html.dark-mode .border-slate-100,
+        html.dark-mode .border-slate-200,
+        html.dark-mode .border-slate-300 { border-color: #1e293b !important; }
+        html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        html.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
+        html.dark-mode .bg-white { background-color: #111827 !important; }
+        html.dark-mode .bg-slate-50 { background-color: #0b1120 !important; }
         html.dark-mode .bg-slate-100 { background-color: #1e293b !important; }
-        html.dark-mode .bg-slate-200 { background-color: #334155 !important; }
-        html.dark-mode .hover\:bg-slate-200:hover,
-        html.dark-mode .hover\:bg-slate-300:hover { background-color: #475569 !important; }
+        html.dark-mode .text-slate-900,
         html.dark-mode .text-slate-800,
         html.dark-mode .text-slate-700 { color: #f1f5f9 !important; }
         html.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
         html.dark-mode .text-slate-500,
         html.dark-mode .text-slate-400 { color: #94a3b8 !important; }
-        html.dark-mode .border-slate-100,
-        html.dark-mode .border-slate-200,
-        html.dark-mode .border-slate-300 { border-color: #334155 !important; }
-        html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-        html.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
-
-        html.dark-mode #dropZone { background-color: #0f172a !important; border-color: #475569 !important; }
-        html.dark-mode #dropZone:hover { border-color: #818cf8 !important; background-color: rgba(49, 46, 129, 0.22) !important; }
-        html.dark-mode input[type="text"],
-        html.dark-mode select {
-            background-color: #0f172a !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-        html.dark-mode input::placeholder { color: #64748b !important; }
-
-        /* Semantic tinted accents & table cells in dark mode */
         html.dark-mode .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.16) !important; }
         html.dark-mode .border-indigo-100,
         html.dark-mode .border-indigo-200 { border-color: rgba(129, 140, 248, 0.35) !important; }
         html.dark-mode .text-indigo-600,
         html.dark-mode .text-indigo-700,
         html.dark-mode .text-indigo-800 { color: #a5b4fc !important; }
-        html.dark-mode .hover\:bg-indigo-100:hover { background-color: rgba(99, 102, 241, 0.28) !important; }
-
-        html.dark-mode .bg-red-50,
-        html.dark-mode .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16) !important; }
+        html.dark-mode .bg-rose-50,
+        html.dark-mode .bg-red-50 { background-color: rgba(244, 63, 94, 0.16) !important; }
         html.dark-mode .border-rose-200 { border-color: rgba(251, 113, 133, 0.35) !important; }
-        html.dark-mode .text-red-600,
         html.dark-mode .text-rose-600,
-        html.dark-mode .text-rose-700 { color: #fda4af !important; }
-        html.dark-mode .hover\:bg-rose-100:hover { background-color: rgba(244, 63, 94, 0.28) !important; }
-
+        html.dark-mode .text-rose-700,
+        html.dark-mode .text-red-600 { color: #fda4af !important; }
         html.dark-mode .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16) !important; }
         html.dark-mode .text-emerald-600,
         html.dark-mode .text-emerald-800 { color: #6ee7b7 !important; }
-
-        html.dark-mode .bg-blue-50 { background-color: rgba(59, 130, 246, 0.18) !important; }
+        html.dark-mode .bg-blue-50 { background-color: rgba(59, 130, 246, 0.16) !important; }
         html.dark-mode .text-blue-600,
         html.dark-mode .text-blue-800 { color: #93c5fd !important; }
-
         html.dark-mode .bg-amber-50,
-        html.dark-mode .bg-amber-100 { background-color: rgba(245, 158, 11, 0.18) !important; }
+        html.dark-mode .bg-amber-100 { background-color: rgba(245, 158, 11, 0.16) !important; }
         html.dark-mode .text-amber-800,
         html.dark-mode .text-amber-900 { color: #fcd34d !important; }
-        html.dark-mode .hover\:bg-amber-200:hover { background-color: rgba(245, 158, 11, 0.3) !important; }
-
-        html.dark-mode thead.bg-slate-100,
-        html.dark-mode thead.bg-slate-50 { background-color: #0f172a !important; color: #cbd5e1 !important; }
-        html.dark-mode #tableBody tr:hover { background-color: rgba(51, 65, 85, 0.5) !important; }
-        html.dark-mode #tableContainer > div:first-child { background-color: #0f172a !important; }
-        html.dark-mode #tableCountInfo { background-color: #1e293b !important; color: #e2e8f0 !important; }
-        html.dark-mode #settingsModal > div { border: 1px solid #334155; }
+        html.dark-mode #tableBody tr:hover { background-color: rgba(30, 41, 59, 0.7) !important; }
+        html.dark-mode #teamTableBody tr:hover,
+        html.dark-mode #ignoredTitlesTableBody tr:hover { background-color: rgba(30, 41, 59, 0.65) !important; }
+        html.dark-mode #tableHeaderRow th { background-color: #0b1120 !important; color: #cbd5e1 !important; border-color: #1e293b !important; }
+        html.dark-mode #tableBody td { border-color: #1e293b !important; }
     </style>
     <script>
         (function () {
@@ -135,190 +235,166 @@
         })();
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-12 antialiased">
+<body class="min-h-screen pb-14 antialiased">
 
-    <!-- Header -->
-    <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-800 text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="p-2 bg-white/10 rounded-xl backdrop-blur-sm border border-white/20 shadow-inner">
-                    <i data-lucide="database" class="w-7 h-7 text-indigo-100"></i>
+    <!-- Minimalist Top Header -->
+    <header class="dm-header sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+                    <i data-lucide="database" class="w-4 h-4"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-bold leading-tight">ระบบแปลงและกรองข้อมูลงานดิบอัตโนมัติ</h1>
-                        <span class="hidden md:inline-flex px-2 py-0.5 text-[11px] font-semibold bg-indigo-500/50 text-indigo-100 rounded-full border border-indigo-400/30">PRO v2.0</span>
-                    </div>
-                    <p class="text-indigo-200 text-xs sm:text-sm mt-0.5 flex items-center gap-2 flex-wrap">
-                        <span>รองรับ Status Prepare/New/Scheduled</span>
-                        <span>•</span>
-                        <span>กรอง Package &gt; 1000 (ยกเว้น PLAYBOX/ATV)</span>
-                        <span>•</span>
-                        <span>คำนวณ Slot &amp; Zone แม่นยำ</span>
-                    </p>
+                <div class="min-w-0">
+                    <h1 class="font-display text-base sm:text-lg font-semibold tracking-tight truncate" style="color: var(--text);">Data Mapper &amp; Filter</h1>
+                    <p class="hidden sm:block text-xs truncate" style="color: var(--text-muted);">Prepare / New / Scheduled · กรอง Package &gt; 1000 · คำนวณ Slot &amp; Zone อัตโนมัติ</p>
                 </div>
             </div>
-            <button onclick="openSettingsModal()" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-2 border border-white/20 shadow-sm">
-                <i data-lucide="settings" class="w-4 h-4"></i> จัดการทีม &amp; Title (<span id="configCountBadge" class="font-bold">0</span>)
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="loadSampleData()" class="dm-btn-ghost h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">ข้อมูลตัวอย่าง</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="dm-btn-ghost h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>จัดการทีม &amp; Title</span>
+                    <span id="configCountBadge" class="font-mono text-[11px] font-semibold tabular-nums" style="color: var(--accent);">0</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-5">
 
-        <!-- Stats Overview Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div onclick="filterByCard('passed')" class="bg-white p-4 rounded-xl border-2 border-transparent hover:border-indigo-500 shadow-sm flex items-center space-x-4 cursor-pointer transition transform hover:-translate-y-0.5">
-                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl flex-shrink-0">
-                    <i data-lucide="list" class="w-6 h-6"></i>
+        <!-- Unified Hairline Metric Strip (Interactive Filter Tabs) -->
+        <section class="dm-surface rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x" style="--tw-divide-opacity: 1; border-color: var(--border);">
+            <button type="button" onclick="filterByCard('passed')" data-metric-card="passed" class="dm-metric-btn is-active px-5 py-4 cursor-pointer">
+                <div class="flex items-center justify-between gap-2 text-xs font-medium" style="color: var(--text-muted);">
+                    <span>ผ่านการกรอง</span>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
                 </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-xs text-slate-500 flex items-center justify-between">
-                        <span>ผ่านการกรอง</span>
-                        <span class="text-[10px] text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-semibold">คลิกดู</span>
-                    </div>
-                    <div id="statTotal" class="text-2xl font-bold text-slate-800 tracking-tight mt-0.5">0</div>
+                <div id="statTotal" class="font-mono text-2xl font-semibold tracking-tight tabular-nums mt-1.5" style="color: var(--text);">0</div>
+            </button>
+
+            <button type="button" onclick="filterByCard('filteredOut')" data-metric-card="filteredOut" class="dm-metric-btn px-5 py-4 cursor-pointer" style="border-color: var(--border);">
+                <div class="flex items-center justify-between gap-2 text-xs font-medium" style="color: var(--text-muted);">
+                    <span>ถูกคัดกรองออก</span>
+                    <i data-lucide="filter-x" class="w-3.5 h-3.5" style="color: var(--danger);"></i>
                 </div>
-            </div>
-            <div onclick="filterByCard('filteredOut')" class="bg-white p-4 rounded-xl border-2 border-transparent hover:border-red-500 shadow-sm flex items-center space-x-4 cursor-pointer transition transform hover:-translate-y-0.5">
-                <div class="p-3 bg-red-50 text-red-600 rounded-xl flex-shrink-0">
-                    <i data-lucide="filter-x" class="w-6 h-6"></i>
+                <div id="statFilteredOut" class="font-mono text-2xl font-semibold tracking-tight tabular-nums mt-1.5" style="color: var(--text);">0</div>
+            </button>
+
+            <button type="button" onclick="filterByCard('mapped')" data-metric-card="mapped" class="dm-metric-btn px-5 py-4 cursor-pointer" style="border-color: var(--border);">
+                <div class="flex items-center justify-between gap-2 text-xs font-medium" style="color: var(--text-muted);">
+                    <span>แมปโซนสำเร็จ</span>
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5" style="color: var(--success);"></i>
                 </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-xs text-slate-500 flex items-center justify-between">
-                        <span>ถูกคัดกรองออก</span>
-                        <span class="text-[10px] text-red-600 bg-red-50 px-1.5 py-0.5 rounded font-semibold">คลิกดู</span>
-                    </div>
-                    <div id="statFilteredOut" class="text-2xl font-bold text-slate-800 tracking-tight mt-0.5">0</div>
-                </div>
-            </div>
-            <div onclick="filterByCard('mapped')" class="bg-white p-4 rounded-xl border-2 border-transparent hover:border-emerald-500 shadow-sm flex items-center space-x-4 cursor-pointer transition transform hover:-translate-y-0.5">
-                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl flex-shrink-0">
-                    <i data-lucide="map-pin" class="w-6 h-6"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-xs text-slate-500 flex items-center justify-between">
-                        <span>แมปโซนสำเร็จ</span>
-                        <span class="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">คลิกดู</span>
-                    </div>
-                    <div id="statZoneMapped" class="text-2xl font-bold text-slate-800 tracking-tight mt-0.5">0</div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
-                <div class="p-3 bg-blue-50 text-blue-600 rounded-xl flex-shrink-0">
-                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-xs text-slate-500">สถานะระบบ</div>
-                    <div class="text-sm font-semibold text-emerald-600 flex items-center gap-1.5 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        พร้อมใช้งาน
-                    </div>
-                </div>
-            </div>
+                <div id="statZoneMapped" class="font-mono text-2xl font-semibold tracking-tight tabular-nums mt-1.5" style="color: var(--text);">0</div>
+            </button>
         </section>
 
-        <!-- Import Section -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <label class="font-semibold text-slate-700 flex items-center gap-2">
-                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i> อัปโหลดไฟล์ข้อมูลดิบ (Excel / CSV)
-                </label>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="loadSampleData()" class="text-xs font-semibold px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg transition flex items-center gap-1 shadow-2xs">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> โหลดข้อมูลตัวอย่างเพื่อทดสอบ
-                    </button>
-                    <span class="text-xs text-slate-400 hidden sm:inline">รองรับ .xlsx, .xls, .csv</span>
-                </div>
+        <!-- Minimal Upload Surface -->
+        <section class="dm-surface rounded-xl p-5">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h2 class="text-sm font-semibold" style="color: var(--text);">นำเข้าไฟล์งานดิบ</h2>
+                <span class="text-xs font-mono" style="color: var(--text-muted);">.xlsx · .xls · .csv</span>
             </div>
 
-            <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50 relative">
+            <div id="dropZone" class="dm-dropzone rounded-xl px-6 py-7 text-center cursor-pointer relative">
                 <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" onchange="handleFileSelect(event)">
-                <div class="flex flex-col items-center space-y-2 pointer-events-none">
-                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-full shadow-inner">
-                        <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                <div class="flex flex-col items-center gap-2 pointer-events-none">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+                        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
                     </div>
-                    <div class="text-sm font-medium text-slate-700">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</div>
-                    <div class="text-xs text-slate-400">ระบบจะกรองและประมวลผลข้อมูลให้อัตโนมัติ</div>
+                    <div class="text-sm font-medium" style="color: var(--text);">คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</div>
+                    <div class="text-xs" style="color: var(--text-muted);">กรองสถานะ คำนวณ Slot แปลชื่องาน และแมปโซนให้อัตโนมัติ</div>
                 </div>
             </div>
 
-            <div id="fileNameDisplay" class="hidden mt-3 p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-sm text-indigo-700 flex items-center justify-between">
-                <div class="flex items-center gap-2 truncate">
-                    <i data-lucide="file-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <div id="fileNameDisplay" class="hidden mt-3 px-3.5 py-2.5 rounded-lg text-xs flex items-center justify-between gap-3" style="background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
                     <span id="selectedFileName" class="font-medium truncate"></span>
                 </div>
-                <button onclick="clearData()" class="text-slate-400 hover:text-red-500 text-xs transition">ล้างไฟล์</button>
+                <button type="button" onclick="clearData()" class="shrink-0 font-medium hover:underline cursor-pointer" style="color: var(--danger);">ล้างไฟล์</button>
             </div>
         </section>
 
-        <!-- Stats & Controls Section -->
-        <section id="resultControls" class="hidden space-y-4">
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-4 items-center justify-between">
-                <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
-                    <div class="relative flex-1 max-w-xs">
-                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="ค้นหาข้อมูลทุกคอลัมน์..." 
-                            class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+        <!-- Controls Toolbar -->
+        <section id="resultControls" class="hidden">
+            <div class="dm-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+                    <div class="relative flex-1 min-w-[200px] max-w-xs">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="ค้นหาทุกคอลัมน์..."
+                            class="dm-input w-full h-9 pl-9 pr-3 text-sm rounded-lg">
                     </div>
-                    <select id="zoneFilter" onchange="renderTable()" class="py-1.5 px-3 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <option value="">-- ทุกโซน --</option>
+                    <select id="zoneFilter" onchange="renderTable()" class="dm-input h-9 px-3 rounded-lg text-sm cursor-pointer">
+                        <option value="">ทุกโซน</option>
                     </select>
-                    <button onclick="resetCardFilter()" id="resetFilterBtn" class="hidden px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-2xs">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ล้างตัวกรองการ์ด (แสดงทั้งหมด)
+                    <button type="button" onclick="resetCardFilter()" id="resetFilterBtn" class="hidden h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>แสดงทั้งหมด</span>
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="copyTableToClipboard()" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition flex items-center gap-1 border border-slate-200">
-                        <i data-lucide="copy" class="w-4 h-4"></i> คัดลอกตาราง
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="copyTableToClipboard()" class="dm-btn-ghost h-9 px-3.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>คัดลอกตาราง</span>
                     </button>
-                    <button onclick="exportToExcel()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow-sm transition flex items-center gap-1">
-                        <i data-lucide="download" class="w-4 h-4"></i> ส่งออกเป็น Excel (.xlsx)
+                    <button type="button" onclick="exportToExcel()" class="h-9 px-4 rounded-lg text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-opacity hover:opacity-90" style="background-color: var(--success);">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>ส่งออก Excel</span>
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- Table Display -->
-        <section id="tableContainer" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-500 flex justify-between items-center">
-                <span id="activeViewIndicator" class="font-semibold text-slate-700">กำลังแสดง: ข้อมูลที่ผ่านการกรอง</span>
-                <span id="tableCountInfo" class="bg-white px-2 py-0.5 rounded border border-slate-200">แสดง 0 รายการ</span>
+        <!-- Data Table -->
+        <section id="tableContainer" class="hidden dm-surface rounded-xl overflow-hidden">
+            <div class="px-4 py-3 flex flex-wrap justify-between items-center gap-2 text-xs" style="border-bottom: 1px solid var(--border); background-color: var(--bg);">
+                <span id="activeViewIndicator" class="font-medium" style="color: var(--text);">กำลังแสดง: ข้อมูลที่ผ่านการกรอง</span>
+                <span id="tableCountInfo" class="font-mono tabular-nums" style="color: var(--text-muted);">แสดง 0 รายการ</span>
             </div>
             <div class="overflow-x-auto max-h-[640px]">
                 <table class="w-full text-left text-sm border-collapse min-w-[900px]">
-                    <thead class="bg-slate-100 text-slate-700 font-semibold sticky top-0 border-b border-slate-200 z-10">
+                    <thead class="sticky top-0 z-10 text-xs font-semibold" style="background-color: var(--bg); color: var(--text-secondary); border-bottom: 1px solid var(--border);">
                         <tr id="tableHeaderRow"></tr>
                     </thead>
                     <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
                 </table>
             </div>
-            <div id="emptySearch" class="hidden py-12 text-center text-slate-400">
-                <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 stroke-1"></i>
-                <p>ไม่พบข้อมูลที่ตรงกับการค้นหา</p>
+            <div id="emptySearch" class="hidden py-14 text-center" style="color: var(--text-muted);">
+                <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 stroke-1.5"></i>
+                <p class="text-sm">ไม่พบข้อมูลที่ตรงกับการค้นหา</p>
             </div>
         </section>
     </main>
 
-    <!-- Modal for Managing Settings -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-        <div class="bg-white rounded-2xl max-w-3xl w-full mx-4 overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
-            <div class="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center">
-                <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="settings" class="w-5 h-5"></i> จัดการข้อมูลทีม (Contract Team) และ Title</h3>
-                <button onclick="closeSettingsModal()" class="text-indigo-200 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] z-50 flex items-center justify-center hidden p-4">
+        <div class="dm-surface rounded-xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 flex justify-between items-center" style="border-bottom: 1px solid var(--border);">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4" style="color: var(--accent);"></i>
+                    <h3 class="font-display font-semibold text-base" style="color: var(--text);">จัดการทีม (Contract Team) และ Title</h3>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg dm-btn-ghost cursor-pointer" aria-label="ปิด">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
+
             <div class="p-6 space-y-6 flex-1 overflow-y-auto text-xs">
                 <div>
-                    <h4 class="font-bold text-slate-700 text-sm mb-2 flex items-center gap-1"><i data-lucide="users" class="w-4 h-4 text-indigo-600"></i> จัดการ Mapping ชื่อทีม Contract Team ➔ ชื่อทีมย่อ</h4>
-                    <div class="flex gap-2 mb-3">
-                        <input type="text" id="newTeamKeyword" placeholder="ข้อความใน Contract Team..." class="flex-1 px-3 py-2 border border-slate-300 rounded-lg">
-                        <input type="text" id="newTeamAlias" placeholder="ชื่อย่อ (เช่น KT.1)..." class="w-32 px-3 py-2 border border-slate-300 rounded-lg">
-                        <button onclick="addTeamMapping()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium">เพิ่มทีม</button>
+                    <h4 class="font-semibold text-sm mb-3" style="color: var(--text);">Mapping ชื่อทีม Contract Team → ชื่อทีมย่อ</h4>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                        <input type="text" id="newTeamKeyword" placeholder="ข้อความใน Contract Team..." class="dm-input flex-1 h-9 px-3 rounded-lg text-xs">
+                        <input type="text" id="newTeamAlias" placeholder="ชื่อย่อ (เช่น KT.1)" class="dm-input sm:w-36 h-9 px-3 rounded-lg text-xs">
+                        <button type="button" onclick="addTeamMapping()" class="h-9 px-4 rounded-lg text-xs font-medium text-white cursor-pointer shrink-0 transition-opacity hover:opacity-90" style="background-color: var(--accent);">เพิ่มทีม</button>
                     </div>
-                    <div class="border border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                    <div class="rounded-lg overflow-hidden max-h-48 overflow-y-auto" style="border: 1px solid var(--border);">
                         <table class="w-full text-left">
-                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                            <thead class="sticky top-0 font-semibold" style="background-color: var(--bg); color: var(--text-secondary); border-bottom: 1px solid var(--border);">
                                 <tr>
                                     <th class="p-2.5">Keyword ใน Contract Team</th>
                                     <th class="p-2.5 w-32">ชื่อทีมย่อ</th>
@@ -330,17 +406,17 @@
                     </div>
                 </div>
 
-                <hr class="border-slate-200">
+                <div style="border-top: 1px solid var(--border);"></div>
 
                 <div>
-                    <h4 class="font-bold text-slate-700 text-sm mb-2 flex items-center gap-1"><i data-lucide="list-filter" class="w-4 h-4 text-indigo-600"></i> จัดการรายการ Title ที่ต้องการคัดกรองออก</h4>
-                    <div class="flex gap-2 mb-3">
-                        <input type="text" id="newIgnoredTitleInput" placeholder="พิมพ์ข้อความ Title ที่ต้องการละเว้น..." class="flex-1 px-3 py-2 border border-slate-300 rounded-lg">
-                        <button onclick="addIgnoredTitle()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium">เพิ่ม Title</button>
+                    <h4 class="font-semibold text-sm mb-3" style="color: var(--text);">รายการ Title ที่คัดกรองออก</h4>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                        <input type="text" id="newIgnoredTitleInput" placeholder="พิมพ์ข้อความ Title ที่ต้องการละเว้น..." class="dm-input flex-1 h-9 px-3 rounded-lg text-xs">
+                        <button type="button" onclick="addIgnoredTitle()" class="h-9 px-4 rounded-lg text-xs font-medium text-white cursor-pointer shrink-0 transition-opacity hover:opacity-90" style="background-color: var(--accent);">เพิ่ม Title</button>
                     </div>
-                    <div class="border border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                    <div class="rounded-lg overflow-hidden max-h-48 overflow-y-auto" style="border: 1px solid var(--border);">
                         <table class="w-full text-left">
-                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                            <thead class="sticky top-0 font-semibold" style="background-color: var(--bg); color: var(--text-secondary); border-bottom: 1px solid var(--border);">
                                 <tr>
                                     <th class="p-2.5">ข้อความ Title ที่ถูกละเว้น</th>
                                     <th class="p-2.5 w-16 text-right">ลบ</th>
@@ -351,13 +427,15 @@
                     </div>
                 </div>
             </div>
-            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex flex-wrap gap-2 justify-between items-center text-xs">
-                <button onclick="resetSettingsToDefault()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-medium transition flex items-center gap-1">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> คืนค่าเริ่มต้น (Reset Defaults)
+
+            <div class="px-6 py-3.5 flex flex-wrap gap-2 justify-between items-center text-xs" style="border-top: 1px solid var(--border); background-color: var(--bg);">
+                <button type="button" onclick="resetSettingsToDefault()" class="h-8 px-3 rounded-lg font-medium inline-flex items-center gap-1.5 cursor-pointer" style="background: var(--danger-soft); color: var(--danger);">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>คืนค่าเริ่มต้น</span>
                 </button>
-                <div class="flex items-center gap-2">
-                    <span id="configSummaryText" class="text-slate-400 hidden sm:inline">บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์</span>
-                    <button onclick="closeSettingsModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium">ปิดหน้าต่าง</button>
+                <div class="flex items-center gap-3">
+                    <span id="configSummaryText" class="hidden sm:inline" style="color: var(--text-muted);">บันทึกอัตโนมัติในเบราว์เซอร์</span>
+                    <button type="button" onclick="closeSettingsModal()" class="dm-btn-ghost h-8 px-4 rounded-lg font-medium cursor-pointer">ปิด</button>
                 </div>
             </div>
         </div>
@@ -1103,11 +1181,18 @@
                 activeCardFilter = 'passed';
                 document.getElementById('resetFilterBtn').classList.add('hidden');
             }
+            syncMetricTabHighlight();
             renderTable();
 
             document.getElementById('resultControls').classList.remove('hidden');
             document.getElementById('tableContainer').classList.remove('hidden');
             safeIcons();
+        }
+
+        function syncMetricTabHighlight() {
+            document.querySelectorAll('[data-metric-card]').forEach(el => {
+                el.classList.toggle('is-active', el.getAttribute('data-metric-card') === activeCardFilter);
+            });
         }
 
         function updateStats() {
@@ -1119,13 +1204,15 @@
 
         function filterByCard(cardType) {
             activeCardFilter = cardType;
-            document.getElementById('resetFilterBtn').classList.remove('hidden');
+            document.getElementById('resetFilterBtn').classList.toggle('hidden', cardType === 'passed');
+            syncMetricTabHighlight();
             renderTable();
         }
 
         function resetCardFilter() {
             activeCardFilter = 'passed';
             document.getElementById('resetFilterBtn').classList.add('hidden');
+            syncMetricTabHighlight();
             renderTable();
         }
 

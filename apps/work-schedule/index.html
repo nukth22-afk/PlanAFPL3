@@ -45,13 +45,34 @@
           document.body.classList.toggle('dark-mode', !!isDark);
         }
       }
+      function resolveIsAdmin() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.__authUser) {
+            return window.parent.__authUser.isAdmin === true;
+          }
+        } catch (e) {}
+        return false;
+      }
+      function applyAdminMode(isAdmin) {
+        var allowed = isAdmin === true;
+        window.__wsIsAdmin = allowed;
+        document.documentElement.classList.toggle('ws-is-admin', allowed);
+        if (typeof window.__wsOnAdminChange === 'function') {
+          window.__wsOnAdminChange(allowed);
+        }
+      }
       applyDarkMode(resolveDarkMode());
+      applyAdminMode(resolveIsAdmin());
       document.addEventListener('DOMContentLoaded', function () {
         applyDarkMode(resolveDarkMode());
+        applyAdminMode(resolveIsAdmin());
       });
       window.addEventListener('message', function (e) {
         if (e && e.data && e.data.type === 'hub-theme-change') {
           applyDarkMode(e.data.theme === 'dark');
+        }
+        if (e && e.origin === window.location.origin && e.data && e.data.type === 'hub-auth-change') {
+          applyAdminMode(e.data.isAdmin === true);
         }
       });
       window.addEventListener('storage', function (e) {
@@ -64,13 +85,52 @@
     })();
   </script>
   <style>
+    html:not(.ws-is-admin) [data-admin-only="1"] {
+      display: none !important;
+    }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.08);
+      --accent-border: rgba(5, 150, 105, 0.28);
+      --morning: #b45309;
+      --late: #0369a1;
+    }
+
+    html.dark-mode {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --border: #1e293b;
+      --border-subtle: #1e293b;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-border: rgba(52, 211, 153, 0.35);
+      --morning: #fbbf24;
+      --late: #38bdf8;
+    }
+
     * { box-sizing: border-box; }
     body {
       font-family: 'IBM Plex Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: var(--bg);
+      color: var(--text);
       margin: 0;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     h1, h2, h3, .font-display {
       font-family: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
@@ -82,137 +142,119 @@
     }
     .animate-spin-fast { animation: spin 0.9s linear infinite; }
 
-    /* ===== Shared Dark Mode (Synced with Hub #hubThemeBtn) ===== */
+    .ws-header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .ws-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .ws-input {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ws-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .ws-input::placeholder { color: var(--text-muted); }
+    .ws-btn-ghost {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .ws-btn-ghost:hover {
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+    .ws-dropzone {
+      background-color: var(--bg);
+      border: 1.5px dashed var(--border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .ws-dropzone:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* ===== Unified Dark Mode Parity ===== */
     html.dark-mode,
     html.dark-mode body {
-      background-color: #0f172a !important;
-      color: #e2e8f0 !important;
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
     }
-    html.dark-mode header,
-    html.dark-mode .ws-surface {
-      background-color: #1e293b !important;
-      border-color: #334155 !important;
-    }
-    html.dark-mode .ws-surface-muted {
-      background-color: #0f172a !important;
-      border-color: #334155 !important;
-    }
-    html.dark-mode .ws-divider,
     html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
     html.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-      border-color: #334155 !important;
+      border-color: #1e293b !important;
     }
     html.dark-mode .border-slate-100,
     html.dark-mode .border-slate-200,
     html.dark-mode .border-slate-300 {
-      border-color: #334155 !important;
+      border-color: #1e293b !important;
     }
-    html.dark-mode .bg-white {
-      background-color: #1e293b !important;
-    }
-    html.dark-mode .bg-slate-50 {
-      background-color: #0f172a !important;
-    }
-    html.dark-mode .bg-slate-100 {
-      background-color: #334155 !important;
-    }
+    html.dark-mode .bg-white { background-color: #111827 !important; }
+    html.dark-mode .bg-slate-50 { background-color: #0b1120 !important; }
+    html.dark-mode .bg-slate-100 { background-color: #1e293b !important; }
     html.dark-mode .text-slate-900,
-    html.dark-mode .text-slate-800 {
-      color: #f1f5f9 !important;
-    }
-    html.dark-mode .text-slate-700 {
-      color: #cbd5e1 !important;
-    }
+    html.dark-mode .text-slate-800 { color: #f8fafc !important; }
+    html.dark-mode .text-slate-700 { color: #cbd5e1 !important; }
     html.dark-mode .text-slate-600,
-    html.dark-mode .text-slate-500 {
-      color: #94a3b8 !important;
-    }
-    html.dark-mode .text-slate-400 {
-      color: #64748b !important;
-    }
-    html.dark-mode .text-amber-800 {
-      color: #fbbf24 !important;
-    }
-    html.dark-mode .text-sky-800 {
-      color: #38bdf8 !important;
-    }
+    html.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    html.dark-mode .text-slate-400 { color: #64748b !important; }
     html.dark-mode .hover\:bg-slate-50:hover,
-    html.dark-mode .hover\:bg-slate-100:hover {
-      background-color: #334155 !important;
-    }
-    html.dark-mode input,
-    html.dark-mode select,
-    html.dark-mode textarea {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-color: #475569 !important;
-      color-scheme: dark;
-    }
-    html.dark-mode input::placeholder {
-      color: #64748b !important;
-    }
-    html.dark-mode .ws-line-canvas {
-      background-color: rgba(30, 58, 95, 0.55) !important;
-    }
+    html.dark-mode .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+    html.dark-mode .ws-line-canvas { background-color: rgba(30, 58, 95, 0.45) !important; }
     html.dark-mode .ws-line-bubble {
-      background-color: #0f172a !important;
+      background-color: #0b1120 !important;
       color: #e2e8f0 !important;
-      border: 1px solid #334155;
+      border: 1px solid #1e293b;
     }
     html.dark-mode .ws-alert-error {
-      background-color: rgba(127, 29, 29, 0.35) !important;
-      border-color: rgba(248, 113, 113, 0.45) !important;
+      background-color: rgba(127, 29, 29, 0.3) !important;
+      border-color: rgba(248, 113, 113, 0.35) !important;
       color: #fecaca !important;
     }
     html.dark-mode .ws-alert-info {
-      background-color: rgba(6, 78, 59, 0.35) !important;
-      border-color: rgba(52, 211, 153, 0.4) !important;
+      background-color: rgba(6, 78, 59, 0.3) !important;
+      border-color: rgba(52, 211, 153, 0.35) !important;
       color: #a7f3d0 !important;
-    }
-    html.dark-mode .ws-alert-warn {
-      background-color: rgba(120, 53, 15, 0.35) !important;
-      border-color: rgba(251, 191, 36, 0.4) !important;
-      color: #fde68a !important;
     }
     html.dark-mode .ws-nav-active {
       color: #34d399 !important;
       border-color: #34d399 !important;
     }
     html.dark-mode .ws-pill-active {
-      background-color: #1e293b !important;
+      background-color: #111827 !important;
       color: #f8fafc !important;
     }
-    html.dark-mode .ws-dropzone {
-      background-color: #0f172a !important;
-      border-color: #475569 !important;
-    }
-    html.dark-mode .ws-dropzone:hover {
-      border-color: #10b981 !important;
-    }
-    html.dark-mode .ws-skeleton {
-      background-color: #334155 !important;
-    }
+    html.dark-mode .ws-skeleton { background-color: #1e293b !important; }
     html.dark-mode .ws-modal-card {
-      background-color: #1e293b !important;
-      border: 1px solid #334155 !important;
+      background-color: #111827 !important;
+      border: 1px solid #1e293b !important;
     }
-    html.dark-mode .ws-table-head {
-      background-color: #0f172a !important;
-    }
+    html.dark-mode .ws-table-head { background-color: #0b1120 !important; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-  <!-- Sticky Top App Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
-    <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+<body class="min-h-screen pb-14 antialiased">
+  <!-- Minimalist Sticky Top Header -->
+  <header class="ws-header sticky top-0 z-30">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style="background: var(--accent-soft); color: var(--accent);">
           <i data-lucide="calendar-days" class="h-4 w-4"></i>
         </div>
         <div class="min-w-0">
-          <span class="block truncate font-display text-base font-bold tracking-tight text-slate-900">
+          <h1 class="block truncate font-display text-base sm:text-lg font-semibold tracking-tight" style="color: var(--text);">
             ตารางทำงาน
-          </span>
+          </h1>
+          <p class="hidden sm:block truncate text-xs" style="color: var(--text-muted);">
+            ทีม Order Management
+          </p>
         </div>
       </div>
 
@@ -221,105 +263,96 @@
         <button type="button" data-tab="dashboard" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
           หน้าหลัก
         </button>
-        <button type="button" data-tab="upload" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
+        <button type="button" data-tab="upload" data-admin-only="1" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
           อัปโหลด Excel
         </button>
-        <button type="button" data-tab="gas" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
+        <button type="button" data-tab="gas" data-admin-only="1" class="ws-tab-btn inline-flex h-full items-center border-b-2 px-3.5 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer">
           Apps Script &amp; LINE Bot
         </button>
       </nav>
 
-      <!-- Right Action -->
+      <!-- Right Actions -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnJumpUpload" type="button" data-admin-only="1" class="ws-btn-ghost hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap cursor-pointer">
+          <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+          <span>อัปโหลด .xlsx</span>
+        </button>
         <button id="btnRefreshAll" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap cursor-pointer">
           <i id="refreshIcon" data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
-          <span>รีเฟรชตารางงาน</span>
+          <span>รีเฟรช</span>
         </button>
       </div>
     </div>
 
     <!-- Mobile Tabs -->
-    <div class="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5 bg-white">
+    <div data-admin-only="1" class="flex md:hidden items-center gap-1 overflow-x-auto px-4 py-1.5" style="border-top: 1px solid var(--border); background: var(--surface);">
       <button type="button" data-tab-mobile="dashboard" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
         หน้าหลัก
       </button>
-      <button type="button" data-tab-mobile="upload" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab-mobile="upload" data-admin-only="1" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
         อัปโหลด Excel
       </button>
-      <button type="button" data-tab-mobile="gas" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
+      <button type="button" data-tab-mobile="gas" data-admin-only="1" class="ws-tab-mobile-btn rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer">
         Apps Script &amp; LINE Bot
       </button>
     </div>
   </header>
 
-  <main class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <div id="tab-dashboard" class="space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <i data-lucide="calendar-check" class="h-6 w-6 text-emerald-600 shrink-0"></i>
-          <div>
-            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              ตารางวันทำงาน ทีม Order Management
-            </h1>
-            <p id="dataSourceBadge" class="mt-0.5 text-xs text-slate-500">
-              เชื่อมต่อข้อมูลสดจาก Google Sheets ตารางงานอัตโนมัติ
-            </p>
-          </div>
-        </div>
-        <button id="btnJumpUpload" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap cursor-pointer">
-          <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-          <span>อัปโหลด .xlsx</span>
-        </button>
+    <div id="tab-dashboard" class="space-y-5">
+      <!-- Quiet Data Source Sub-bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-muted);">
+        <span id="dataSourceBadge">เชื่อมต่อข้อมูลสดจาก Google Sheets ตารางงานอัตโนมัติ</span>
       </div>
 
       <!-- Local Preview Banner (Hidden by default) -->
-      <div id="localPreviewBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ws-alert-info">
+      <div id="localPreviewBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-900 ws-alert-info">
         <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="file-spreadsheet" class="h-4 w-4 shrink-0"></i>
           <span id="localPreviewText" class="truncate">กำลังแสดงข้อมูลตัวอย่างจากไฟล์ Excel ที่อัปโหลด</span>
         </div>
         <button id="btnClearLocalPreview" type="button" class="shrink-0 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 cursor-pointer">
-          กลับไปใช้ข้อมูล Google Sheets
+          กลับไปใช้ Google Sheets
         </button>
       </div>
 
       <!-- Error Banner (Hidden by default) -->
-      <div id="errorBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 ws-alert-error">
+      <div id="errorBanner" class="hidden items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 ws-alert-error">
         <div class="flex items-center gap-2.5 min-w-0">
           <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>
           <span id="errorBannerText" class="break-words"></span>
         </div>
         <button id="btnRetryLoad" type="button" class="shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 whitespace-nowrap cursor-pointer">
-          ลองใหม่อีกครั้ง
+          ลองใหม่
         </button>
       </div>
 
       <!-- Today & Tomorrow Cards -->
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-2 items-stretch">
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-2 items-stretch">
         <div id="cardToday" class="flex flex-col"></div>
         <div id="cardTomorrow" class="flex flex-col"></div>
       </div>
 
       <!-- Date Picker Search Section -->
-      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-          <div class="flex items-center gap-2">
-            <i data-lucide="search" class="h-4 w-4 text-emerald-600"></i>
-            <h2 class="font-display text-base font-semibold text-slate-900">
-              ค้นหาตารางการทำงานตามวันที่ (Date Picker)
+      <section class="ws-surface rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4" style="border-bottom: 1px solid var(--border);">
+          <div>
+            <h2 class="font-display text-base font-semibold tracking-tight" style="color: var(--text);">
+              ค้นหาตามวันที่
             </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted);">เลือกวันที่ต้องการตรวจสอบรายชื่อพนักงานแต่ละกะ</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button id="btnPrevDay" type="button" title="วันก่อนหน้า" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <button id="btnPrevDay" type="button" title="วันก่อนหน้า" class="ws-btn-ghost inline-flex h-9 w-9 items-center justify-center rounded-lg cursor-pointer">
               <i data-lucide="chevron-left" class="h-4 w-4"></i>
             </button>
-            <input id="searchDateInput" type="date" class="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none" />
-            <button id="btnNextDay" type="button" title="วันถัดไป" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <input id="searchDateInput" type="date" class="ws-input h-9 rounded-lg px-3 text-sm font-mono font-medium" />
+            <button id="btnNextDay" type="button" title="วันถัดไป" class="ws-btn-ghost inline-flex h-9 w-9 items-center justify-center rounded-lg cursor-pointer">
               <i data-lucide="chevron-right" class="h-4 w-4"></i>
             </button>
-            <button id="btnSearchDate" type="button" class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            <button id="btnSearchDate" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 text-xs font-medium text-white transition-opacity hover:opacity-90 whitespace-nowrap cursor-pointer" style="background-color: var(--text); color: var(--bg);">
               <i data-lucide="search" class="h-3.5 w-3.5"></i>
               <span>ค้นหา</span>
             </button>
@@ -331,64 +364,61 @@
     </div>
 
     <!-- ==================== TAB 2: EXCEL UPLOAD ==================== -->
-    <div id="tab-upload" class="hidden space-y-6">
+    <div id="tab-upload" data-admin-only="1" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="font-display text-xl font-bold text-slate-900">อัปโหลดไฟล์ตารางงาน Excel (.xlsx)</h1>
-          <p class="mt-1 text-sm text-slate-500">
-            อ่านไฟล์ Excel ตารางงาน 4 ทีม ทำความสะอาดชื่อพนักงานอัตโนมัติ ดูตัวอย่างทันที และส่งอัปเดตไปยัง Google Sheets ผ่าน Apps Script
+          <h2 class="font-display text-lg font-semibold tracking-tight" style="color: var(--text);">อัปโหลดไฟล์ตารางงาน Excel (.xlsx)</h2>
+          <p class="mt-0.5 text-xs sm:text-sm" style="color: var(--text-muted);">
+            อ่านไฟล์ตารางงาน 4 ทีม ทำความสะอาดชื่อพนักงานอัตโนมัติ และอัปเดตไปยัง Google Sheets ผ่าน Apps Script
           </p>
         </div>
-        <button id="btnDownloadSample" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+        <button id="btnDownloadSample" type="button" class="ws-btn-ghost inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap cursor-pointer">
           <i data-lucide="download" class="h-3.5 w-3.5"></i>
-          <span>ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)</span>
+          <span>ไฟล์ตัวอย่าง (.xlsx)</span>
         </button>
       </div>
 
       <!-- Step 1: GAS Web App URL -->
-      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="link-2" class="h-4 w-4 text-emerald-600"></i>
-            <h2 class="text-sm font-semibold text-slate-900">
-              1. ตั้งค่า Google Apps Script Web App URL (สำหรับเขียนทับ/สร้างชีทลง Google Sheets)
-            </h2>
-          </div>
-          <button id="btnOpenGasGuide" type="button" class="text-xs font-medium text-emerald-600 hover:underline cursor-pointer">
-            ดูขั้นตอน Deploy Apps Script →
+      <section class="ws-surface rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold" style="color: var(--text);">
+            1. Google Apps Script Web App URL
+          </h3>
+          <button id="btnOpenGasGuide" type="button" class="text-xs font-medium hover:underline cursor-pointer" style="color: var(--accent);">
+            วิธีติดตั้ง Apps Script →
           </button>
         </div>
 
-        <div class="mt-3 flex flex-col sm:flex-row gap-2.5">
-          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none font-mono" />
-          <button id="btnSaveGasUrl" type="button" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+        <div class="mt-3 flex flex-col sm:flex-row gap-2">
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="ws-input h-9 flex-1 rounded-lg px-3 text-xs sm:text-sm font-mono" />
+          <button id="btnSaveGasUrl" type="button" class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-opacity hover:opacity-90 whitespace-nowrap cursor-pointer" style="background-color: var(--text); color: var(--bg);">
             <i data-lucide="save" class="h-3.5 w-3.5"></i>
             <span>บันทึก URL</span>
           </button>
         </div>
-        <p class="mt-2 text-xs text-slate-500">
-          หากยังไม่ได้ตั้งค่า URL คุณยังสามารถอัปโหลดไฟล์ .xlsx เพื่อดูตารางงานและคัดลอกข้อความ LINE ในเครื่องได้ทันที
+        <p class="mt-2 text-xs" style="color: var(--text-muted);">
+          หากยังไม่ตั้งค่า URL สามารถอัปโหลดไฟล์ .xlsx เพื่อดูตารางงานและคัดลอกข้อความ LINE ในเครื่องได้ทันที
         </p>
       </section>
 
       <!-- Step 2: Dropzone -->
-      <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ws-surface">
-        <h2 class="text-sm font-semibold text-slate-900 mb-3">
-          2. เลือกหรือวางไฟล์ Excel ตารางงาน (.xlsx / .xls)
-        </h2>
+      <section class="ws-surface rounded-xl p-5">
+        <h3 class="text-sm font-semibold mb-3" style="color: var(--text);">
+          2. เลือกไฟล์ Excel ตารางงาน (.xlsx / .xls)
+        </h3>
 
-        <div id="excelDropzone" class="ws-dropzone flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition-colors hover:border-emerald-500 cursor-pointer">
+        <div id="excelDropzone" class="ws-dropzone flex flex-col items-center justify-center rounded-xl px-6 py-8 text-center cursor-pointer">
           <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
-          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-            <i data-lucide="file-spreadsheet" class="h-6 w-6"></i>
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg" style="background: var(--accent-soft); color: var(--accent);">
+            <i data-lucide="file-spreadsheet" class="h-5 w-5"></i>
           </div>
-          <p class="mt-3 text-sm font-semibold text-slate-900">
-            คลิกเพื่อเลือกไฟล์ หรือลากไฟล์ Excel (.xlsx) มาวางที่นี่
+          <p class="mt-3 text-sm font-medium" style="color: var(--text);">
+            คลิกเลือกไฟล์ หรือลากไฟล์ Excel (.xlsx) มาวางที่นี่
           </p>
-          <p class="mt-1 text-xs text-slate-500">
-            รองรับหลายชีทเดือนในไฟล์เดียว (เช่น ตารางงาน NOV, ตารางงาน DEC) ระบบจะแก้ไขคำพิมพ์ซ้ำอัตโนมัติ
+          <p class="mt-1 text-xs" style="color: var(--text-muted);">
+            รองรับหลายชีทเดือนในไฟล์เดียว (เช่น ตารางงาน NOV, ตารางงาน DEC)
           </p>
-          <p id="selectedFileLabel" class="mt-3 hidden rounded-md bg-emerald-600/10 px-3 py-1 text-xs font-medium text-emerald-700"></p>
+          <p id="selectedFileLabel" class="mt-3 hidden rounded-md px-3 py-1 text-xs font-medium" style="background: var(--accent-soft); color: var(--accent);"></p>
         </div>
 
         <div id="uploadParseError" class="hidden mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 ws-alert-error"></div>
@@ -396,9 +426,9 @@
         <!-- Parsed Sheets Table -->
         <div id="parsedSheetsContainer" class="hidden mt-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 id="parsedSheetsTitle" class="text-sm font-semibold text-slate-900">รายการชีทที่พบในไฟล์</h3>
+            <h4 id="parsedSheetsTitle" class="text-sm font-semibold" style="color: var(--text);">รายการชีทที่พบในไฟล์</h4>
             <div class="flex items-center gap-2">
-              <button id="btnViewPreviewOnDashboard" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+              <button id="btnViewPreviewOnDashboard" type="button" class="ws-btn-ghost inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap cursor-pointer">
                 <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                 <span>ดูตัวอย่างบนหน้าหลัก</span>
               </button>
@@ -409,9 +439,9 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <div class="overflow-x-auto rounded-lg" style="border: 1px solid var(--border);">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-600 ws-table-head">
+              <thead class="ws-table-head" style="background-color: var(--bg); color: var(--text-secondary); border-bottom: 1px solid var(--border);">
                 <tr>
                   <th class="px-4 py-2.5 font-semibold">ชื่อชีทต้นทาง</th>
                   <th class="px-4 py-2.5 font-semibold">ชื่อชีทปลายทาง</th>
@@ -429,7 +459,7 @@
               <span id="uploadProgressLabel">กำลังอัปโหลด...</span>
               <span id="uploadProgressCount" class="font-mono tabular-nums"></span>
             </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-emerald-200">
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-emerald-200">
               <div id="uploadProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
@@ -438,58 +468,56 @@
     </div>
 
     <!-- ==================== TAB 3: APPS SCRIPT & LINE BOT ==================== -->
-    <div id="tab-gas" class="hidden space-y-6">
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+    <div id="tab-gas" data-admin-only="1" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
         <!-- LINE Chat Preview -->
-        <section class="lg:col-span-5 flex flex-col rounded-xl border border-slate-200 bg-white p-6 ws-surface">
-          <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
-            <div class="flex items-center gap-2">
-              <i data-lucide="message-square" class="h-4 w-4 text-emerald-600"></i>
-              <h2 class="text-base font-semibold text-slate-900">ตัวอย่างข้อความบอท LINE</h2>
-            </div>
-            <button id="btnCopyLineSample" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700 whitespace-nowrap cursor-pointer">
-              <span>📋 คัดลอกตารางงาน</span>
+        <section class="ws-surface lg:col-span-5 flex flex-col rounded-xl p-5">
+          <div class="flex items-center justify-between gap-3 pb-3.5" style="border-bottom: 1px solid var(--border);">
+            <h2 class="font-display text-base font-semibold" style="color: var(--text);">ตัวอย่างข้อความ LINE</h2>
+            <button id="btnCopyLineSample" type="button" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700 whitespace-nowrap cursor-pointer">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              <span>คัดลอก LINE</span>
             </button>
           </div>
-          <p id="lineSampleMeta" class="mt-3 text-xs text-slate-500">
-            ตัวอย่างรูปแบบมาตรฐานที่จะส่งเข้าห้องแชท LINE ทุกวัน
+          <p id="lineSampleMeta" class="mt-3 text-xs" style="color: var(--text-muted);">
+            รูปแบบมาตรฐานที่จะส่งเข้าห้องแชท LINE ทุกวัน
           </p>
-          <div class="ws-line-canvas mt-4 flex-1 rounded-xl bg-[#8cabd9]/35 p-4">
-            <div id="lineSampleBubble" class="ws-line-bubble max-w-full rounded-xl bg-white p-4 text-xs leading-relaxed text-slate-900 shadow-sm whitespace-pre-wrap font-sans"></div>
-            <div class="mt-2 text-right text-[11px] text-slate-500 tabular-nums">
+          <div class="ws-line-canvas mt-3 flex-1 rounded-xl bg-[#8cabd9]/30 p-4">
+            <div id="lineSampleBubble" class="ws-line-bubble max-w-full rounded-xl bg-white p-4 text-xs leading-relaxed text-slate-900 whitespace-pre-wrap font-sans"></div>
+            <div class="mt-2 text-right text-[11px] font-mono tabular-nums" style="color: var(--text-muted);">
               Order Management Bot · 15:50
             </div>
           </div>
         </section>
 
         <!-- Setup Guide -->
-        <section class="lg:col-span-7 flex flex-col rounded-xl border border-slate-200 bg-white p-6 ws-surface">
-          <h2 class="text-base font-semibold text-slate-900 border-b border-slate-200 pb-4">
-            ขั้นตอนติดตั้ง Google Apps Script &amp; ตั้งเวลาแจ้งเตือน LINE อัตโนมัติ
+        <section class="ws-surface lg:col-span-7 flex flex-col rounded-xl p-5">
+          <h2 class="font-display text-base font-semibold pb-3.5" style="color: var(--text); border-bottom: 1px solid var(--border);">
+            ขั้นตอนติดตั้ง Apps Script &amp; แจ้งเตือน LINE อัตโนมัติ
           </h2>
-          <ol class="mt-4 flex-1 divide-y divide-slate-100 text-sm">
+          <ol class="mt-2 flex-1 divide-y divide-slate-100 text-sm">
             <li class="py-3.5">
-              <div class="font-semibold text-slate-900">01. เปิด Google Apps Script จากไฟล์ Google Sheet ของคุณ</div>
-              <p class="mt-1 text-slate-600 leading-relaxed">
+              <div class="font-semibold text-sm" style="color: var(--text);">01. เปิด Google Apps Script จากไฟล์ Google Sheet</div>
+              <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
                 เข้าไปที่ไฟล์ Google Sheet ตารางงานของคุณ เลือกเมนู <strong>Extensions → Apps Script</strong>
               </p>
             </li>
             <li class="py-3.5">
-              <div class="font-semibold text-slate-900">02. วางโค้ด Code.gs และ Index.html</div>
-              <p class="mt-1 text-slate-600 leading-relaxed">
-                คัดลอกไฟล์ <span class="font-mono text-xs">Code.gs</span> วางทับไฟล์หลัก และกดเครื่องหมาย <span class="font-mono text-xs">+</span> สร้างไฟล์ HTML ชื่อ <span class="font-mono text-xs">Index</span> แล้ววางโค้ด <span class="font-mono text-xs">Index.html</span>
+              <div class="font-semibold text-sm" style="color: var(--text);">02. วางโค้ด Code.gs และ Index.html</div>
+              <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
+                คัดลอกไฟล์ <span class="font-mono">Code.gs</span> วางทับไฟล์หลัก และกด <span class="font-mono">+</span> สร้างไฟล์ HTML ชื่อ <span class="font-mono">Index</span> แล้ววางโค้ด <span class="font-mono">Index.html</span>
               </p>
             </li>
             <li class="py-3.5">
-              <div class="font-semibold text-slate-900">03. เปิดสิทธิ์เข้ากลุ่มและตั้งค่า Messaging API ใน LINE</div>
-              <p class="mt-1 text-slate-600 leading-relaxed">
-                ใน LINE Official Account Manager ไปที่ <strong>ตั้งค่า → ตั้งค่าบัญชี → ฟีเจอร์แชท</strong> เปิด <strong>อนุญาตให้เข้าร่วมแชทกลุ่ม</strong> และเปิด <strong>Messaging API</strong> จากนั้นคัดลอก <span class="font-mono text-xs">Channel access token</span> จาก LINE Developers มาใส่ใน Apps Script (<strong>Project Settings → Script Properties</strong> ชื่อ <span class="font-mono text-xs">LINE_CHANNEL_ACCESS_TOKEN</span>)
+              <div class="font-semibold text-sm" style="color: var(--text);">03. ตั้งค่า Messaging API ใน LINE</div>
+              <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
+                ใน LINE Official Account Manager เปิด <strong>อนุญาตให้เข้าร่วมแชทกลุ่ม</strong> และ <strong>Messaging API</strong> จากนั้นนำ <span class="font-mono">Channel access token</span> ไปใส่ใน <strong>Project Settings → Script Properties</strong> ชื่อ <span class="font-mono">LINE_CHANNEL_ACCESS_TOKEN</span>
               </p>
             </li>
             <li class="py-3.5">
-              <div class="font-semibold text-slate-900">04. Deploy Web App, เชื่อม Webhook แล้วเชิญบอทเข้ากลุ่ม LINE</div>
-              <p class="mt-1 text-slate-600 leading-relaxed">
-                กด <strong>Deploy → New deployment → Web app</strong> (ตั้ง <em>Execute as: Me</em>, <em>Who has access: Anyone</em>) นำ URL ไปวางใน <strong>Webhook URL</strong> ของ LINE Developers แล้วเปิด <strong>Use webhook</strong> จากนั้นเชิญบอทเข้ากลุ่ม LINE — ระบบจะบันทึก Group ID ให้อัตโนมัติ พร้อมพิมพ์ <strong>วันนี้</strong> / <strong>พรุ่งนี้</strong> ในกลุ่มได้ทันที และรัน <span class="font-mono text-xs">setupDailyLineTriggers</span> 1 ครั้งเพื่อให้ส่งตารางงานวันถัดไปอัตโนมัติทุกวัน เวลา 15:50 น.
+              <div class="font-semibold text-sm" style="color: var(--text);">04. Deploy Web App และเชิญบอทเข้ากลุ่ม</div>
+              <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
+                กด <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) นำ URL ไปวางใน <strong>Webhook URL</strong> แล้วเชิญบอทเข้ากลุ่ม LINE จากนั้นรัน <span class="font-mono">setupDailyLineTriggers</span> 1 ครั้งเพื่อส่งอัตโนมัติเวลา 15:50 น.
               </p>
             </li>
           </ol>
@@ -497,66 +525,61 @@
       </div>
 
       <!-- Code Viewer -->
-      <section class="rounded-xl border border-slate-200 bg-white overflow-hidden ws-surface">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-          <div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-            <button id="btnCodeTabGs" type="button" class="rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
-              Code.gs (Backend + LINE Bot)
+      <section class="ws-surface rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5" style="border-bottom: 1px solid var(--border);">
+          <div class="flex items-center gap-1 rounded-lg p-1" style="background: var(--surface-muted);">
+            <button id="btnCodeTabGs" type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
+              Code.gs
             </button>
-            <button id="btnCodeTabHtml" type="button" class="rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
-              Index.html (GAS Standalone UI)
+            <button id="btnCodeTabHtml" type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer">
+              Index.html
             </button>
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="btnDownloadGasCode" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+            <button id="btnDownloadGasCode" type="button" class="ws-btn-ghost inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap cursor-pointer">
               <i data-lucide="download" class="h-3.5 w-3.5"></i>
               <span id="labelDownloadGasCode">ดาวน์โหลด Code.gs</span>
             </button>
-            <button id="btnCopyGasCode" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            <button id="btnCopyGasCode" type="button" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-opacity hover:opacity-90 whitespace-nowrap cursor-pointer" style="background-color: var(--text); color: var(--bg);">
               <i data-lucide="copy" class="h-3.5 w-3.5"></i>
               <span id="labelCopyGasCode">คัดลอก Code.gs</span>
             </button>
           </div>
         </div>
 
-        <pre class="max-h-[520px] overflow-auto bg-slate-950 p-6 font-mono text-xs leading-relaxed text-slate-100"><code id="gasCodeViewer"></code></pre>
+        <pre class="max-h-[500px] overflow-auto bg-slate-950 p-5 font-mono text-xs leading-relaxed text-slate-100"><code id="gasCodeViewer"></code></pre>
       </section>
     </div>
   </main>
 
   <!-- Confirmation Modal for Excel Upload -->
-  <div id="confirmUploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-    <div class="ws-modal-card w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+  <div id="confirmUploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
+    <div class="ws-modal-card ws-surface w-full max-w-lg rounded-xl p-6">
       <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-            <i data-lucide="alert-triangle" class="h-5 w-5"></i>
-          </div>
-          <div>
-            <h3 class="font-display text-base font-bold text-slate-900">ยืนยันการอัปเดตข้อมูลไปยัง Google Sheets</h3>
-            <p class="text-xs text-slate-500">ตรวจสอบรายการชีทที่จะเขียนทับหรือสร้างใหม่ก่อนดำเนินการ</p>
-          </div>
+        <div>
+          <h3 class="font-display text-base font-semibold" style="color: var(--text);">ยืนยันการอัปเดตไปยัง Google Sheets</h3>
+          <p class="mt-0.5 text-xs" style="color: var(--text-muted);">ตรวจสอบรายการชีทที่จะเขียนทับหรือสร้างใหม่ก่อนดำเนินการ</p>
         </div>
-        <button id="btnCloseConfirmModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer">
+        <button id="btnCloseConfirmModal" type="button" class="ws-btn-ghost rounded-lg p-1.5 cursor-pointer">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
       </div>
-      <div id="confirmModalList" class="mt-4 max-h-60 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200 px-3 py-1 text-xs"></div>
+      <div id="confirmModalList" class="mt-4 max-h-60 overflow-y-auto divide-y divide-slate-100 rounded-lg px-3 py-1 text-xs" style="border: 1px solid var(--border);"></div>
       <div class="mt-5 flex justify-end gap-2">
-        <button id="btnCancelConfirmModal" type="button" class="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+        <button id="btnCancelConfirmModal" type="button" class="ws-btn-ghost inline-flex h-9 items-center rounded-lg px-4 text-xs font-medium cursor-pointer">
           ยกเลิก
         </button>
         <button id="btnExecuteConfirmUpload" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-medium text-white hover:bg-emerald-700 cursor-pointer">
-          <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
-          <span>ยืนยันและอัปเดตทันที</span>
+          <i data-lucide="check" class="h-3.5 w-3.5"></i>
+          <span>ยืนยันและอัปเดต</span>
         </button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toastRoot" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+  <div id="toastRoot" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
     <i id="toastIcon" data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
     <span id="toastMessage"></span>
   </div>
@@ -1102,21 +1125,21 @@
         for (let i = 0; i < 4; i++) {
           rows +=
             '<div class="space-y-2 py-4">' +
-            '<div class="ws-skeleton h-4 w-36 animate-pulse rounded bg-slate-100"></div>' +
-            '<div class="ws-skeleton h-4 w-full animate-pulse rounded bg-slate-100"></div>' +
-            '<div class="ws-skeleton h-4 w-3/4 animate-pulse rounded bg-slate-100"></div>' +
+            '<div class="ws-skeleton h-4 w-32 animate-pulse rounded bg-slate-100"></div>' +
+            '<div class="ws-skeleton h-3.5 w-full animate-pulse rounded bg-slate-100"></div>' +
+            '<div class="ws-skeleton h-3.5 w-3/4 animate-pulse rounded bg-slate-100"></div>' +
             '</div>';
         }
         return (
-          '<section class="ws-surface flex-1 rounded-xl border border-slate-200 bg-white p-6">' +
-          '<div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">' +
+          '<section class="ws-surface flex-1 rounded-xl p-5">' +
+          '<div class="flex items-start justify-between gap-4 pb-4" style="border-bottom: 1px solid var(--border);">' +
           '<div class="space-y-2">' +
-          '<div class="ws-skeleton h-5 w-44 animate-pulse rounded bg-slate-100"></div>' +
-          '<div class="ws-skeleton h-4 w-60 animate-pulse rounded bg-slate-100"></div>' +
+          '<div class="ws-skeleton h-5 w-40 animate-pulse rounded bg-slate-100"></div>' +
+          '<div class="ws-skeleton h-3.5 w-56 animate-pulse rounded bg-slate-100"></div>' +
           '</div>' +
-          '<div class="ws-skeleton h-10 w-36 animate-pulse rounded-lg bg-slate-100"></div>' +
+          '<div class="ws-skeleton h-9 w-28 animate-pulse rounded-lg bg-slate-100"></div>' +
           '</div>' +
-          '<div class="divide-y divide-slate-100 pt-2">' + rows + '</div>' +
+          '<div class="divide-y divide-slate-100 pt-1">' + rows + '</div>' +
           '</section>'
         );
       }
@@ -1136,10 +1159,10 @@
         let metaHtml = '';
         if (schedule) {
           metaHtml =
-            '<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-slate-500 tabular-nums">' +
-            '<span class="font-medium text-slate-700">' + escapeHtml(schedule.thaiWeekday) + '</span>' +
+            '<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums" style="color: var(--text-muted);">' +
+            '<span class="font-medium" style="color: var(--text-secondary);">' + escapeHtml(schedule.thaiWeekday) + '</span>' +
             '<span aria-hidden="true">·</span>' +
-            '<span class="font-mono text-slate-700">' + escapeHtml(schedule.displayDate) + '</span>' +
+            '<span class="font-mono" style="color: var(--text-secondary);">' + escapeHtml(schedule.displayDate) + '</span>' +
             (schedule.sheetName ? '<span aria-hidden="true">·</span><span class="truncate">' + escapeHtml(schedule.sheetName) + '</span>' : '') +
             (schedule.found ? '<span aria-hidden="true">·</span><span>รวม ' + totalWorking + ' คน (เช้า ' + schedule.totalMorning + ' / สาย ' + schedule.totalLate + ')</span>' : '') +
             '</div>';
@@ -1149,10 +1172,10 @@
         if (!schedule || !schedule.found) {
           bodyHtml =
             '<div class="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">' +
-            '<i data-lucide="calendar-x-2" class="h-8 w-8 text-slate-300"></i>' +
-            '<p class="mt-3 text-sm font-medium text-slate-700">' + escapeHtml((schedule && schedule.reason) || 'ยังไม่มีข้อมูลตารางงานสำหรับวันนี้') + '</p>' +
-            '<p class="mt-1 max-w-sm text-xs text-slate-500">ตรวจสอบชื่อชีทใน Google Sheets หรืออัปโหลดไฟล์ Excel (.xlsx) ที่มีชีทของเดือนนี้เพื่อแสดงรายชื่อพนักงานแต่ละกะ</p>' +
-            '<button type="button" data-action="go-upload" class="mt-4 inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer whitespace-nowrap">อัปโหลดไฟล์ Excel (.xlsx)</button>' +
+            '<i data-lucide="calendar-x-2" class="h-7 w-7" style="color: var(--text-muted);"></i>' +
+            '<p class="mt-3 text-sm font-medium" style="color: var(--text);">' + escapeHtml((schedule && schedule.reason) || 'ยังไม่มีข้อมูลตารางงานสำหรับวันนี้') + '</p>' +
+            '<p data-admin-only="1" class="mt-1 max-w-sm text-xs" style="color: var(--text-muted);">ตรวจสอบชื่อชีทใน Google Sheets หรืออัปโหลดไฟล์ Excel (.xlsx) เพื่อแสดงรายชื่อพนักงาน</p>' +
+            '<button type="button" data-action="go-upload" data-admin-only="1" class="ws-btn-ghost mt-4 inline-flex h-8 items-center rounded-lg px-3.5 text-xs font-medium cursor-pointer whitespace-nowrap">อัปโหลดไฟล์ Excel (.xlsx)</button>' +
             '</div>';
         } else {
           let teamsHtml = '';
@@ -1161,55 +1184,55 @@
             const morningText = roster.morning.length > 0 ? roster.morning.join(', ') : '-';
             const lateText = roster.late.length > 0 ? roster.late.join(', ') : '-';
             teamsHtml +=
-              '<div class="py-4">' +
+              '<div class="py-3.5">' +
               '<div class="flex items-baseline justify-between gap-2">' +
-              '<h3 class="text-sm font-semibold text-slate-900">' + escapeHtml(team.lineHeader) + '</h3>' +
-              '<span class="text-xs text-slate-400 tabular-nums whitespace-nowrap">เช้า ' + roster.morning.length + ' · สาย ' + roster.late.length + '</span>' +
+              '<h3 class="text-sm font-semibold" style="color: var(--text);">ทีม ' + escapeHtml(team.key) + '</h3>' +
+              '<span class="font-mono text-[11px] tabular-nums whitespace-nowrap" style="color: var(--text-muted);">เช้า ' + roster.morning.length + ' · สาย ' + roster.late.length + '</span>' +
               '</div>' +
-              '<dl class="mt-2.5 space-y-1.5 text-sm">' +
-              '<div class="grid grid-cols-[84px_1fr] items-baseline gap-2">' +
-              '<dt class="font-medium text-amber-800 whitespace-nowrap">🌅 กะเช้า:</dt>' +
-              '<dd class="' + (roster.morning.length > 0 ? 'text-slate-800 leading-relaxed' : 'text-slate-400') + '">' + escapeHtml(morningText) + '</dd>' +
+              '<dl class="mt-2 space-y-1 text-sm">' +
+              '<div class="grid grid-cols-[64px_1fr] items-baseline gap-2">' +
+              '<dt class="text-xs font-semibold whitespace-nowrap" style="color: var(--morning);">กะเช้า</dt>' +
+              '<dd class="text-sm leading-relaxed" style="color: ' + (roster.morning.length > 0 ? 'var(--text-secondary)' : 'var(--text-muted)') + ';">' + escapeHtml(morningText) + '</dd>' +
               '</div>' +
-              '<div class="grid grid-cols-[84px_1fr] items-baseline gap-2">' +
-              '<dt class="font-medium text-sky-800 whitespace-nowrap">🌤️ กะสาย:</dt>' +
-              '<dd class="' + (roster.late.length > 0 ? 'text-slate-800 leading-relaxed' : 'text-slate-400') + '">' + escapeHtml(lateText) + '</dd>' +
+              '<div class="grid grid-cols-[64px_1fr] items-baseline gap-2">' +
+              '<dt class="text-xs font-semibold whitespace-nowrap" style="color: var(--late);">กะสาย</dt>' +
+              '<dd class="text-sm leading-relaxed" style="color: ' + (roster.late.length > 0 ? 'var(--text-secondary)' : 'var(--text-muted)') + ';">' + escapeHtml(lateText) + '</dd>' +
               '</div>' +
               '</dl>' +
               '</div>';
           });
 
           const rawHtml = showRaw
-            ? '<div class="mb-4 mt-2 border-t border-slate-200 pt-4">' +
-              '<div class="mb-2 flex items-center justify-between text-xs text-slate-500">' +
-              '<span>รูปแบบข้อความมาตรฐานสำหรับส่งเข้า LINE</span>' +
+            ? '<div class="mb-4 mt-2 pt-4" style="border-top: 1px solid var(--border);">' +
+              '<div class="mb-2 flex items-center justify-between text-xs" style="color: var(--text-muted);">' +
+              '<span>รูปแบบข้อความสำหรับส่งเข้า LINE</span>' +
               '<span class="font-mono tabular-nums">' + lineText.length + ' ตัวอักษร</span>' +
               '</div>' +
               '<pre class="overflow-x-auto rounded-lg bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 whitespace-pre-wrap">' + escapeHtml(lineText) + '</pre>' +
               '</div>'
             : '';
 
-          bodyHtml = '<div class="flex-1 px-6 py-2"><div class="divide-y divide-slate-100">' + teamsHtml + '</div>' + rawHtml + '</div>';
+          bodyHtml = '<div class="flex-1 px-5 py-1"><div class="divide-y divide-slate-100">' + teamsHtml + '</div>' + rawHtml + '</div>';
         }
 
         const previewBtnHtml = schedule && schedule.found
-          ? '<button type="button" data-action="toggle-raw" data-card="' + cardKey + '" class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer">' +
+          ? '<button type="button" data-action="toggle-raw" data-card="' + cardKey + '" class="ws-btn-ghost inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer">' +
             '<i data-lucide="' + (showRaw ? 'eye-off' : 'eye') + '" class="h-3.5 w-3.5"></i>' +
-            '<span>' + (showRaw ? 'ซ่อนข้อความ' : 'ตัวอย่าง LINE') + '</span>' +
+            '<span>' + (showRaw ? 'ซ่อน' : 'LINE') + '</span>' +
             '</button>'
           : '';
 
         container.innerHTML =
-          '<section class="ws-surface flex flex-1 flex-col rounded-xl border border-slate-200 bg-white">' +
-          '<div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">' +
+          '<section class="ws-surface flex flex-1 flex-col rounded-xl">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3 px-5 py-4" style="border-bottom: 1px solid var(--border);">' +
           '<div class="min-w-0">' +
-          '<h2 class="font-display text-lg font-semibold tracking-tight text-slate-900">' + escapeHtml(title) + '</h2>' +
+          '<h2 class="font-display text-base font-semibold tracking-tight" style="color: var(--text);">' + escapeHtml(title) + '</h2>' +
           metaHtml +
           '</div>' +
-          '<div class="flex items-center gap-2 shrink-0">' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
           previewBtnHtml +
-          '<button type="button" data-action="copy-card" data-card="' + cardKey + '"' + (!schedule ? ' disabled' : '') + ' class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer">' +
-          '<span>📋 คัดลอกตารางงาน</span>' +
+          '<button type="button" data-action="copy-card" data-card="' + cardKey + '"' + (!schedule ? ' disabled' : '') + ' class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer">' +
+          '<i data-lucide="copy" class="h-3.5 w-3.5"></i><span>คัดลอก LINE</span>' +
           '</button>' +
           '</div>' +
           '</div>' +
@@ -1228,11 +1251,12 @@
             if (!schedule) return;
             const ok = await copyText(formatLineMessage(schedule));
             if (ok) {
-              btn.innerHTML = '<i data-lucide="check" class="h-4 w-4"></i><span>คัดลอกแล้ว</span>';
+              btn.innerHTML = '<i data-lucide="check" class="h-3.5 w-3.5"></i><span>คัดลอกแล้ว</span>';
               refreshIcons();
               showToast('คัดลอกเรียบร้อยแล้ว');
               setTimeout(function () {
-                btn.innerHTML = '<span>📋 คัดลอกตารางงาน</span>';
+                btn.innerHTML = '<i data-lucide="copy" class="h-3.5 w-3.5"></i><span>คัดลอก LINE</span>';
+                refreshIcons();
               }, 1800);
             }
           });
@@ -1246,9 +1270,9 @@
       }
 
       function renderAllCards() {
-        renderScheduleCard('cardToday', 'today', 'ตารางการทำงานวันนี้ (Today)', todaySchedule, loadingMain);
-        renderScheduleCard('cardTomorrow', 'tomorrow', 'ตารางการทำงานพรุ่งนี้ (Tomorrow)', tomorrowSchedule, loadingMain);
-        renderScheduleCard('cardSearchResult', 'search', 'ผลการค้นหาตารางงาน', searchedSchedule, loadingSearch);
+        renderScheduleCard('cardToday', 'today', 'วันนี้ (Today)', todaySchedule, loadingMain);
+        renderScheduleCard('cardTomorrow', 'tomorrow', 'พรุ่งนี้ (Tomorrow)', tomorrowSchedule, loadingMain);
+        renderScheduleCard('cardSearchResult', 'search', 'ผลการค้นหา', searchedSchedule, loadingSearch);
         renderLineBotPreview();
       }
 
@@ -1339,7 +1363,14 @@
       }
 
       // ===== Tab Navigation =====
+      function isAdminUser() {
+        return window.__wsIsAdmin === true;
+      }
+
       function setActiveTab(tab) {
+        if (!isAdminUser() && (tab === 'upload' || tab === 'gas')) {
+          tab = 'dashboard';
+        }
         activeTab = tab;
         ['dashboard', 'upload', 'gas'].forEach(function (t) {
           const panel = document.getElementById('tab-' + t);
@@ -1367,6 +1398,12 @@
         }
         refreshIcons();
       }
+
+      window.__wsOnAdminChange = function (allowed) {
+        if (!allowed && activeTab !== 'dashboard') {
+          setActiveTab('dashboard');
+        }
+      };
 
       // ===== Excel Upload & Sample Generator =====
       function loadGasConfig() {

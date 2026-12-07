@@ -5,221 +5,199 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Area ROM Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      function applyInitialTheme(isDark) {
+        document.documentElement.classList.toggle("dark-mode", !!isDark);
+        if (document.body) document.body.classList.toggle("dark-mode", !!isDark);
+      }
+      function readInitialTheme() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+            return window.parent.document.documentElement.classList.contains("dark-mode");
+          }
+        } catch {}
+        try {
+          var t = localStorage.getItem("afpl_hub_theme");
+          if (t === "dark") return true;
+          if (t === "light") return false;
+          return localStorage.getItem("rom_dark_mode") === "enabled";
+        } catch {}
+        return false;
+      }
+      applyInitialTheme(readInitialTheme());
+    })();
+  </script>
 
   <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --success: #059669;
+      --danger: #dc2626;
+    }
+
+    html.dark-mode,
+    body.dark-mode {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --surface-hover: #1e293b;
+      --border: #1e293b;
+      --border-subtle: #1e293b;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
     * {
       box-sizing: border-box;
-      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
     }
 
     body {
       margin: 0;
-      font-family: Arial, "Noto Sans Thai", sans-serif;
-      background: #f4f6f8;
-      color: #222;
+      font-family: "IBM Plex Sans Thai", "Prompt", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* DARK MODE STYLES (Synced with Hub) */
-    html.dark-mode,
-    body.dark-mode {
-      background: #0f172a;
-      color: #e2e8f0;
-      color-scheme: dark;
+    h1, h2, h3 {
+      font-family: "Prompt", "IBM Plex Sans Thai", system-ui, sans-serif;
     }
 
-    body.dark-mode .search-box,
-    body.dark-mode .team-card,
-    body.dark-mode .empty,
-    body.dark-mode .stats-card {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45);
+    /* TOP HEADER */
+    .rom-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
 
-    body.dark-mode .header h1,
-    body.dark-mode .result-header h2,
-    body.dark-mode .field label {
-      color: #f8fafc;
+    .rom-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
 
-    body.dark-mode .header p,
-    body.dark-mode .hint,
-    body.dark-mode .summary,
-    body.dark-mode .result-count,
-    body.dark-mode .stats-label {
-      color: #94a3b8;
+    .rom-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
-    body.dark-mode .stats-value {
-      color: #60a5fa;
+    .rom-brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    body.dark-mode .status {
-      color: #cbd5e1;
-    }
-    body.dark-mode .status.success {
-      color: #4ade80;
-    }
-    body.dark-mode .status.error {
-      color: #f87171;
-    }
-    body.dark-mode .status.info {
-      color: #60a5fa;
+    .rom-brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
     }
 
-    body.dark-mode .field input {
-      background: #0f172a;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    body.dark-mode .field input::placeholder {
-      color: #64748b;
-    }
-
-    body.dark-mode .field input:focus {
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
-    }
-
-    body.dark-mode .address-field input {
-      border-color: #3b82f6;
-    }
-
-    body.dark-mode .suggestions {
-      background: #1e293b;
-      border-color: #334155;
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.5);
-    }
-
-    body.dark-mode .suggestion-item {
-      color: #e2e8f0;
-    }
-
-    body.dark-mode .suggestion-item:hover {
-      background: #334155;
-    }
-
-    body.dark-mode .suggestion-empty {
-      color: #94a3b8;
-    }
-
-    body.dark-mode .area-item {
-      border-top-color: #334155;
-      color: #cbd5e1;
-    }
-
-    body.dark-mode .area-main .region,
-    body.dark-mode .area-main .district,
-    body.dark-mode .area-main .subdistrict {
-      color: #f8fafc;
-    }
-
-    body.dark-mode .area-main .province {
-      color: #94a3b8;
-    }
-
-    body.dark-mode .team-area-count {
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
-    }
-
-    body.dark-mode .copy-btn {
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
-    }
-
-    body.dark-mode .copy-btn:hover {
-      background: rgba(59, 130, 246, 0.35);
-    }
-
-    body.dark-mode .filter-chip {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
-    }
-
-    body.dark-mode .filter-chip:hover {
-      background: #334155;
-      color: #f8fafc;
-    }
-
-    body.dark-mode .filter-chip.active {
-      background: #2563eb;
-      color: #fff;
-      border-color: #3b82f6;
+    .rom-brand p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 30px 20px 50px;
-    }
-
-    .header-bar {
+      padding: 24px 24px 56px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25px;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .header {
-      text-align: center;
-      flex-grow: 1;
-    }
-
-    .header h1 {
-      margin: 0 0 8px;
-      font-size: 32px;
-    }
-
-    .header p {
-      margin: 0;
-      color: #666;
-      font-size: 15px;
-    }
-
-    /* DASHBOARD STATS */
+    /* UNIFIED HAIRLINE METRIC STRIP */
     .stats-container {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin-bottom: 25px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
     }
 
     .stats-card {
-      background: #fff;
-      border-radius: 12px;
       padding: 16px 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stats-card:last-child {
+      border-right: none;
     }
 
     .stats-label {
-      font-size: 13px;
-      color: #666;
-      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
     }
 
     .stats-value {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 22px;
-      font-weight: bold;
-      color: #1976d2;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
 
+    /* SEARCH SURFACE */
     .search-box {
-      background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-      margin-bottom: 25px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
     }
 
     .fields {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 15px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
     }
 
     .field {
@@ -233,204 +211,237 @@
 
     .field label {
       display: block;
-      font-weight: bold;
-      margin-bottom: 7px;
-      font-size: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
     }
 
     .field input {
       width: 100%;
-      padding: 12px 13px;
-      border: 1px solid #ccc;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
+      font-family: inherit;
       outline: none;
-      background: #fff;
-      color: inherit;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field.address-field input {
+      height: 44px;
+      font-size: 14px;
+      background: var(--surface);
+    }
+
+    .field input::placeholder {
+      color: var(--text-muted);
     }
 
     .field input:focus {
-      border-color: #1976d2;
-      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.1);
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .field input.has-value {
-      border-color: #1976d2;
-    }
-
-    .address-field input {
-      border-color: #90bce8;
+      border-color: var(--accent-border);
+      background: var(--surface);
     }
 
     .suggestions {
       position: absolute;
-      top: 100%;
+      top: calc(100% + 4px);
       left: 0;
       right: 0;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-      max-height: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
       overflow-y: auto;
       z-index: 1000;
       display: none;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    html.dark-mode .suggestions {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
     .suggestion-item {
-      padding: 10px 12px;
+      padding: 9px 12px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
+      color: var(--text);
+      transition: background-color 0.12s ease;
     }
 
     .suggestion-item:hover {
-      background: #f1f5f9;
+      background: var(--surface-muted);
     }
 
     .suggestion-empty {
       padding: 10px 12px;
-      color: #888;
-      font-size: 13px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* ACTION ROW */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .buttons {
       display: flex;
-      gap: 10px;
-      margin-top: 18px;
+      align-items: center;
+      gap: 8px;
     }
 
     button {
       border: none;
       border-radius: 8px;
-      padding: 11px 22px;
-      font-size: 15px;
-      cursor: pointer;
       font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     #searchBtn {
-      background: #1976d2;
-      color: #fff;
+      height: 38px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     #searchBtn:hover {
-      background: #1565c0;
+      background: var(--accent-hover);
     }
 
     #clearBtn {
-      background: #e0e0e0;
-      color: #333;
+      height: 38px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     #clearBtn:hover {
-      background: #d0d0d0;
-    }
-
-    body.dark-mode #clearBtn {
-      background: #333;
-      color: #ddd;
-    }
-    body.dark-mode #clearBtn:hover {
-      background: #444;
-    }
-
-    .hint {
-      margin-top: 12px;
-      color: #777;
-      font-size: 13px;
-      line-height: 1.7;
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     .status {
-      margin-bottom: 12px;
-      color: #555;
-      font-size: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 20px;
     }
 
     .status.success {
-      color: #388e3c;
+      color: var(--success);
     }
 
     .status.error {
-      color: #d32f2f;
+      color: var(--danger);
     }
 
     .status.info {
-      color: #1976d2;
+      color: var(--accent);
     }
 
-    /* WORK TYPE FILTER CHIPS */
-    .filter-section {
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* RESULTS TOOLBAR */
+    .results-toolbar {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
       flex-wrap: wrap;
-    }
-
-    .filter-label {
-      font-size: 14px;
-      font-weight: bold;
-      color: #555;
-    }
-
-    body.dark-mode .filter-label {
-      color: #aaa;
-    }
-
-    .filter-chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .filter-chip {
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 13px;
-      cursor: pointer;
-      color: #555;
-      font-family: inherit;
-    }
-
-    .filter-chip:hover {
-      background: #eef5fc;
-      border-color: #90bce8;
-      color: #1976d2;
-    }
-
-    .filter-chip.active {
-      background: #1976d2;
-      color: #fff;
-      border-color: #1976d2;
-      font-weight: bold;
-    }
-
-    .result-header {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 12px;
     }
 
-    .result-header h2 {
+    .result-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .result-heading h2 {
       margin: 0;
-      font-size: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
 
     .result-count {
-      color: #666;
-      font-size: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
+    /* SEGMENTED WORK-TYPE FILTER */
+    .filter-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .filter-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .filter-chip:hover {
+      color: var(--text);
+    }
+
+    .filter-chip.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* RESULT CARDS */
     .results {
       display: flex;
       flex-direction: column;
@@ -438,66 +449,88 @@
     }
 
     .team-card {
-      background: #fff;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 17px 18px;
-      box-shadow: 0 2px 9px rgba(0, 0, 0, 0.07);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
     }
 
     .team-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+      border-color: var(--accent-border);
+    }
+
+    .team-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .team-title-wrap {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .team-title {
-      font-size: 16px;
-      font-weight: bold;
-      line-height: 1.5;
-      margin-bottom: 10px;
+      font-family: "Prompt", "IBM Plex Sans Thai", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
       word-break: break-word;
-      color: #222;
-      padding-right: 120px;
+      line-height: 1.4;
     }
 
-    body.dark-mode .team-title {
-      color: #fff;
+    .team-area-count {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
-    /* COPY BUTTON */
     .copy-btn {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      background: #eef5fc;
-      color: #1976d2;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .copy-btn:hover {
-      background: #d8e8fc;
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--success);
+      color: var(--success);
     }
 
     .area-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
     }
 
     .area-item {
-      padding: 7px 4px;
-      border-top: 1px solid #f0f0f0;
-      color: #555;
-      font-size: 14px;
-      line-height: 1.6;
+      padding: 10px 18px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px;
+      line-height: 1.55;
       word-break: break-word;
     }
 
@@ -506,106 +539,120 @@
     }
 
     .area-main {
-      font-size: 14px;
-      color: #444;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--text-secondary);
     }
 
     .area-main .region {
-      font-weight: bold;
-      color: #333;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .area-main .sep {
+      color: var(--text-muted);
+      opacity: 0.55;
+      user-select: none;
     }
 
     .area-main .district,
     .area-main .subdistrict {
-      color: #333;
+      color: var(--text);
+      font-weight: 500;
     }
 
     .area-main .province {
-      color: #555;
-    }
-
-    .team-area-count {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 2px 7px;
-      border-radius: 20px;
-      background: #eef5fc;
-      color: #1976d2;
-      font-size: 11px;
-      font-weight: normal;
-      vertical-align: middle;
+      color: var(--text-muted);
+      font-size: 12px;
     }
 
     .empty {
-      background: #fff;
-      padding: 30px;
-      text-align: center;
-      color: #777;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 2px 9px rgba(0, 0, 0, 0.05);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
     }
 
     .summary {
-      margin-top: 5px;
-      color: #777;
-      font-size: 13px;
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
       text-align: right;
     }
 
     @media (max-width: 800px) {
-      .fields {
-        grid-template-columns: 1fr;
+      .rom-header-inner {
+        padding: 0 16px;
       }
 
-      .field.address-field {
-        grid-column: auto;
+      .rom-brand p {
+        display: none;
       }
 
       .container {
-        padding: 20px 12px 40px;
-      }
-
-      .header-bar {
-        flex-direction: column;
-        gap: 15px;
+        padding: 16px 16px 44px;
       }
 
       .stats-container {
         grid-template-columns: 1fr;
       }
 
-      .header h1 {
-        font-size: 26px;
+      .stats-card {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+
+      .stats-card:last-child {
+        border-bottom: none;
+      }
+
+      .stats-label {
+        margin-bottom: 0;
+      }
+
+      .stats-value {
+        font-size: 18px;
+      }
+
+      .fields {
+        grid-template-columns: 1fr;
+      }
+
+      .action-row {
+        flex-direction: column;
+        align-items: stretch;
       }
 
       .buttons {
-        flex-direction: column;
-      }
-
-      button {
         width: 100%;
       }
 
-      .result-header {
-        align-items: flex-start;
-        gap: 8px;
-        flex-direction: column;
+      #searchBtn,
+      #clearBtn {
+        flex: 1;
+        justify-content: center;
       }
 
-      .team-title {
-        font-size: 15px;
-        padding-right: 0;
-        padding-bottom: 35px;
+      .team-card-head {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
       .copy-btn {
-        top: auto;
-        bottom: 12px;
-        right: 15px;
-      }
-
-      .area-main {
-        font-size: 13px;
+        align-self: flex-start;
       }
     }
   </style>
@@ -613,164 +660,147 @@
 
 <body>
 
-  <div class="container">
-
-    <!-- HEADER -->
-    <div class="header-bar">
-      <div class="header" style="text-align: left;">
-        <h1 style="margin: 0 0 4px; font-size: 28px;">Area ROM Search</h1>
-        <p style="margin: 0; font-size: 14px;">ค้นหาข้อมูลพื้นที่และทีม ROM จาก Google Sheets</p>
+  <!-- MINIMALIST TOP HEADER -->
+  <header class="rom-header">
+    <div class="rom-header-inner">
+      <div class="rom-brand">
+        <div class="rom-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <h1>Area ROM Search</h1>
+          <p>ค้นหาข้อมูลพื้นที่และทีม ROM จาก Google Sheets</p>
+        </div>
       </div>
     </div>
+  </header>
 
-    <!-- DASHBOARD STATS SUMMARY -->
-    <div class="stats-container">
+  <main class="container">
+
+    <!-- UNIFIED HAIRLINE METRIC STRIP -->
+    <section class="stats-container" aria-label="สรุปข้อมูลระบบ">
       <div class="stats-card">
-        <div class="stats-label">📊 ข้อมูลทั้งหมดในระบบ</div>
+        <div class="stats-label">ข้อมูลทั้งหมดในระบบ</div>
         <div id="statTotalRows" class="stats-value">-</div>
       </div>
       <div class="stats-card">
-        <div class="stats-label">🛡️ ทีมให้บริการทั้งหมด</div>
+        <div class="stats-label">ทีมให้บริการทั้งหมด</div>
         <div id="statTotalTeams" class="stats-value">-</div>
       </div>
       <div class="stats-card">
-        <div class="stats-label">🌎 ภูมิภาคทั้งหมด (Region)</div>
+        <div class="stats-label">ภูมิภาคทั้งหมด (Region)</div>
         <div id="statTotalRegions" class="stats-value">-</div>
       </div>
-    </div>
+    </section>
 
-    <!-- SEARCH -->
-    <div class="search-box">
-
+    <!-- SEARCH PANEL -->
+    <section class="search-box">
       <div class="fields">
+
+        <!-- FULL ADDRESS (PRIMARY) -->
+        <div class="field address-field">
+          <label for="addressInput">ที่อยู่แบบเต็ม (Address)</label>
+          <input
+            type="text"
+            id="addressInput"
+            autocomplete="off"
+            placeholder="วางที่อยู่แบบเต็มได้ทันที ทั้งภาษาไทยและภาษาอังกฤษ ระบบจับคู่แขวง/ตำบลให้อัตโนมัติ"
+          >
+        </div>
 
         <!-- REGION -->
         <div class="field">
-          <label for="regionInput">
-            Region / ภูมิภาค
-          </label>
-
+          <label for="regionInput">Region / ภูมิภาค</label>
           <input
             type="text"
             id="regionInput"
             autocomplete="off"
             placeholder="เช่น BKK"
           >
-
           <div id="regionSuggestions" class="suggestions"></div>
         </div>
 
         <!-- DISTRICT -->
         <div class="field">
-          <label for="districtInput">
-            District / เขต / อำเภอ
-          </label>
-
+          <label for="districtInput">เขต / อำเภอ (District)</label>
           <input
             type="text"
             id="districtInput"
             autocomplete="off"
             placeholder="เช่น ห้วยขวาง"
           >
-
           <div id="districtSuggestions" class="suggestions"></div>
         </div>
 
         <!-- SUBDISTRICT TH -->
         <div class="field">
-          <label for="subdistrictInput">
-            Subdistrict / แขวง / ตำบล
-          </label>
-
+          <label for="subdistrictInput">แขวง / ตำบล (Subdistrict)</label>
           <input
             type="text"
             id="subdistrictInput"
             autocomplete="off"
             placeholder="เช่น ห้วยขวาง"
           >
-
           <div id="subdistrictSuggestions" class="suggestions"></div>
         </div>
 
         <!-- SUBDISTRICT EN -->
         <div class="field">
-          <label for="subdistrictEnInput">
-            Area
-          </label>
-
+          <label for="subdistrictEnInput">Area (EN)</label>
           <input
             type="text"
             id="subdistrictEnInput"
             autocomplete="off"
             placeholder="เช่น Huai Khwang"
           >
-
           <div id="subdistrictEnSuggestions" class="suggestions"></div>
         </div>
 
-        <!-- FULL ADDRESS -->
-        <div class="field address-field">
-          <label for="addressInput">
-            📍 Address / ที่อยู่แบบเต็ม
-          </label>
-
-          <input
-            type="text"
-            id="addressInput"
-            autocomplete="off"
-            placeholder="วางที่อยู่แบบเต็มได้เลย ทั้งไทยและอังกฤษ รองรับทุกพื้นที่อัตโนมัติ"
-          >
-        </div>
-
       </div>
 
-      <!-- BUTTONS -->
-      <div class="buttons">
-        <button id="searchBtn" type="button">
-          🔍 ค้นหา
-        </button>
+      <!-- ACTION ROW -->
+      <div class="action-row">
+        <div class="buttons">
+          <button id="searchBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>ค้นหา</span>
+          </button>
 
-        <button id="clearBtn" type="button">
-          ✕ ล้างข้อมูล
-        </button>
+          <button id="clearBtn" type="button">
+            <span>ล้างข้อมูล</span>
+          </button>
+        </div>
+
+        <div id="status" class="status"></div>
       </div>
 
       <div class="hint">
-        💡 กรอกช่องใดช่องหนึ่งก็ได้ หรือกรอกหลายช่องเพื่อค้นหา (รองรับที่อยู่ภาษาอังกฤษทุกรูปแบบ ระบบดึงข้อมูลจาก Sheets อัตโนมัติ)
+        กรอกช่องใดช่องหนึ่งหรือหลายช่องร่วมกันได้ · กด Enter เพื่อค้นหาทันที
+      </div>
+    </section>
+
+    <!-- RESULTS HEADER & WORK TYPE SEGMENTED FILTER -->
+    <div class="results-toolbar">
+      <div class="result-heading">
+        <h2>ผลการค้นหา</h2>
+        <div id="resultCount" class="result-count">-</div>
       </div>
 
-    </div>
-
-    <!-- STATUS -->
-    <div id="status" class="status"></div>
-
-    <!-- WORK TYPE FILTER CHIPS -->
-    <div class="filter-section">
-      <div class="filter-label">🏷️ กรองประเภทงาน:</div>
-      <div class="filter-chips">
-        <button type="button" class="filter-chip active" data-filter="all">ทั้งหมด (All)</button>
-        <button type="button" class="filter-chip" data-filter="install">🛠️ Install (ติดตั้ง)</button>
-        <button type="button" class="filter-chip" data-filter="ma">🔧 MA (ซ่อมบำรุง)</button>
-      </div>
-    </div>
-
-    <!-- RESULT HEADER -->
-    <div class="result-header">
-      <h2>ผลการค้นหา</h2>
-
-      <div id="resultCount" class="result-count">
-        -
+      <div class="filter-chips" role="group" aria-label="กรองประเภทงาน">
+        <button type="button" class="filter-chip active" data-filter="all">ทั้งหมด</button>
+        <button type="button" class="filter-chip" data-filter="install">Install</button>
+        <button type="button" class="filter-chip" data-filter="ma">MA</button>
       </div>
     </div>
 
-    <!-- RESULTS -->
+    <!-- RESULTS LIST -->
     <div id="results" class="results">
       <div class="empty">
         กรุณากรอกข้อมูลแล้วกดค้นหา
       </div>
     </div>
 
-  </div>
+  </main>
 
   <script>
 
@@ -1453,7 +1483,7 @@
           return;
         }
 
-        status.textContent = "📍 ตรวจพบพื้นที่: " + addressArea.thaiName + (addressArea.districtTh ? " (เขต/อำเภอ: " + addressArea.districtTh + ")" : "");
+        status.textContent = "ตรวจพบพื้นที่: " + addressArea.thaiName + (addressArea.districtTh ? " (" + addressArea.districtTh + ")" : "");
         status.className = "status info";
       }
 
@@ -1505,7 +1535,7 @@
       }
 
       if (!filteredData.length) {
-        resultCount.textContent = "0 ทีม (จากตัวกรอง)";
+        resultCount.textContent = "0 ทีม";
         const empty = document.createElement("div");
         empty.className = "empty";
         empty.textContent = `ไม่พบทีมประเภท ${currentWorkFilter.toUpperCase()} ในพื้นที่นี้`;
@@ -1524,14 +1554,12 @@
       resultCount.textContent = grouped.size.toLocaleString() + " ทีม";
 
       const frag = document.createDocumentFragment();
+      const copyIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+      const checkIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
       grouped.forEach((rows, teamName) => {
         const card = document.createElement("div");
         card.className = "team-card";
-
-        const title = document.createElement("div");
-        title.className = "team-title";
-        title.textContent = teamName;
 
         const uniqueAreas = new Map();
 
@@ -1549,32 +1577,54 @@
           }
         });
 
+        const head = document.createElement("div");
+        head.className = "team-card-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "team-title-wrap";
+
+        const title = document.createElement("div");
+        title.className = "team-title";
+        title.textContent = teamName;
+
         const areaCount = document.createElement("span");
         areaCount.className = "team-area-count";
-        areaCount.textContent = uniqueAreas.size + " พื้นที่";
-        title.appendChild(areaCount);
-        card.appendChild(title);
+        areaCount.textContent = "· " + uniqueAreas.size + " พื้นที่";
 
-        // COPY BUTTON
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(areaCount);
+
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-btn";
         copyBtn.type = "button";
-        copyBtn.innerHTML = "📋 คัดลอกทีม";
+        copyBtn.innerHTML = copyIconSvg + "<span>คัดลอกทีม</span>";
 
         copyBtn.addEventListener("click", async function() {
           const ok = await copyText(teamName);
           if (ok) {
-            copyBtn.innerHTML = "✅ คัดลอกแล้ว";
+            copyBtn.classList.add("copied");
+            copyBtn.innerHTML = checkIconSvg + "<span>คัดลอกแล้ว</span>";
             setTimeout(() => {
-              copyBtn.innerHTML = "📋 คัดลอกทีม";
+              copyBtn.classList.remove("copied");
+              copyBtn.innerHTML = copyIconSvg + "<span>คัดลอกทีม</span>";
             }, 2000);
           }
         });
 
-        card.appendChild(copyBtn);
+        head.appendChild(titleWrap);
+        head.appendChild(copyBtn);
+        card.appendChild(head);
 
         const areaList = document.createElement("div");
         areaList.className = "area-list";
+
+        function makeSep() {
+          const sep = document.createElement("span");
+          sep.className = "sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "·";
+          return sep;
+        }
 
         uniqueAreas.forEach(area => {
           const areaItem = document.createElement("div");
@@ -1585,35 +1635,37 @@
 
           const regionSpan = document.createElement("span");
           regionSpan.className = "region";
-          regionSpan.textContent = "🌎 " + (area.region || "-");
+          regionSpan.textContent = area.region || "-";
 
           const districtSpan = document.createElement("span");
           districtSpan.className = "district";
-          districtSpan.textContent = " 📍 " + (area.district || "-");
+          districtSpan.textContent = area.district || "-";
 
           const subdistrictSpan = document.createElement("span");
           subdistrictSpan.className = "subdistrict";
-          subdistrictSpan.textContent = " 📍 " + (area.subdistrict || "-");
+          subdistrictSpan.textContent = area.subdistrict || "-";
 
           const englishSpan = document.createElement("span");
           englishSpan.className = "province";
 
-          let englishText = " 🇬🇧 ";
+          let englishText = "";
           if (area.province && area.subdistrictEn) {
-            englishText += area.province + " " + area.subdistrictEn;
+            englishText = area.province + " / " + area.subdistrictEn;
           } else if (area.province) {
-            englishText += area.province;
+            englishText = area.province;
           } else if (area.subdistrictEn) {
-            englishText += area.subdistrictEn;
+            englishText = area.subdistrictEn;
           } else {
-            englishText += "-";
+            englishText = "-";
           }
-
           englishSpan.textContent = englishText;
 
           areaMain.appendChild(regionSpan);
+          areaMain.appendChild(makeSep());
           areaMain.appendChild(districtSpan);
+          areaMain.appendChild(makeSep());
           areaMain.appendChild(subdistrictSpan);
+          areaMain.appendChild(makeSep());
           areaMain.appendChild(englishSpan);
 
           areaItem.appendChild(areaMain);
