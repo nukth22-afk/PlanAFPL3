@@ -9124,7 +9124,7 @@ void bootFirebaseAuth();
       id: 'failed-tracker',
       label: 'ติดตามใบงาน Failed',
       title: 'ติดตามใบงาน Failed',
-      src: './apps/failed-tracker/index.html?v=3'
+      src: './apps/failed-tracker/index.html?v=4'
     },
     'work-schedule': {
       id: 'work-schedule',
@@ -9151,7 +9151,7 @@ void bootFirebaseAuth();
   function postThemeToFrame(iframe, isDark) {
     try {
       if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'hub-theme-change', theme: isDark ? 'dark' : 'light' }, '*');
+        iframe.contentWindow.postMessage({ type: 'hub-theme-change', theme: isDark ? 'dark' : 'light', dark: !!isDark }, '*');
       }
     } catch {}
   }

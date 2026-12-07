@@ -955,18 +955,23 @@
         return false;
       }
       applySharedTheme(readSharedTheme());
+      document.addEventListener('DOMContentLoaded', function () {
+        applySharedTheme(readSharedTheme());
+      });
       window.addEventListener('message', function (ev) {
-        if (ev && ev.data && ev.data.type === 'hub-theme-change') {
-          applySharedTheme(!!ev.data.dark);
+        var msg = ev && ev.data;
+        if (msg && msg.type === 'hub-theme-change') {
+          var isDark = typeof msg.theme === 'string' ? msg.theme === 'dark' : !!msg.dark;
+          applySharedTheme(isDark);
         }
       });
       window.addEventListener('storage', function (ev) {
-        if (!ev || ev.key === 'afpl_hub_theme' || ev.key === 'rom_dark_mode') {
+        if (!ev) return;
+        if (ev.key === 'afpl_hub_theme') {
+          applySharedTheme(ev.newValue === 'dark');
+        } else if (ev.key === 'rom_dark_mode') {
           applySharedTheme(readSharedTheme());
         }
-      });
-      window.addEventListener('DOMContentLoaded', function () {
-        applySharedTheme(readSharedTheme());
       });
     })();
   </script>
