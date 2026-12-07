@@ -467,10 +467,181 @@ app.get('/api/presence/count', (_req: Request, res: Response) => {
   res.json({ count: getActiveUserCount() });
 });
 
+// ===== Area ROM Search Cached Google Sheets CSV Endpoint =====
+const AREA_ROM_CSV_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vTqZ-wlrqIB2aB4GoLiiUNk946EGiHCo0JZxPnDw08KMofmBs9g8z1L6JD2OYTEFaipCKR_AngY6Qv_/pub?output=csv';
+const AREA_ROM_CACHE_TTL_MS = 5 * 60 * 1000;
+interface AreaRomPayload {
+  totalRows: number;
+  teams: string[];
+  regions: string[];
+  rows: Array<[number, number, string, string, string, string]>;
+}
+let areaRomCache: { fetchedAt: number; payload: AreaRomPayload } | null = null;
+let areaRomInFlight: Promise<AreaRomPayload> | null = null;
+
+function parseAreaRomCsvLine(line: string): string[] {
+  if (line.indexOf('"') === -1) return line.split(',');
+  const cells: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      cells.push(cell);
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell);
+  return cells;
+}
+
+function buildCompactAreaRomPayload(text: string) {
+  const rawLines: string[] = [];
+  let start = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (inQuotes && text[i + 1] === '"') {
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (i > start) rawLines.push(text.slice(start, i));
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      start = i + 1;
+    }
+  }
+  if (start < text.length) rawLines.push(text.slice(start));
+
+  if (!rawLines.length) {
+    return { totalRows: 0, teams: [] as string[], regions: [] as string[], rows: [] as Array<[number, number, string, string, string, string]> };
+  }
+
+  const headers = parseAreaRomCsvLine(rawLines[0]).map((h) => h.trim().replace(/^\uFEFF/, ''));
+  const idxRegion = headers.indexOf('region');
+  const idxTeam = headers.indexOf('team_name');
+  const idxDist = headers.indexOf('district_th');
+  const idxSub = headers.indexOf('subdistrict_th');
+  const idxProv = headers.indexOf('province_en');
+  const idxSubEn = headers.indexOf('subdistrict_en');
+
+  const regionDict = new Map<string, number>();
+  const teamDict = new Map<string, number>();
+  const regions: string[] = [];
+  const teams: string[] = [];
+  const seen = new Set<string>();
+  const rows: Array<[number, number, string, string, string, string]> = [];
+  let totalRows = 0;
+
+  const getRegionId = (val: string) => {
+    let id = regionDict.get(val);
+    if (id === undefined) {
+      id = regions.length;
+      regions.push(val);
+      regionDict.set(val, id);
+    }
+    return id;
+  };
+  const getTeamId = (val: string) => {
+    let id = teamDict.get(val);
+    if (id === undefined) {
+      id = teams.length;
+      teams.push(val);
+      teamDict.set(val, id);
+    }
+    return id;
+  };
+
+  for (let i = 1; i < rawLines.length; i++) {
+    const line = rawLines[i];
+    if (!line || !line.trim()) continue;
+    const cols = parseAreaRomCsvLine(line);
+    const region = idxRegion !== -1 && cols[idxRegion] ? cols[idxRegion].trim() : '';
+    const team = idxTeam !== -1 && cols[idxTeam] ? cols[idxTeam].trim() : '';
+    const dist = idxDist !== -1 && cols[idxDist] ? cols[idxDist].trim() : '';
+    const sub = idxSub !== -1 && cols[idxSub] ? cols[idxSub].trim() : '';
+    const prov = idxProv !== -1 && cols[idxProv] ? cols[idxProv].trim() : '';
+    const subEn = idxSubEn !== -1 && cols[idxSubEn] ? cols[idxSubEn].trim() : '';
+    if (!region && !team && !dist && !sub && !prov && !subEn) continue;
+    totalRows++;
+
+    const key = `${region}\x1f${team}\x1f${dist}\x1f${sub}\x1f${prov}\x1f${subEn}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push([getRegionId(region), getTeamId(team), dist, sub, prov, subEn]);
+  }
+
+  return { totalRows, teams, regions, rows };
+}
+
+async function fetchAreaRomPayload(forceRefresh: boolean) {
+  if (!forceRefresh && areaRomCache && Date.now() - areaRomCache.fetchedAt < AREA_ROM_CACHE_TTL_MS) {
+    return areaRomCache.payload;
+  }
+  if (!forceRefresh && areaRomInFlight) {
+    return areaRomInFlight;
+  }
+  const job = (async () => {
+    const resp = await fetch(`${AREA_ROM_CSV_URL}&t=${Date.now()}`, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!resp.ok) throw new Error(`Google Sheets HTTP ${resp.status}`);
+    const text = await resp.text();
+    const payload = buildCompactAreaRomPayload(text);
+    if (payload.rows.length > 0) {
+      areaRomCache = { fetchedAt: Date.now(), payload };
+    }
+    return payload;
+  })();
+  areaRomInFlight = job;
+  try {
+    return await job;
+  } finally {
+    if (areaRomInFlight === job) areaRomInFlight = null;
+  }
+}
+
+async function handleAreaRomData(req: Request, res: Response) {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const payload = await fetchAreaRomPayload(forceRefresh);
+    res.json(payload);
+  } catch (err: any) {
+    if (areaRomCache) {
+      return res.json(areaRomCache.payload);
+    }
+    res.status(502).json({ error: err?.message || 'ไม่สามารถโหลดข้อมูล Area ROM จาก Google Sheets ได้' });
+  }
+}
+
+app.get('/apps/area-rom/api/data', handleAreaRomData);
+app.get('/api/area-rom/data', handleAreaRomData);
+
 async function startServer() {
   app.get('/firebase-applet-config.json', (_req: Request, res: Response) => {
     res.sendFile(path.resolve(__dirname, 'firebase-applet-config.json'));
   });
+  app.use('/apps', express.static(path.resolve(__dirname, 'apps'), {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
+        res.setHeader('Cache-Control', 'no-store');
+      }
+    },
+  }));
 
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static(path.resolve(__dirname, 'dist')));
