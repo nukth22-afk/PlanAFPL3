@@ -641,6 +641,12 @@ td.slot.over { outline: 3px dashed #6366f1; outline-offset: -4px; background: #e
 .chip .dist { flex-basis: 100%; font-size: 10px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip.new-upload { border: 2px solid #2563eb !important; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); background: #eff6ff !important; }
 .dblbtn { font-size: 10.5px !important; padding: 2px 6px !important; min-height: 22px !important; }
+.dblbtn.dblbtn-force { background: #fffbeb; color: #92400e; border-color: #f59e0b; font-weight: 700; }
+.dblbtn.dblbtn-force:hover { background: #fef3c7; border-color: #d97706; }
+html.dark-mode .dblbtn.dblbtn-force { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+html.dark-mode .dblbtn.dblbtn-force:hover { background: rgba(245, 158, 11, 0.24); }
+.slot-lead-tag { display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 700; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+html.dark-mode .slot-lead-tag { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
 .new-upload-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border: 1px solid #3b82f6; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: 10px; font-weight: 700; }
 
 .addbtn {
@@ -1885,7 +1891,7 @@ const DEFAULT_SAME_DAY_EXCLUDE_TEAMS = [
   'AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB',
   'AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB'
 ];
-const DEFAULT_SETTINGS = { workMin: 60, speed: 30, circuity: 1.4, target: 5, maxHop: 12, doubleKm: 5, hlWords: ['AISPM_MA'], doubleSlots: [2, 3, 4, 5], maxHouses: 5, prefHop: 8, maxSpan: 20, maxStart: 10, maxZone: 12, excludeProvs: ['นนทบุรี'], useRealRoutes: true, sameDayExcludeTeamsEnabled: true, sameDayExcludeTeams: DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice(),
+const DEFAULT_SETTINGS = { workMin: 60, speed: 30, circuity: 1.4, target: 5, maxHop: 12, doubleKm: 5, minLeadHours: 2, maxPerSlot: 2, hlWords: ['AISPM_MA'], doubleSlots: [2, 3, 4, 5], maxHouses: 5, prefHop: 8, maxSpan: 20, maxStart: 10, maxZone: 12, excludeProvs: ['นนทบุรี'], useRealRoutes: true, sameDayExcludeTeamsEnabled: true, sameDayExcludeTeams: DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice(),
   bigKw: ['fixedline', 'fixed line', 'สายขาด', 'สายหัก', 'สายเคเบิลขาด', 'สายไฟเบอร์ขาด', 'cable cut', 'fiber cut', 'fibre cut', 'los ติดสีแดง', 'los สีแดง', 'ไฟ los แดง'], excludeBig: true, excludePkgs: ["Home FibreLan PLUS III 3 room", "3BB Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months (CUR)", "BYOD BROADBAND Package 2000/1000Mbps 1299THB 24Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 999THB 24 Months with AIS PLAYBOX", "Super FAST Package 1000/1000 Mbps 799THB 24 Months", "BYOD BROADBAND Package 1000/500 Mbps 599 THB for 12 months", "Corp FBB_SME Office FibreLan1Gbps 5Room_WiFi7 BROADBAND1000/1000Mbps FixedLine1000THB 1799B_5Router", "2Gbps Fibre II Package 2000/1000 Mbps 1399 THB 24Months", "2Gbps Fibre Package 2000/1000 Mbps 1399THB 24Months", "3BB FTTx 1000M/1000M (GIGA Fiber 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Fiber) (Retention) (Discount500Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Super Mesh 24M) (999Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATainment) (1239Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) Recontract TV (1450Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV) (1200Baht) 24Month (CUR)", "3BB GIGATV Family 1000M/1000M + VIU + AIS SIM 20GB (Continue Special Promotion700) 12Month (CUR)", "Home FibreLan 1Gbps 5 Room Special Package 1000/1000 Mbps 1799 THB 24 months", "Home FibreLan Max 2Gbps 2 room 2000/1000 Mbps 1199 THB 24 Months", "Home FibreLan Max 2Gbps 5 room 2000/1000 Mbps 2099 THB 24 Months", "Home FibreLan PLUS 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS II 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 4 room 1000/1000 Mbps 1499 THB 24 Months", "Home FibreLan PLUS III 5 room 1000/1000 Mbps 1799 THB 24 Months", "Home Package Test Speed 1000/200", "Serenade II Package 1000/1000 Mbps 899 THB 24 Months with AIS Playbox", "Serenade II Package 1500/500 Mbps 1099 THB 24 Months with AIS Playbox", "Serenade Package 1000/1000 Mbps 899THB 24 Months with AIS Playbox", "Smart-AI Gamer Package 1000/1000 Mbps 799THB 24 Months", "Super FAST Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "SUPER FAST PLUS7 Package 1000/1000 Mbps 799THB 24 Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "Super Mesh WiFi II Package 1500/500Mbps 1299 THB 24 Months with AIS Playbox"], keepPlaybox: true, crossPenalty: 150,
   bigTitles: ["FTTH - (ใช้เฉพาะ OS Assigner) Support Heat Map", "FTTH - (ใช้เฉพาะ OS Assigner) Support ย้ายแนวสาย", "FTTR - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTH - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTH - (Cloud IP Camera) - L3 - Application ดูกล้องแบบ Live View ไม่ได้", "FTTR - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTH – L1 - (Empowerment) ส่งช่างเข้าเดินสาย LAN", "FTTH - L1 - (Customer Request) ขอ Sub เข้าดำเนินการเดินสายร้อยท่อ/เดินรางครอบสาย/เข้าหัว LAN (เก็บเงินหน้างาน)", "FTTR - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "3BB GIGATV BOX - Unstable - ดู Live TV ไม่คมชัด /สะดุด", "FTTH - (Customer Request) Home FibreLan 1Gbps ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH - L1 - (Request) (Account Test AWN) นิติฯ โครงการขอย้ายจุดติดตั้ง", "FTTH - (ใช้เฉพาะ OS Assigner) Support Stream", "FTTH - (ใช้เฉพาะ OS Assigner) Support เก็บสายหย่อน", "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่านสาย LAN", "3BB GIGATV BOX - อุปกรณ์ชำรุด สูญหาย", "FTTH - (ใช้เฉพาะ OS Assigner) Support Activity Fault MEA", "3BB GIGATV BOX - Unable to use - ปัญหา GIGATV BOX WI-FI หรือ สาย LAN ขึ้นสถานะไม่เชื่อมต่อ", "3BB GIGATV BOX - Unable to use - กล่อง GIGATV BOX ต่อผ่าน LAN หรือ WiFi แจ้งเตือนแสดง Error Code", "Fixed Line VoIP – L3 – โทรเข้า-รับสายไม่ได้ทุกเบอร์", "FTTB - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTB - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากชำรุด", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS III หรือ MAX 2Gbps (2 Room)", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7", "FTTH - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change", "FTTH - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTH - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTH - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH – L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน", "FTTH - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากชำรุด", "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTH - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่าน Wi-Fi", "FTTH - L2 - (Request) อุปกรณ์ ONT มีปัญหา ต้องการให้เจ้าหน้าที่เข้าแก้ไข", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานหลุดบ่อย", "FTTH - L3 - Customer Request - ตรวจสอบการเชื่อมต่อ อุปกรณ์ IoT ผ่านสัญญาณ Wi-Fi (ไม่มีการ Forward Port)", "FTTH - Proactive customer experience", "FTTR - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTR - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTR - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTR - Proactive customer experience", "SOUNDBAR - L1 - กล่อง SOUNDBAR ไฟไม่เข้า"] };
 const REQ_FIELDS = {
@@ -3588,6 +3594,33 @@ function zoneCost(t, u) {
   let c = Math.min(d, 40); if (u.district && u.district === t.zone) c *= 0.3; return c * 0.8;
 }
 
+/* ===== Lead-time & Per-slot cap rules ===== */
+function autoLeadMinutes() {
+  const v = S && S.settings && S.settings.minLeadHours != null ? Number(S.settings.minLeadHours) : 2;
+  return isFinite(v) && v > 0 ? Math.round(v * 60) : 0;
+}
+function maxJobsPerSlot() {
+  const v = S && S.settings && S.settings.maxPerSlot != null ? Number(S.settings.maxPerSlot) : 2;
+  return isFinite(v) && v >= 1 ? Math.round(v) : 2;
+}
+function slotJobCount(cellArr) {
+  return (cellArr || []).reduce((sum, e) => sum + ((e && e.u && e.u.jobs) ? e.u.jobs.length : 1), 0);
+}
+function slotLeadCheck(date, slotNum) {
+  const needMin = autoLeadMinutes();
+  const sl = SLOTS.find(s => s.n === +slotNum) || null;
+  if (!needMin || !date || !sl) return { ok: true, needMin: 0, slot: sl, diffMin: Infinity, cutoffStr: '' };
+  const parts = String(date).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return { ok: true, needMin, slot: sl, diffMin: Infinity, cutoffStr: '' };
+  const now = new Date();
+  const nowFloor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0, 0);
+  const slotStart = new Date(parts[0], parts[1] - 1, parts[2], Math.floor(sl.start / 60), sl.start % 60, 0, 0);
+  const diffMin = Math.round((slotStart.getTime() - nowFloor.getTime()) / 60000);
+  const cutoffMin = sl.start - needMin;
+  const cutoffStr = cutoffMin >= 0 ? fmtHM(cutoffMin) : fmtHM(((cutoffMin % 1440) + 1440) % 1440) + ' (วันก่อนหน้า)';
+  return { ok: diffMin >= needMin, diffMin, needMin, slot: sl, cutoffStr };
+}
+
 /* ===== Optimizer ===== */
 const UNASSIGNED_PEN = 1000;
 let ALLOW_FAR = false;
@@ -3599,6 +3632,16 @@ function techCost(t, items) { // items: [{u, slot, fixed}]
   if (!items.length) return 0;
   if (t.locked && items.some(i => !i.fixed)) return Infinity; // ช่างที่ล็อกไว้ ไม่รับงานเพิ่มอัตโนมัติ
   if (items.length > S.settings.maxHouses && items.some(i => !i.fixed)) return Infinity;
+  const maxSlot = maxJobsPerSlot();
+  const slotUnits = {}, slotJobs = {}, slotHasAuto = {};
+  for (const it of items) {
+    slotUnits[it.slot] = (slotUnits[it.slot] || 0) + 1;
+    slotJobs[it.slot] = (slotJobs[it.slot] || 0) + ((it.u && it.u.jobs) ? it.u.jobs.length : 1);
+    if (!it.fixed) slotHasAuto[it.slot] = true;
+  }
+  for (const sl in slotHasAuto) {
+    if (slotUnits[sl] > 1 || slotJobs[sl] > maxSlot) return Infinity;
+  }
   const L = items.slice().sort((a, b) => (a.u.start - b.u.start) || (a.slot - b.slot));
   let cost = 0;
   for (const it of L) if (!it.fixed && klongBlocked(t, it.u)) return Infinity;
@@ -3612,7 +3655,7 @@ function techCost(t, items) { // items: [{u, slot, fixed}]
   for (const it of L) { if (it.fixed || it.slot === 1 || it === L[0]) continue; let zd = zoneDist(t, it.u); if (F0 && it.u.coord) zd = zd == null ? haversine(F0.u.coord, it.u.coord) : Math.min(zd, haversine(F0.u.coord, it.u.coord)); if (zd != null) { if (zd > S.settings.maxZone) return Infinity; cost += zd * 0.5; } }
   for (let i = 1; i < L.length; i++) {
     const A = L[i - 1], B = L[i];
-    if (A.slot === B.slot && !(A.double || B.double)) return Infinity;
+    if (A.slot === B.slot && (!(A.fixed && B.fixed) || !(A.double || B.double))) return Infinity;
     if (!(A.fixed && B.fixed)) {
       const p = pairInfo(A.u, B.u);
       if (p.d != null) { const hopKm = (p.real && p.roadKm != null) ? p.roadKm : p.d; if (p.ok === false || hopKm > S.settings.maxHop) return Infinity; cost += hopKm * 3 + 0.2 * hopKm * hopKm + Math.max(0, hopKm - S.settings.prefHop) * 15; } else cost += 12;
@@ -3739,10 +3782,12 @@ function replan(date, why) {
   const units = buildUnits(jobsD);
   const fixedByTech = avail.map(t => []);
   const cands = [];
+  let skippedLead = 0;
   units.forEach(u => {
     const a = unitAsg(plan, u);
     if (a) { const ti = avail.findIndex(t => t.id === a.tech); if (ti >= 0) fixedByTech[ti].push({ u, slot: a.slot, fixed: true, double: !!a.double }); return; }
     if (u.reasons.length || !u.slot || unitRemoved(plan, u)) return;
+    if (!slotLeadCheck(date, u.slot).ok) { skippedLead++; return; }
     cands.push(u);
   });
   const res = optimize(cands, avail, fixedByTech, parseInt(hash(date), 36) % 100000);
@@ -3758,8 +3803,8 @@ function replan(date, why) {
   let moved = 0;
   Object.keys(plan.assign).forEach(k => { if (before[k] && before[k] !== plan.assign[k].tech) moved++; });
   if (moved) logPlan(date, 'จัดใหม่อัตโนมัติ: ย้ายช่างของงาน ' + moved + ' ใบ');
-  plan.lastRun = { ts: Date.now(), ms: Math.round(performance.now() - t0), cands: cands.length, assigned, unassigned: cands.length - assigned, frozen, why: why || '', moved };
-  logPlan(date, (frozen ? 'คำนวณข้อเสนอ (แพลนที่ยืนยันแล้วไม่ถูกแก้): ' : 'จัดอัตโนมัติ: ') + assigned + '/' + cands.length + ' หน่วยงาน' + (why ? ' (' + why + ')' : ''));
+  plan.lastRun = { ts: Date.now(), ms: Math.round(performance.now() - t0), cands: cands.length, assigned, unassigned: cands.length - assigned, skippedLead, frozen, why: why || '', moved };
+  logPlan(date, (frozen ? 'คำนวณข้อเสนอ (แพลนที่ยืนยันแล้วไม่ถูกแก้): ' : 'จัดอัตโนมัติ: ') + assigned + '/' + cands.length + ' หน่วยงาน' + (skippedLead ? ' (ข้ามเกณฑ์ล่วงหน้า ' + +(autoLeadMinutes() / 60).toFixed(1) + ' ชม. ' + skippedLead + ' หน่วยงาน)' : '') + (why ? ' (' + why + ')' : ''));
   refreshStatus(date);
   return plan;
 }
@@ -3797,7 +3842,7 @@ function analyze(date) {
     const L = []; SLOTS.forEach(s => cells[t.id][s.n].forEach(e => L.push(e)));
     L.sort((x, y) => (x.u.start - y.u.start) || (x.slot - y.slot));
     perTech[t.id] = { list: L, count: L.reduce((s, e) => s + e.u.jobs.length, 0), units: L.length };
-    SLOTS.forEach(s => { const c = cells[t.id][s.n]; if (c.length > 1 && !c.every(e => e.double)) c.forEach(e => bump(e, 'risk', 'มีหลายงานในช่องเดียวกันโดยไม่ได้อนุมัติ Double-Up')); if (c.length > 1) c.forEach(e => bump(e, 'warn', 'Double-Up: ระยะใน Slot เดียวกัน')); });
+    SLOTS.forEach(s => { const c = cells[t.id][s.n]; const sjc = slotJobCount(c); const maxSlot = maxJobsPerSlot(); if (c.length > 1 && !c.every(e => e.double)) c.forEach(e => bump(e, 'risk', 'มีหลายงานในช่องเดียวกันโดยไม่ได้อนุมัติ Double-Up')); if (c.length > 1) c.forEach(e => bump(e, 'warn', 'Double-Up: ระยะใน Slot เดียวกัน')); if (sjc > maxSlot) c.forEach(e => bump(e, 'risk', 'Slot นี้มี ' + sjc + ' งาน เกินเกณฑ์สูงสุด ' + maxSlot + ' งานต่อ Slot (บังคับเบิ้ลเอง)')); });
     for (let i = 1; i < L.length; i++) {
       const A = L[i - 1], B = L[i], p = pairInfo(A.u, B.u);
       const row = { tech: t, from: A, to: B, d: p.d, roadKm: p.roadKm, roadMin: p.roadMin, real: p.real, source: p.source, polyline: p.polyline, gap: p.gap, tm: p.tm, need: p.need, ok: p.ok, same: A.slot === B.slot };
@@ -3842,6 +3887,8 @@ function analyze(date) {
   const doubleUps = [];
   unassigned.forEach(u => {
     const cnt = { off: 0, full: 0, travel: 0, none: 0 }; let free = 0;
+    const lead = slotLeadCheck(date, u.slot);
+    const maxSlot = maxJobsPerSlot();
     techs.forEach(t => {
       if (off[t.id]) { cnt.off++; return; }
       const occupied = cells[t.id][u.slot] && cells[t.id][u.slot].length;
@@ -3851,11 +3898,16 @@ function analyze(date) {
     });
     const total = techs.length;
     if (u.removedByUser) u.whyNot = 'นำออกจากแพลนโดยผู้ใช้' + (u.removedInfo && u.removedInfo.tech && techById[u.removedInfo.tech] ? ' (เดิมอยู่กับ ' + techById[u.removedInfo.tech].name + ' Slot ' + u.removedInfo.slot + ')' : '');
+    else if (!lead.ok) {
+      u.leadBlocked = lead;
+      const hrs = +(lead.needMin / 60).toFixed(1);
+      u.whyNot = '⏱ ไม่จัดอัตโนมัติ: เวลานัด Slot ' + u.slot + ' (' + lead.slot.label + ') ' + (lead.diffMin <= 0 ? 'เลยเวลาเริ่ม Slot แล้ว' : 'เหลือไม่ถึง ' + hrs + ' ชม. ก่อนเริ่ม Slot (ต้องจัดก่อน ' + lead.cutoffStr + ' น.)') + ' — สามารถลากหรือกด "จัดให้ช่าง…" แบบ Manual ได้';
+    }
     else if (cnt.off === total) u.whyNot = 'ช่างทั้งหมดหยุดในวันนี้';
     else if (free) u.whyNot = 'ยังมีช่างว่างใน Slot ' + u.slot + ' (' + free + ' คน) รอคำนวณ/ตรวจสอบ';
     else u.whyNot = 'ไม่มีช่างว่างใน Slot ' + u.slot + ' (ช่าง ' + total + ' คน: หยุด ' + cnt.off + ', มีงานใน Slot นี้แล้ว ' + cnt.full + ', เดินทางไม่ทัน/ไกลเกินเกณฑ์ ' + cnt.travel + ')';
     u.options = [];
-    if (!u.removedByUser && !free && u.coord) {
+    if (!u.removedByUser && lead.ok && !free && u.coord) {
       ALLOW_FAR = true;
       techs.forEach(t => { if (off[t.id]) return;
         if (cells[t.id][u.slot] && cells[t.id][u.slot].length) return;
@@ -3868,16 +3920,17 @@ function analyze(date) {
       u.options.sort((x, y) => x.zd - y.zd); u.options = u.options.slice(0, 2);
       if (u.options.length) u.whyNot = 'งานแรกไกลเกิน ' + S.settings.maxStart + ' กม. จากเขตเริ่มงานของช่าง — ไม่จัดให้เอง รอคุณอนุมัติก่อน';
     }
-    if (u.coord) {
+    if (u.coord && lead.ok) {
       const cand = [];
       const dk = S.settings.doubleKm;
-      if ((S.settings.doubleSlots || []).includes(u.slot)) techs.forEach(t => { if (off[t.id] || perTech[t.id].units >= S.settings.maxHouses) return; const gaps = SLOTS.filter(sl => sl.n !== u.slot && !(cells[t.id][sl.n] || []).length && sl.n > 1 && perTech[t.id].list.some(x => x.slot > sl.n) ).map(sl => sl.n); cells[t.id][u.slot].forEach(e => { if (e.u.coord && !e.double) { const d = haversine(u.coord, e.u.coord); if (d <= dk) cand.push({ t, e, d, gaps }); } }); });
+      if ((S.settings.doubleSlots || []).includes(u.slot)) techs.forEach(t => { if (off[t.id] || perTech[t.id].units >= S.settings.maxHouses) return; const cell = cells[t.id][u.slot] || []; const curSlotJobs = slotJobCount(cell); if (cell.length >= maxSlot || curSlotJobs >= maxSlot || (curSlotJobs + u.jobs.length) > maxSlot) return; const gaps = SLOTS.filter(sl => sl.n !== u.slot && !(cells[t.id][sl.n] || []).length && sl.n > 1 && perTech[t.id].list.some(x => x.slot > sl.n) ).map(sl => sl.n); cell.forEach(e => { if (e.u.coord && !e.double) { const d = haversine(u.coord, e.u.coord); if (d <= dk) cand.push({ t, e, d, gaps }); } }); });
       cand.sort((a, b) => ((b.gaps.length > 0) - (a.gaps.length > 0)) || (a.d - b.d)).slice(0, 3).forEach(c => {
         const du = { u, tech: c.t, with: c.e.u, d: c.d, gaps: c.gaps, level: 'อยู่ในเกณฑ์ (≤' + dk + ' กม.)' + (c.gaps.length ? ' · ช่างยังว่าง S' + c.gaps.join(',S') : '') + (perTech[c.t.id].units >= S.settings.maxHouses ? ' · ช่างมีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว (ถ้าเลือกจะเกิน)' : '') };
         doubleUps.push(du); u.options.push(du);
       });
     }
-    u.options.filter(o => o.tech && !o.far).length ? u.options.push({ txt: 'ทางเลือก: เสนอ Double-Up ตามรายการด้านล่าง หรือเปลี่ยน Slot (ต้องได้รับอนุญาตแก้เวลานัด)' }) : u.options.push({ txt: 'ทางเลือก: เปลี่ยนช่างหรือ Slot (ต้องได้รับอนุญาตแก้เวลานัด) หรือรอตรวจสอบ ไม่มี Double-Up ที่ระยะ ≤ 8 กม.' });
+    if (!lead.ok && !u.removedByUser) u.options.push({ txt: 'ทางเลือก: ระบบไม่จัด/ไม่แนะนำเบิ้ลอัตโนมัติ (ต้องล่วงหน้าก่อนเริ่ม Slot อย่างน้อย ' + +(lead.needMin / 60).toFixed(1) + ' ชม.) — หากจำเป็นสามารถจัดลงตารางเองได้' });
+    else u.options.filter(o => o.tech && !o.far).length ? u.options.push({ txt: 'ทางเลือก: เสนอ Double-Up ตามรายการด้านล่าง (ไม่เกิน ' + maxSlot + ' งานต่อ Slot) หรือเปลี่ยน Slot (ต้องได้รับอนุญาตแก้เวลานัด)' }) : u.options.push({ txt: 'ทางเลือก: เปลี่ยนช่างหรือ Slot (ต้องได้รับอนุญาตแก้เวลานัด) หรือรอตรวจสอบ ไม่มี Double-Up ที่ระยะ ≤ ' + S.settings.doubleKm + ' กม. และไม่เกิน ' + maxSlot + ' งานต่อ Slot' });
   });
   const bundles = units.filter(u => u.bundled);
   const sameAccess = {}; jobs.forEach(j => { if (j.access) (sameAccess[j.access] = sameAccess[j.access] || []).push(j); });
@@ -3929,11 +3982,15 @@ function assignUnit(date, key, techId, slot, opts) {
   }
   const a = analyze(date);
   const occ = a.cells[techId][slot].filter(e => e.u.key !== u.key);
-  if (occ.length && !opts.double) return { needDouble: true, occ };
+  const occJobs = slotJobCount(occ);
+  const totalJobs = occJobs + u.jobs.length;
+  const maxSlot = maxJobsPerSlot();
+  if (occ.length && (occ.length >= maxSlot || totalJobs > maxSlot) && !opts.forceDouble) return { needForceDouble: true, occ, occJobs, totalJobs, maxSlot };
+  if (occ.length && !opts.double) return { needDouble: true, occ, occJobs, totalJobs, maxSlot };
   pushUndo(date, 'จัดงาน ' + u.jobs[0].access);
-  u.jobs.forEach(j => { plan.assign[j.key] = { tech: techId, slot, manual: true, double: !!(occ.length || opts.double) }; delete plan.removed[j.key]; delete plan.proposal[j.key]; });
+  u.jobs.forEach(j => { plan.assign[j.key] = { tech: techId, slot, manual: true, double: !!(occ.length || opts.double), forceDouble: !!opts.forceDouble }; delete plan.removed[j.key]; delete plan.proposal[j.key]; });
   occ.forEach(e => e.u.jobs.forEach(j => { if (plan.assign[j.key]) plan.assign[j.key].double = true; }));
-  logPlan(date, 'ผู้ใช้จัด ' + u.jobs.map(j => j.access).join(',') + ' → ' + t.name + ' Slot ' + slot + (occ.length ? ' (Double-Up)' : ''));
+  logPlan(date, 'ผู้ใช้จัด ' + u.jobs.map(j => j.access).join(',') + ' → ' + t.name + ' Slot ' + slot + (opts.forceDouble ? ' (บังคับเบิ้ลเกิน ' + maxSlot + ' งาน: รวม ' + totalJobs + ' งาน)' : occ.length ? ' (Double-Up)' : ''));
   markEdited(date); return { ok: true };
 }
 function clearTech(date, techId) { // ล้างแพลนของช่างรายคน: นำงานที่ไม่ได้ล็อกของช่างคนนี้ออก (งานที่ล็อกไว้จะคงอยู่)
@@ -4463,7 +4520,7 @@ function viewPlan(a) {
   ].map(x => '<div class="stat ' + x[2] + '"><span class="n">' + x[1] + '</span><span class="l">' + (x[3] ? '<i aria-hidden="true">' + x[3] + '</i>' : '') + h(x[0]) + '</span></div>').join('') + '</section>';
   const lr = p && p.lastRun;
   if (a.excluded.length) out += '<details class="exc"><summary>ไม่นำมาจัด ' + a.excluded.length + ' ใบ (นอกพื้นที่ ' + h((S.settings.excludeProvs || []).join(', ')) + ' / งานทีมใหญ่ / แพ็กเกจที่คัดออก) ไม่นับรวม</summary><p class="small muted">' + a.excluded.map(j => h(j.access + ' ' + (j.timeStr || '') + ' [' + excludeReason(j) + ']')).join(' · ') + '</p></details>';
-  out += '<p class="proc muted">สถานะการประมวลผล: ' + (lr ? 'จัดอัตโนมัติล่าสุด ' + fmtTs(lr.ts).slice(11) + ' ใช้เวลา ' + lr.ms + ' มิลลิวินาที · พิจารณา ' + lr.cands + ' หน่วยงาน จัดได้ ' + lr.assigned + ' ไม่ได้ ' + lr.unassigned + (lr.frozen ? ' (แพลนยืนยันแล้ว จึงคำนวณเป็นข้อเสนอเท่านั้น)' : '') + (lr.why ? ' · เหตุ: ' + h(lr.why) : '') : 'ยังไม่เคยจัดอัตโนมัติ') + '</p>';
+  out += '<p class="proc muted">สถานะการประมวลผล: ' + (lr ? 'จัดอัตโนมัติล่าสุด ' + fmtTs(lr.ts).slice(11) + ' ใช้เวลา ' + lr.ms + ' มิลลิวินาที · พิจารณา ' + lr.cands + ' หน่วยงาน จัดได้ ' + lr.assigned + ' ไม่ได้ ' + lr.unassigned + (lr.skippedLead ? ' · ข้ามเกณฑ์ล่วงหน้า ' + +(autoLeadMinutes() / 60).toFixed(1) + ' ชม. (' + lr.skippedLead + ' หน่วยงาน)' : '') + (lr.frozen ? ' (แพลนยืนยันแล้ว จึงคำนวณเป็นข้อเสนอเท่านั้น)' : '') + (lr.why ? ' · เหตุ: ' + h(lr.why) : '') : 'ยังไม่เคยจัดอัตโนมัติ') + '</p>';
   const realCount = a.pairs.filter(p => p.real).length;
   const totalPairs = a.pairs.length;
   out += '<div class="banner info" style="margin:10px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
@@ -4564,7 +4621,7 @@ function tableHtml(a) {
     : '';
   const swapHeadBtn = '<button type="button" class="btn small" data-act="swapTechOpen" title="สลับงานทั้งแพลนระหว่างช่าง 2 คนพร้อมกันทุกงาน">⇄ สลับงานทั้งแพลน</button>';
   let t = '<section class="plan-wrap"><div class="plan-head"><div><h2 class="ptitle">' + h(APP_TITLE) + '</h2><div class="muted">แพลนวันที่ ' + fmtDateTH(a.date) + ' · ' + pill(STATUS_CLS[st], STATUS_TXT[st]) + '</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + swapHeadBtn + (planFullSummary || '') + '</div></div>';
-  t += '<div class="tscroll"><table class="plan"><thead><tr><th class="c-name">ช่าง</th>' + SLOTS.map(s => '<th>Slot ' + s.n + '<small>' + s.label + '</small></th>').join('') + '<th class="c-zone">เขตเริ่มงาน</th><th class="c-stat">สถานะ</th><th class="c-cnt">จำนวนงาน</th><th class="c-chk">ตรวจสอบ</th></tr></thead><tbody>';
+  t += '<div class="tscroll"><table class="plan"><thead><tr><th class="c-name">ช่าง</th>' + SLOTS.map(s => { const ld = slotLeadCheck(a.date, s.n); const hrs = ld.needMin ? +(ld.needMin / 60).toFixed(1) : 0; const leadTag = !ld.ok ? '<br><span class="slot-lead-tag" title="เหลือน้อยกว่า ' + hrs + ' ชม. ก่อนเริ่ม Slot ' + s.n + ' (ต้องจัดก่อน ' + ld.cutoffStr + ' น.) — ไม่จัดงานใหม่อัตโนมัติ">⏱ &lt;' + hrs + 'ชม.</span>' : ''; return '<th>Slot ' + s.n + '<small>' + s.label + '</small>' + leadTag + '</th>'; }).join('') + '<th class="c-zone">เขตเริ่มงาน</th><th class="c-stat">สถานะ</th><th class="c-cnt">จำนวนงาน</th><th class="c-chk">ตรวจสอบ</th></tr></thead><tbody>';
   a.techs.forEach(tc => {
     const off = !!a.off[tc.id], pt = a.perTech[tc.id];
     const locked = isTechLocked(a.date, tc.id);
@@ -4588,7 +4645,15 @@ function tableHtml(a) {
         t += '<td class="slot locked" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, true)).join('') : '<div class="slot-locked-ind" title="ช่างคนนี้ล็อกงานแล้ว">🔒 ล็อก</div>') + '</td>';
         return;
       }
-      t += '<td class="slot" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, false)).join('') + ((S.settings.doubleSlots || []).includes(s.n) ? '<button class="btn tiny dblbtn" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="' + (pt && pt.units >= S.settings.maxHouses ? 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลเพิ่มแบบ Manual (ช่างมีงานครบ ' + S.settings.maxHouses + ' งานแล้ว)' : 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลใน Slot นี้ ไม่ใส่ให้เอง') + '">＋ แนะนำงานเบิ้ล</button>' : '') : ((a.ghosts[tc.id] || {})[s.n] || []).map(g => '<button class="ghost" data-act="restoreRemoved" data-k="' + h(g.jobs[0].key) + '" data-t="' + h(tc.id) + '" data-s="' + s.n + '" title="นำกลับเข้าแพลน">⊘ นำออก ' + h(g.jobs[0].access) + ' ↩</button>').join('') + '<button class="addbtn" data-act="cellPick" data-t="' + tc.id + '" data-s="' + s.n + '" aria-label="เพิ่มงานให้ ' + h(tc.name) + ' Slot ' + s.n + '">＋</button>') + '</td>';
+      const curSlotJobs = slotJobCount(es);
+      const maxSlot = maxJobsPerSlot();
+      const slotAtMax = es.length >= maxSlot || curSlotJobs >= maxSlot;
+      const dblBtnHtml = (S.settings.doubleSlots || []).includes(s.n)
+        ? (slotAtMax
+            ? '<button class="btn tiny dblbtn dblbtn-force" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="Slot นี้มีครบ ' + curSlotJobs + '/' + maxSlot + ' งานแล้ว (ระบบไม่แนะนำเบิ้ลเพิ่มอัตโนมัติ) — กดหากต้องการบังคับเบิ้ลเอง">🔒 ครบ ' + maxSlot + ' งาน · บังคับเบิ้ล</button>'
+            : '<button class="btn tiny dblbtn" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="' + (pt && pt.units >= S.settings.maxHouses ? 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลเพิ่มแบบ Manual (ช่างมีงานครบ ' + S.settings.maxHouses + ' งานแล้ว)' : 'แนะนำงานที่ใกล้กันเพื่อเบิ้ลใน Slot นี้ (ไม่เกิน ' + maxSlot + ' งาน/Slot) ไม่ใส่ให้เอง') + '">＋ แนะนำงานเบิ้ล</button>')
+        : '';
+      t += '<td class="slot" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a, false)).join('') + dblBtnHtml : ((a.ghosts[tc.id] || {})[s.n] || []).map(g => '<button class="ghost" data-act="restoreRemoved" data-k="' + h(g.jobs[0].key) + '" data-t="' + h(tc.id) + '" data-s="' + s.n + '" title="นำกลับเข้าแพลน">⊘ นำออก ' + h(g.jobs[0].access) + ' ↩</button>').join('') + '<button class="addbtn" data-act="cellPick" data-t="' + tc.id + '" data-s="' + s.n + '" aria-label="เพิ่มงานให้ ' + h(tc.name) + ' Slot ' + s.n + '">＋</button>') + '</td>';
     });
     const warn = pt ? pt.list.filter(e => e.level === 'warn').length : 0, risk = pt ? pt.list.filter(e => e.level === 'risk').length : 0;
     const rk = routeKm(a, tc.id);
@@ -5600,6 +5665,8 @@ function viewSettings() {
   o += '<div class="settings-field"><label>จำนวนบ้านสูงสุด/ช่าง/วัน</label><input type="number" id="s_maxh" data-chg="setting" data-f="maxHouses" min="1" max="12" value="' + s.maxHouses + '"><span class="field-hint">หลายใบงานบ้านเดียวกันนับ 1</span></div>';
   o += '<div class="settings-field"><label>เป้าหมายงานต่อช่าง/วัน</label><input type="number" id="s_target" data-chg="setting" data-f="target" min="1" max="10" value="' + s.target + '"><span class="field-hint">จำนวนใบงานที่ตั้งเป้า</span></div>';
   o += '<div class="settings-field"><label>Double-Up: ห่างกันไม่เกิน</label><input type="number" id="s_dbl" data-chg="setting" data-f="doubleKm" min="1" max="20" value="' + s.doubleKm + '"><span class="field-hint">กม. ใน Slot เดียวกัน</span></div>';
+  o += '<div class="settings-field"><label>จัดออโต้ล่วงหน้าก่อน Slot (ชม.)</label><input type="number" step="0.5" id="s_lead" data-chg="setting" data-f="minLeadHours" min="0" max="24" value="' + (s.minLeadHours != null ? s.minLeadHours : 2) + '"><span class="field-hint">ค่าปกติ 2 ชม. (0 = ปิดเงื่อนไข)</span></div>';
+  o += '<div class="settings-field"><label>จำนวนงานสูงสุดต่อ Slot (เบิ้ล)</label><input type="number" id="s_maxslot" data-chg="setting" data-f="maxPerSlot" min="1" max="5" value="' + (s.maxPerSlot != null ? s.maxPerSlot : 2) + '"><span class="field-hint">เกินนี้ต้องกดบังคับเบิ้ลเอง</span></div>';
   o += '<div class="settings-field"><label>ระยะไกลสุดจากเขตเริ่มงาน</label><input type="number" id="s_zone" data-chg="setting" data-f="maxZone" min="5" max="60" value="' + s.maxZone + '"><span class="field-hint">กม. เส้นตรง</span></div>';
   o += '<div class="settings-field"><label>ระยะต้องการระหว่างงานติดกัน</label><input type="number" id="s_pref" data-chg="setting" data-f="prefHop" min="1" max="40" value="' + s.prefHop + '"><span class="field-hint">เกินนี้จัดได้แต่เตือน</span></div>';
   o += '<div class="settings-field"><label>ระยะห่างสูงสุดระหว่างงานติดกัน</label><input type="number" id="s_hop" data-chg="setting" data-f="maxHop" min="2" max="40" value="' + s.maxHop + '"><span class="field-hint">กม. เส้นตรง ห้ามเกิน</span></div>';
@@ -6617,9 +6684,15 @@ function hlText(t) {
 }
 
 function renderDblSuggestList(ctx) {
-  const { techId, slot, a, refs, cands, dk, loading } = ctx;
+  const { techId, slot, a, refs, cands, dk, loading, forceUnlocked, maxSlot, overCapCount } = ctx;
+  const cap = maxSlot || maxJobsPerSlot();
   if (!refs.length) return '<p class="muted">งานใน Slot นี้ยังไม่มีพิกัด จึงไม่สามารถคำนวณระยะทางแนะนำงานเบิ้ลได้</p>';
-  if (!cands.length) return '<p class="muted">ไม่พบงานที่ยังไม่จัดใน Slot ' + slot + ' ที่ห่างไม่เกิน ' + dk + ' กม. จากงานในช่องนี้</p>';
+  if (!cands.length) {
+    const overNote = (!forceUnlocked && overCapCount > 0)
+      ? '<div class="banner warn" style="margin-top:8px">พบอีก <b>' + overCapCount + ' งาน</b> ที่อยู่ใกล้แต่หากเพิ่มจะเกินเกณฑ์ ' + cap + ' งานต่อ Slot <button type="button" class="btn tiny danger" data-act="dblForceUnlock" data-t="' + h(techId) + '" data-s="' + slot + '" style="margin-left:6px">⚡ บังคับดูเพื่อเบิ้ลเอง</button></div>'
+      : '';
+    return '<p class="muted">ไม่พบงานที่ยังไม่จัดใน Slot ' + slot + ' ที่ห่างไม่เกิน ' + dk + ' กม. ' + (forceUnlocked ? '' : 'และไม่เกิน ' + cap + ' งานต่อ Slot ') + 'จากงานในช่องนี้</p>' + overNote;
+  }
   const t = a.techById[techId];
   const list = a.perTech[techId].list;
   const prev = list.filter(e => e.slot < slot).pop();
@@ -6646,8 +6719,8 @@ function renderDblSuggestList(ctx) {
       : '';
     const overWarn = (s && s.real && s.km > dk) ? ' <span class="pill warn">ถนนเกินเกณฑ์ ' + dk + ' กม.</span>' : '';
     const contTxt = r.cm && r.cm.legs.length ? ' <span class="muted">·</span> ' + fmtContinuousLegsHtml(r.cm, loading) : '';
-    return '<div class="pickrow"><code>' + h(r.u.jobs.map(j => j.access + ' ' + (j.timeStr || '')).join(' | ')) + '</code> <b>' + h(r.u.district || 'รอตรวจสอบเขต') + '</b> ' + sameTxt + overWarn + contTxt + ' ' + (r.u.removedByUser ? '<small>⊘ เคยนำออก</small> ' : '') + '<button class="btn small primary" data-act="acceptDouble" data-k="' + h(r.u.jobs[0].key) + '" data-t="' + h(techId) + '" data-s="' + slot + '">เลือกเบิ้ล</button></div>';
-  }).join('');
+    return '<div class="pickrow"><code>' + h(r.u.jobs.map(j => j.access + ' ' + (j.timeStr || '')).join(' | ')) + '</code> <b>' + h(r.u.district || 'รอตรวจสอบเขต') + '</b> ' + sameTxt + overWarn + contTxt + ' ' + (r.u.removedByUser ? '<small>⊘ เคยนำออก</small> ' : '') + '<button class="btn small ' + (forceUnlocked ? 'danger' : 'primary') + '" data-act="acceptDouble" data-force="' + (forceUnlocked ? '1' : '0') + '" data-k="' + h(r.u.jobs[0].key) + '" data-t="' + h(techId) + '" data-s="' + slot + '">' + (forceUnlocked ? '⚡ บังคับเบิ้ล' : 'เลือกเบิ้ล') + '</button></div>';
+  }).join('') + ((!forceUnlocked && overCapCount > 0) ? '<div class="banner warn" style="margin-top:10px">มีอีก <b>' + overCapCount + ' งาน</b> ที่หากเพิ่มจะเกิน ' + cap + ' งานต่อ Slot (ระบบซ่อนไว้ตามเกณฑ์) <button type="button" class="btn tiny danger" data-act="dblForceUnlock" data-t="' + h(techId) + '" data-s="' + slot + '" style="margin-left:6px">⚡ บังคับดูเพื่อเบิ้ลเอง</button></div>' : '');
 }
 
 async function loadDblSuggestRealRoutes(ctx) {
@@ -6688,23 +6761,41 @@ async function loadDblSuggestRealRoutes(ctx) {
   if (listEl) listEl.innerHTML = renderDblSuggestList(dblCtx);
 }
 
-function dblSuggestModal(techId, slot) {
+function dblSuggestModal(techId, slot, forceUnlocked) {
   const d = curDate(), a = analyze(d); const t = a.techById[techId];
   if (isTechLocked(d, techId)) { toast('ช่างคนนี้ถูกล็อกงานแล้ว (🔒) ไม่สามารถเพิ่มงานได้ ปลดล็อกก่อน', 'err'); return; }
   // อนุญาตเปิดแนะนำงานเบิ้ลได้แม้ช่างมีงานครบ 5 งานแล้ว เพื่อให้ผู้ใช้เพิ่มงานแบบ Manual ได้
   const cell = (a.cells[techId] || {})[slot] || [];
   const refs = cell.filter(e => e.u.coord);
   const dk = S.settings.doubleKm;
-  const cands = refs.length
-    ? a.unassigned.filter(u => u.slot === slot && u.coord && refs.some(e => haversine(u.coord, e.u.coord) <= dk))
-    : [];
+
+
+
+  const maxSlot = maxJobsPerSlot();
+  const curSlotJobs = slotJobCount(cell);
+  const atMax = cell.length >= maxSlot || curSlotJobs >= maxSlot;
+  const lead = slotLeadCheck(d, slot);
+  const allNearby = refs.length ? a.unassigned.filter(u => u.slot === slot && u.coord && refs.some(e => haversine(u.coord, e.u.coord) <= dk)) : [];
+  const normalCands = allNearby.filter(u => (curSlotJobs + u.jobs.length) <= maxSlot);
+  const overCapCount = allNearby.length - normalCands.length;
+  if ((atMax || !lead.ok) && !forceUnlocked) {
+    const warns = [];
+    if (atMax) warns.push('<div class="banner risk"><b>⛔ Slot ' + slot + ' มีงานครบ ' + curSlotJobs + ' งานแล้ว (เกณฑ์ระบบไม่เกิน ' + maxSlot + ' งานต่อ Slot)</b><br>ระบบจะไม่แนะนำงานเบิ้ลเพิ่มให้โดยอัตโนมัติ นอกจากผู้ใช้จะกดบังคับให้เบิ้ลเอง</div>');
+    if (!lead.ok) { const hrs = +(lead.needMin / 60).toFixed(1); warns.push('<div class="banner warn"><b>⏱ Slot ' + slot + ' (' + lead.slot.label + ') ' + (lead.diffMin <= 0 ? 'เลยเวลาเริ่ม Slot แล้ว' : 'เหลือไม่ถึง ' + hrs + ' ชม. ก่อนเริ่ม Slot (ต้องจัดก่อน ' + lead.cutoffStr + ' น.)') + '</b><br>ระบบจะไม่แนะนำงานใหม่ให้อัตโนมัติ (ต้องล่วงหน้าก่อนเวลา Slot อย่างน้อย ' + hrs + ' ชม.)</div>'); }
+    const guardBody = '<p class="muted">งานของ <b>' + h(t.name) + '</b> ใน Slot ' + slot + ' (ปัจจุบัน <b>' + curSlotJobs + ' งาน</b>): <code>' + h(cell.map(e => e.u.jobs.map(j => j.access).join(', ')).join(', ')) + '</code></p>' + warns.join('') + '<p class="muted small">พบงานค้างใน Slot ' + slot + ' ที่อยู่ภายในระยะ ' + dk + ' กม. จำนวน <b>' + allNearby.length + ' หน่วยงาน</b></p>';
+    const guardFoot = '<div class="mfoot"><button type="button" class="btn danger" data-act="dblForceUnlock" data-t="' + h(techId) + '" data-s="' + slot + '">⚡ บังคับให้เบิ้ลเอง' + (atMax ? ' (อนุญาตเกิน ' + maxSlot + ' งาน)' : '') + '</button><button type="button" class="btn" data-act="closeModal">ปิด</button></div>';
+    openModal('<h2>แนะนำงานเบิ้ล · ' + h(t.name) + ' · Slot ' + slot + '</h2><div class="mbody">' + guardBody + '</div>' + guardFoot);
+    return;
+  }
+  const cands = forceUnlocked ? allNearby : normalCands;
   const full = a.perTech[techId].units >= S.settings.maxHouses;
-  dblCtx = { techId, slot, a, refs, cands, dk, loading: cands.length > 0, token: ++modalRouteToken };
+  dblCtx = { techId, slot, a, refs, cands, dk, maxSlot, overCapCount, forceUnlocked: !!forceUnlocked, loading: cands.length > 0, token: ++modalRouteToken };
   const statusHtml = cands.length
     ? '<div id="dblStatus" style="margin:6px 0 8px"><span class="pill info">⏳ กำลังคำนวณระยะทางจริงตามถนนจากงานในช่องและงานต่อเนื่องในแพลน (' + cands.length + ' งาน)...</span></div>'
     : '';
-  const body = '<p class="muted">งานของ <b>' + h(t.name) + '</b> ใน Slot ' + slot + ': <code>' + h(cell.map(e => e.u.jobs[0].access).join(', ')) + '</code><br>แสดงงานที่ยังไม่จัด เวลานัดตรง Slot นี้ และคำนวณระยะทางขับรถจริงทั้งใน Slot เดียวกันและงานต่อเนื่องกันในแพลน (ยังไม่ได้ตรวจฝั่งแม่น้ำ/กฎคลอง) ยังไม่ใส่ลงแพลน ต้องกดเลือกเอง</p>' + (full ? '<div class="banner warn">ช่างคนนี้มีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว (ปัจจุบัน ' + a.perTech[techId].units + ' หลัง) — หากเลือกเพิ่มแบบ Manual จะเกินเกณฑ์และขึ้นเตือน</div>' : '') + statusHtml + '<div id="dblList">' + renderDblSuggestList(dblCtx) + '</div>';
-  openModal('<h2>แนะนำงานเบิ้ล · ' + h(t.name) + ' · Slot ' + slot + '</h2><div class="mbody">' + body + '</div>');
+  const forceBanner = forceUnlocked ? '<div class="banner risk"><b>⚡ โหมดบังคับให้เบิ้ลเอง (Manual Force)</b> — ' + (atMax ? 'Slot นี้มี ' + curSlotJobs + ' งานแล้ว (เกินเกณฑ์ ' + maxSlot + ' งานต่อ Slot)' : !lead.ok ? 'Slot นี้เหลือเวลาไม่ถึงเกณฑ์ล่วงหน้า ' + +(lead.needMin / 60).toFixed(1) + ' ชม.' : 'อนุญาตเบิ้ลเกิน ' + maxSlot + ' งานต่อ Slot') + ' การเพิ่มงานจะเป็นการอนุมัติโดยผู้ใช้เอง</div>' : '';
+  const body = '<p class="muted">งานของ <b>' + h(t.name) + '</b> ใน Slot ' + slot + ' (ปัจจุบัน <b>' + curSlotJobs + '/' + maxSlot + ' งาน</b>): <code>' + h(cell.map(e => e.u.jobs.map(j => j.access).join(', ')).join(', ')) + '</code><br>แสดงงานที่ยังไม่จัด เวลานัดตรง Slot นี้ และคำนวณระยะทางขับรถจริงทั้งใน Slot เดียวกันและงานต่อเนื่องกันในแพลน (จำกัดไม่เกิน ' + maxSlot + ' งานต่อ Slot นอกจากกดบังคับเบิ้ลเอง)</p>' + forceBanner + (full ? '<div class="banner warn">ช่างคนนี้มีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว (ปัจจุบัน ' + a.perTech[techId].units + ' หลัง) — หากเลือกเพิ่มแบบ Manual จะเกินเกณฑ์และขึ้นเตือน</div>' : '') + statusHtml + '<div id="dblList">' + renderDblSuggestList(dblCtx) + '</div>';
+  openModal('<h2>' + (forceUnlocked ? '⚡ บังคับเบิ้ลงาน · ' : 'แนะนำงานเบิ้ล · ') + h(t.name) + ' · Slot ' + slot + '</h2><div class="mbody">' + body + '</div>');
   if (cands.length) loadDblSuggestRealRoutes(dblCtx);
 }
 function pickModal(key, techId, slot) {
@@ -6778,7 +6869,8 @@ function removeWithSuggest(date, key, single) {
   const items = list.map(e => ({ u: e.u, slot: e.slot, fixed: true, double: e.double }));
   const prev = list.filter(e => e.slot < slot).pop(), next = list.find(e => e.slot > slot);
   const cands = [];
-  a.unassigned.forEach(u => {
+  const lead = slotLeadCheck(date, slot);
+  if (lead.ok) a.unassigned.forEach(u => {
     if (u.removedByUser || u.slot !== slot || !u.coord) return;
     if (techCost(t, items.concat([{ u, slot, fixed: false }])) === Infinity) return;
     const ds = [prev, next].filter(Boolean).filter(e => e.u.coord).map(e => haversine(u.coord, e.u.coord));
@@ -6793,13 +6885,17 @@ function removeWithSuggest(date, key, single) {
     : '';
   const body = candUnits.length
     ? '<p class="muted">ช่อง <b>' + h(t.name) + ' Slot ' + slot + '</b> ว่างแล้ว แสดงงานที่ยังไม่จัด เวลานัดตรงกับ Slot นี้ เรียงตามระยะทางขับรถจริงบนแผนที่จากงานต่อเนื่องในแพลน (ไม่เปลี่ยนเวลานัดลูกค้า):</p>' + statusHtml + '<div id="rmList">' + renderRemoveSuggestList(rmCtx) + '</div>'
-    : '<p class="muted">ไม่พบงานที่ยังไม่จัดซึ่งเวลานัดตรง Slot ' + slot + ' และใกล้เส้นทางของ ' + h(t.name) + ' ที่เดินทางทันตามเกณฑ์ ช่องนี้จึงว่างไว้</p>';
+    : '<p class="muted">' + (!lead.ok ? '⏱ Slot ' + slot + ' เหลือเวลาไม่ถึง ' + +(lead.needMin / 60).toFixed(1) + ' ชม. ก่อนเริ่ม Slot (ต้องจัดก่อน ' + lead.cutoffStr + ' น.) ระบบจึงไม่เสนองานใหม่มาแทนอัตโนมัติ' : 'ไม่พบงานที่ยังไม่จัดซึ่งเวลานัดตรง Slot ' + slot + ' และใกล้เส้นทางของ ' + h(t.name) + ' ที่เดินทางทันตามเกณฑ์ ช่องนี้จึงว่างไว้') + '</p>';
   ask('เสนองานใกล้เคียงมาแทน', body, [{ label: 'ปิด', fn: closeModal }]);
   if (candUnits.length) loadRemoveSuggestRealRoutes(rmCtx);
 }
 function tryAssign(key, techId, slot) {
   const date = S.jobs[key].date || curDate();
   const res = assignUnit(date, key, techId, slot, {});
+  if (res.needForceDouble) {
+    ask('⚠ เกินเกณฑ์ ' + res.maxSlot + ' งานต่อ Slot — ต้องกดบังคับเบิ้ลเอง', '<p>งานที่มีอยู่แล้วใน Slot ' + slot + ' (<b>' + res.occJobs + ' งาน</b>):<br><code>' + h(res.occ.map(e => cellText(e)).join(' | ')) + '</code></p><div class="banner risk">หากเพิ่มงานนี้ Slot ' + slot + ' จะมีทั้งหมด <b>' + res.totalJobs + ' งาน</b> ซึ่งเกินเกณฑ์สูงสุด ' + res.maxSlot + ' งานต่อ Slot</div><p>ต้องการ <b>บังคับให้เบิ้ลเอง</b> หรือไม่?</p>', [{ label: '⚡ บังคับให้เบิ้ลเอง (' + res.totalJobs + ' งาน)', cls: 'danger', fn: () => { closeModal(); const r = assignUnit(date, key, techId, slot, { double: true, forceDouble: true }); afterAssign(date, key, r); } }, { label: 'ยกเลิก', fn: closeModal }]);
+    return;
+  }
   if (res.needDouble) {
     ask('ช่องนี้มีงานอยู่แล้ว', '<p>' + h(res.occ.map(e => cellText(e)).join(' | ')) + '</p><p>ต้องการจัดเป็น <b>Double-Up</b> (สองจุดใน Slot เดียวกัน) หรือไม่ ระบบจะเตือนถ้าห่างเกิน ' + S.settings.doubleKm + ' กม. (เส้นตรง) และถือว่าเป็นการอนุมัติโดยผู้ใช้</p>', [{ label: 'จัดเป็น Double-Up', cls: 'primary', fn: () => { closeModal(); const r = assignUnit(date, key, techId, slot, { double: true }); afterAssign(date, key, r); } }, { label: 'ยกเลิก', fn: closeModal }]);
     return;
@@ -7501,14 +7597,24 @@ const ACT = {
   pickGo: t => tryAssign(t.dataset.k, $('pkTech').value, +$('pkSlot').value),
   unassignOne: t => { closeModal(); removeWithSuggest(curDate(), t.dataset.k, true); },
   unassign: t => { closeModal(); removeWithSuggest(curDate(), t.dataset.k); },
-  dblSuggest: t => dblSuggestModal(t.dataset.t, +t.dataset.s),
+  dblSuggest: t => dblSuggestModal(t.dataset.t, +t.dataset.s, false),
+  dblForceUnlock: t => dblSuggestModal(t.dataset.t, +t.dataset.s, true),
   restoreRemoved: t => { const jj = S.jobs[t.dataset.k]; if (jj && jj.solo) delete jj.solo; tryAssign(t.dataset.k, t.dataset.t, +t.dataset.s); },
   fillPick: t => tryAssign(t.dataset.k, t.dataset.t, +t.dataset.s),
   release: t => { releaseRemoved(curDate(), t.dataset.k); render(); toast('ให้ระบบจัดใหม่แล้ว', 'ok'); },
   keepJob: t => { keepJob(curDate(), t.dataset.k); closeModal(); render(); toast('บันทึกว่าตรวจสอบแล้ว', 'ok'); },
   cancelJobAsk: t => { const j = S.jobs[t.dataset.k]; ask('ยกเลิกใบงาน ' + j.req + ' ?', '<p>ใบงานจะถูกนำออกจากแพลนและการนับทั้งหมด (ยังเก็บในประวัติ) ย้อนกลับได้ด้วยปุ่ม "ย้อนกลับ" เฉพาะรอบนี้</p>', [{ label: 'ยืนยันยกเลิกใบงาน', cls: 'danger', fn: () => { cancelJob(curDate(), t.dataset.k); closeModal(); render(); toast('ยกเลิกใบงานแล้ว', 'ok'); } }, { label: 'ไม่ยกเลิก', fn: closeModal }]); },
   approveFar: t => { const d = curDate(); const r = assignUnit(d, t.dataset.k, t.dataset.t, +t.dataset.s, {}); if (r.err) { toast(r.err, 'err'); return; } replan(d, 'อนุมัติงานแรกไกลเขต แล้วจัดงานต่อจากงานนั้น'); save(); render(); toast('อนุมัติแล้ว ระบบจัดงานต่อจากเส้นทางนี้ (ย้อนกลับได้)', 'ok'); },
-  acceptDouble: t => { closeModal(); const r = assignUnit(curDate(), t.dataset.k, t.dataset.t, +t.dataset.s, { double: true }); afterAssign(curDate(), t.dataset.k, r); },
+  acceptDouble: t => {
+    const d = curDate(), k = t.dataset.k, tid = t.dataset.t, sl = +t.dataset.s, isForce = t.dataset.force === '1';
+    closeModal();
+    const r = assignUnit(d, k, tid, sl, { double: true, forceDouble: isForce });
+    if (r.needForceDouble) {
+      ask('⚠ เกินเกณฑ์ ' + r.maxSlot + ' งานต่อ Slot — ต้องกดบังคับเบิ้ลเอง', '<p>งานที่มีอยู่แล้วใน Slot ' + sl + ' (<b>' + r.occJobs + ' งาน</b>):<br><code>' + h(r.occ.map(e => cellText(e)).join(' | ')) + '</code></p><div class="banner risk">หากเพิ่มงานนี้ Slot ' + sl + ' จะมีทั้งหมด <b>' + r.totalJobs + ' งาน</b> ซึ่งเกินเกณฑ์สูงสุด ' + r.maxSlot + ' งานต่อ Slot</div><p>ต้องการ <b>บังคับให้เบิ้ลเอง</b> หรือไม่?</p>', [{ label: '⚡ บังคับให้เบิ้ลเอง (' + r.totalJobs + ' งาน)', cls: 'danger', fn: () => { closeModal(); const r2 = assignUnit(d, k, tid, sl, { double: true, forceDouble: true }); afterAssign(d, k, r2); } }, { label: 'ยกเลิก', fn: closeModal }]);
+      return;
+    }
+    afterAssign(d, k, r);
+  },
   applyProp: () => { applyProposal(curDate()); render(); toast('ใช้ข้อเสนอแล้ว สถานะเป็น Revised', 'ok'); },
   dismissProp: () => { dismissProposal(curDate()); render(); },
   confirm: () => $('btnConfirm').click(),
@@ -8437,8 +8543,8 @@ function _describeClickedElement(el) {
   if (act === "release") {
     return { action: "ให้ระบบจัดงานที่นำออกใหม่: " + _lookupJobLabel(ds.k), note: "" };
   }
-  if (act === "dblSuggest") {
-    return { action: "เปิดแนะนำงานเบิ้ล: " + _lookupTechName(ds.t) + " Slot " + (ds.s || ""), note: "" };
+  if (act === "dblSuggest" || act === "dblForceUnlock") {
+    return { action: (act === "dblForceUnlock" ? "กดบังคับเบิ้ลงาน: " : "เปิดแนะนำงานเบิ้ล: ") + _lookupTechName(ds.t) + " Slot " + (ds.s || ""), note: "" };
   }
   if (act === "partnerCopy") {
     return { action: "แจ้ง PartNer - คัดลอกข้อความ: " + (ds.team || ""), note: "" };
