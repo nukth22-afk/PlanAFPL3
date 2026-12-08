@@ -400,6 +400,66 @@ tr.fullrow.lockedrow th.c-name {
   animation: modalIn .18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .mbox.wide { width: min(1040px, 100%); }
+.mbox.wide.has-nav { width: min(980px, calc(100% - 116px)); }
+.modal-nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: #ffffff; color: #0f172a;
+  font-size: 24px; line-height: 1; font-weight: 600;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+  transition: transform .14s ease, background .14s ease, border-color .14s ease, opacity .14s ease;
+  z-index: 5; padding: 0;
+}
+.modal-nav-btn.prev { left: -58px; }
+.modal-nav-btn.next { right: -58px; }
+.modal-nav-btn:hover:not(:disabled) {
+  background: #f8fafc; border-color: #94a3b8;
+  transform: translateY(-50%) scale(1.07);
+}
+.modal-nav-btn:disabled { opacity: 0.32; cursor: not-allowed; box-shadow: none; }
+.modal-nav-caption {
+  margin-top: 10px; text-align: center; font-size: 12px;
+  color: var(--muted); font-weight: 500;
+}
+@media (max-width: 720px) {
+  .mbox.wide.has-nav { width: min(980px, calc(100% - 76px)); }
+  .modal-nav-btn { width: 34px; height: 34px; font-size: 20px; }
+  .modal-nav-btn.prev { left: -40px; }
+  .modal-nav-btn.next { right: -40px; }
+}
+.sday-team-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.sday-team-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px;
+}
+.sday-team-idx {
+  font-size: 12px; font-weight: 700; color: var(--muted); min-width: 24px; text-align: center;
+}
+.sday-team-input {
+  flex: 1; min-width: 220px; font-size: 13px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: #ffffff; color: var(--ink);
+}
+.swap-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 12px;
+}
+.swap-box {
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+.swap-box h4 { margin: 0 0 8px; font-size: 14px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.swap-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #4f46e5; padding: 0 4px;
+}
+.swap-job-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.swap-job-list li {
+  font-size: 12px; padding: 6px 8px; background: #ffffff; border: 1px solid var(--line-light);
+  border-radius: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (max-width: 720px) {
+  .swap-grid { grid-template-columns: 1fr; }
+  .swap-arrow { transform: rotate(90deg); padding: 2px 0; }
+}
 @keyframes modalIn {
   from { opacity: 0; transform: scale(0.97) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
@@ -1435,6 +1495,30 @@ html.dark-mode .mbox .x:hover {
   color: #f8fafc;
   border-color: #475569;
 }
+html.dark-mode .modal-nav-btn {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+html.dark-mode .modal-nav-btn:hover:not(:disabled) {
+  background: #334155;
+  border-color: #64748b;
+}
+html.dark-mode .sday-team-row,
+html.dark-mode .swap-box {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+html.dark-mode .swap-box h4 { color: #f8fafc; }
+html.dark-mode .sday-team-input,
+html.dark-mode .swap-job-list li {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+html.dark-mode .swap-arrow { color: #a5b4fc; }
 html.dark-mode ul.log li,
 html.dark-mode .settings-field,
 html.dark-mode .settings-toggle-row,
@@ -1794,7 +1878,14 @@ const DEFAULT_TECHS = [
   { id: 't7', name: 'ณัฐวุฒิ บุญทวี', zone: 'เมืองสมุทรปราการ', line: '@Petch💎', ref: '2025070423', active: true },
   { id: 't8', name: 'ศรัณยู อยู่ยืน', zone: 'เมืองสมุทรปราการ', line: '@ศรัณยู๊ฮูวววว', ref: '2025070432', active: true }
 ];
-const DEFAULT_SETTINGS = { workMin: 60, speed: 30, circuity: 1.4, target: 5, maxHop: 12, doubleKm: 5, hlWords: ['AISPM_MA'], doubleSlots: [2, 3, 4, 5], maxHouses: 5, prefHop: 8, maxSpan: 20, maxStart: 10, maxZone: 12, excludeProvs: ['นนทบุรี'], useRealRoutes: true,
+const DEFAULT_SAME_DAY_EXCLUDE_TEAMS = [
+  'AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB',
+  'AFPL_MA_บจ.ออริจิ้น ไฟเบอร์_1012905_PLB,CAP,FTH',
+  'AFPL_MA_KT (BKK)_4T_87325_FTH,PLB',
+  'AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB',
+  'AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB'
+];
+const DEFAULT_SETTINGS = { workMin: 60, speed: 30, circuity: 1.4, target: 5, maxHop: 12, doubleKm: 5, hlWords: ['AISPM_MA'], doubleSlots: [2, 3, 4, 5], maxHouses: 5, prefHop: 8, maxSpan: 20, maxStart: 10, maxZone: 12, excludeProvs: ['นนทบุรี'], useRealRoutes: true, sameDayExcludeTeamsEnabled: true, sameDayExcludeTeams: DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice(),
   bigKw: ['fixedline', 'fixed line', 'สายขาด', 'สายหัก', 'สายเคเบิลขาด', 'สายไฟเบอร์ขาด', 'cable cut', 'fiber cut', 'fibre cut', 'los ติดสีแดง', 'los สีแดง', 'ไฟ los แดง'], excludeBig: true, excludePkgs: ["Home FibreLan PLUS III 3 room", "3BB Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months (CUR)", "BYOD BROADBAND Package 2000/1000Mbps 1299THB 24Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 999THB 24 Months with AIS PLAYBOX", "Super FAST Package 1000/1000 Mbps 799THB 24 Months", "BYOD BROADBAND Package 1000/500 Mbps 599 THB for 12 months", "Corp FBB_SME Office FibreLan1Gbps 5Room_WiFi7 BROADBAND1000/1000Mbps FixedLine1000THB 1799B_5Router", "2Gbps Fibre II Package 2000/1000 Mbps 1399 THB 24Months", "2Gbps Fibre Package 2000/1000 Mbps 1399THB 24Months", "3BB FTTx 1000M/1000M (GIGA Fiber 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Fiber) (Retention) (Discount500Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGA Super Mesh 24M) (999Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATainment) (1239Baht) 24Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) (Retention-Up Speed 700) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV 12M) Recontract TV (1450Baht) 12Month (CUR)", "3BB FTTx 1000M/1000M (GIGATV) (1200Baht) 24Month (CUR)", "3BB GIGATV Family 1000M/1000M + VIU + AIS SIM 20GB (Continue Special Promotion700) 12Month (CUR)", "Home FibreLan 1Gbps 5 Room Special Package 1000/1000 Mbps 1799 THB 24 months", "Home FibreLan Max 2Gbps 2 room 2000/1000 Mbps 1199 THB 24 Months", "Home FibreLan Max 2Gbps 5 room 2000/1000 Mbps 2099 THB 24 Months", "Home FibreLan PLUS 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS II 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months", "Home FibreLan PLUS III 4 room 1000/1000 Mbps 1499 THB 24 Months", "Home FibreLan PLUS III 5 room 1000/1000 Mbps 1799 THB 24 Months", "Home Package Test Speed 1000/200", "Serenade II Package 1000/1000 Mbps 899 THB 24 Months with AIS Playbox", "Serenade II Package 1500/500 Mbps 1099 THB 24 Months with AIS Playbox", "Serenade Package 1000/1000 Mbps 899THB 24 Months with AIS Playbox", "Smart-AI Gamer Package 1000/1000 Mbps 799THB 24 Months", "Super FAST Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "SUPER FAST PLUS7 Package 1000/1000 Mbps 799THB 24 Months", "SUPER FAST PLUS7 Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX", "Super Mesh WiFi II Package 1500/500Mbps 1299 THB 24 Months with AIS Playbox"], keepPlaybox: true, crossPenalty: 150,
   bigTitles: ["FTTH - (ใช้เฉพาะ OS Assigner) Support Heat Map", "FTTH - (ใช้เฉพาะ OS Assigner) Support ย้ายแนวสาย", "FTTR - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTH - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTH - (Cloud IP Camera) - L3 - Application ดูกล้องแบบ Live View ไม่ได้", "FTTR - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTH – L1 - (Empowerment) ส่งช่างเข้าเดินสาย LAN", "FTTH - L1 - (Customer Request) ขอ Sub เข้าดำเนินการเดินสายร้อยท่อ/เดินรางครอบสาย/เข้าหัว LAN (เก็บเงินหน้างาน)", "FTTR - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "3BB GIGATV BOX - Unstable - ดู Live TV ไม่คมชัด /สะดุด", "FTTH - (Customer Request) Home FibreLan 1Gbps ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH - L1 - (Request) (Account Test AWN) นิติฯ โครงการขอย้ายจุดติดตั้ง", "FTTH - (ใช้เฉพาะ OS Assigner) Support Stream", "FTTH - (ใช้เฉพาะ OS Assigner) Support เก็บสายหย่อน", "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่านสาย LAN", "3BB GIGATV BOX - อุปกรณ์ชำรุด สูญหาย", "FTTH - (ใช้เฉพาะ OS Assigner) Support Activity Fault MEA", "3BB GIGATV BOX - Unable to use - ปัญหา GIGATV BOX WI-FI หรือ สาย LAN ขึ้นสถานะไม่เชื่อมต่อ", "3BB GIGATV BOX - Unable to use - กล่อง GIGATV BOX ต่อผ่าน LAN หรือ WiFi แจ้งเตือนแสดง Error Code", "Fixed Line VoIP – L3 – โทรเข้า-รับสายไม่ได้ทุกเบอร์", "FTTB - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTB - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากชำรุด", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS III หรือ MAX 2Gbps (2 Room)", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7", "FTTH - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change", "FTTH - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTH - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTH - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH – L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน", "FTTH - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากชำรุด", "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTH - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTH - L2 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่าน Wi-Fi", "FTTH - L2 - (Request) อุปกรณ์ ONT มีปัญหา ต้องการให้เจ้าหน้าที่เข้าแก้ไข", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานหลุดบ่อย", "FTTH - L3 - Customer Request - ตรวจสอบการเชื่อมต่อ อุปกรณ์ IoT ผ่านสัญญาณ Wi-Fi (ไม่มีการ Forward Port)", "FTTH - Proactive customer experience", "FTTR - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTR - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTR - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTR - Proactive customer experience", "SOUNDBAR - L1 - กล่อง SOUNDBAR ไฟไม่เข้า"] };
 const REQ_FIELDS = {
@@ -3858,6 +3949,38 @@ function clearTech(date, techId) { // ล้างแพลนของช่า
   logPlan(date, 'ล้างแพลนช่าง ' + (t ? t.name : techId) + ' (' + keys.length + ' ใบงาน' + (kept ? ', คงงานล็อกไว้ ' + kept + ' ใบ' : '') + ')');
   markEdited(date); return keys.length;
 }
+function swapTechPlans(date, techIdA, techIdB) {
+  if (!date) return { err: 'ยังไม่ได้เลือกวันที่จัดแพลน' };
+  if (!techIdA || !techIdB || techIdA === techIdB) return { err: 'กรุณาเลือกช่าง 2 คนที่ต่างกัน' };
+  const tA = S.techs.find(x => x.id === techIdA);
+  const tB = S.techs.find(x => x.id === techIdB);
+  if (!tA || !tA.active || !tB || !tB.active) return { err: 'ไม่พบข้อมูลช่างที่เลือก' };
+  const off = S.dayOff[date] || {};
+  if (off[techIdA]) return { err: 'ช่าง ' + tA.name + ' หยุดในวันนี้ ไม่สามารถสลับงานได้' };
+  if (off[techIdB]) return { err: 'ช่าง ' + tB.name + ' หยุดในวันนี้ ไม่สามารถสลับงานได้' };
+  if (isTechLocked(date, techIdA)) return { err: 'ช่าง ' + tA.name + ' ถูกล็อกงานอยู่ (🔒) กรุณาปลดล็อกก่อนสลับงาน' };
+  if (isTechLocked(date, techIdB)) return { err: 'ช่าง ' + tB.name + ' ถูกล็อกงานอยู่ (🔒) กรุณาปลดล็อกก่อนสลับงาน' };
+  const plan = ensurePlan(date);
+  if (plan.status === 'cancelled') return { err: 'แพลนนี้ถูกยกเลิกแล้ว ต้องเปิดแพลนใหม่ก่อน' };
+  if (isFrozen(plan)) return { err: 'แพลนยืนยันแล้ว ต้องเปิดแก้ไขก่อนจึงจะสลับงานได้' };
+  const keysA = Object.keys(plan.assign || {}).filter(k => plan.assign[k].tech === techIdA);
+  const keysB = Object.keys(plan.assign || {}).filter(k => plan.assign[k].tech === techIdB);
+  if (!keysA.length && !keysB.length) return { err: 'ช่างทั้งสองคนยังไม่มีงานในแพลนให้สลับ' };
+  pushUndo(date, 'สลับงานทั้งแพลน: ' + tA.name + ' ⇄ ' + tB.name);
+  keysA.forEach(k => {
+    plan.assign[k].tech = techIdB;
+    plan.assign[k].manual = true;
+    if (S.jobs[k] && S.jobs[k].lockedTech === techIdA) S.jobs[k].lockedTech = techIdB;
+  });
+  keysB.forEach(k => {
+    plan.assign[k].tech = techIdA;
+    plan.assign[k].manual = true;
+    if (S.jobs[k] && S.jobs[k].lockedTech === techIdB) S.jobs[k].lockedTech = techIdA;
+  });
+  logPlan(date, 'สลับงานทั้งแพลน: ' + tA.name + ' (' + keysA.length + ' ใบ) ⇄ ' + tB.name + ' (' + keysB.length + ' ใบ)');
+  markEdited(date);
+  return { ok: true, countA: keysA.length, countB: keysB.length, nameA: tA.name, nameB: tB.name };
+}
 function unassignOne(date, key) { // นำออกเฉพาะใบงานเดียวจากกลุ่มบ้านเดียวกัน (Bundled Visit) ใบอื่นอยู่ในแพลนเหมือนเดิม
   const j = S.jobs[key]; if (!j) return false;
   const plan = ensurePlan(date); const pv = plan.assign[key];
@@ -4004,6 +4127,32 @@ const CANCEL_RE = /(cancel|ยกเลิก)/i;
 const RAW_EXCLUDED_TITLES = ["FTTH - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTR - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - (ใช้เฉพาะ OS Assigner) Support Heat Map", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7", "Fixed Line VoIP - L1 - อุปกรณ์ Router ไม่รองรับ Fixed Line", "FTTH - (ใช้เฉพาะ NOC) Home Wi-Fi Procare - AP Long Offline/Weak Signal Detected", "FTTH - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)", "FTTH - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTH - (ใช้เฉพาะ OS Assigner) งานเก็บอุปกรณ์ SP L3", "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTR - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - L3 - Application - Website AISPLAY ดูไม่ได้/กระตุก บน Computer/Mobile Device", "FTTH - L3 - Application - เล่น Game online ไม่ได้/หลุดบ่อย ผ่านสัญญาณ Wi-Fi", "FTTR - L1 - (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTH - L1 - (Unable to use) Drop optic cable ภายนอกบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย", "FTTH - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change", "FTTH - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTH - L3 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่าน Wi-Fi", "FTTH - ลูกค้าขอ Renew ส่งช่างไปติดตั้งอุปกรณ์ใหม่", "FTTH - L2 - Slow Speed - ใช้งานได้ช้า ไม่สามารถ Call Lan Sync ได้", "Fixed Line VoIP – L3 – โทรเข้า-รับสายไม่ได้ทุกเบอร์", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Router Net SmartBackup", "FTTH - L1 - (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย", "FTTH - Proactive customer experience", "FTTH - (Customer Request) Home FibreLan 1Gbps ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH – L1 - (Empowerment) ส่งช่างเข้าเดินสาย LAN", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Office FibreLAN 1Gbps", "FTTH - L2 - (Request) อุปกรณ์ Access point มีปัญหา ต้องการให้เจ้าหน้าที่เข้าแก้ไข", "FTTH - (ใช้เฉพาะ NOC Existing) Signal Quality Low - Request Indoor", "FTTR - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTR - L1 - (Request) (Account Test AWN) นิติฯโครงการขอย้ายจุดติดตั้ง", "FTTR - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTH - L1 - (Request) (Account Test AWN) นิติฯ โครงการขอย้ายจุดติดตั้ง", "FTTH - L1 - Customer Request - Customer Complaint ติดตั้งไม่เรียบร้อย", "FTTH - (ใช้เฉพาะ NOC) Application - Device Performance Prove", "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Mesh Home FibreLAN", "FTTR - (ใช้เฉพาะ NOC) Home Wi-Fi Procare - AP Long Offline/Weak Signal Detected", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Office FibreLAN 1Gbps (2 Room)", "FTTR - L1 - (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย", "FTTR - L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน", "Fixed Line VoIP – L3 – โทรออกหรือรับสายแล้วได้ยินเสียงเงียบ", "FTTH - L1 - (Welve) (Unable to use) User Online แต่ใช้งานไม่ได้ ตรวจสอบพบค่า Power Low", "FTTR - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ระบุ AIS Fibre ID ได้]", "FTTR - L1 - (Customer Request) ย้ายจุดใช้งาน / ย้ายอุปกรณ์ภายในบ้านเลขที่เดิม (เก็บเงินหน้างาน)", "FTTH - (Cloud IP Camera) - L1 - Unable to Use ตัวกล้องไฟไม่เข้า/ปุ่ม Reset ไม่ตอบสนอง", "Fixed Line VoIP – L3 – อุปกรณ์ ATA มีปัญหา", "FTTH - (Cloud IP Camera) - L3 - Unable to Use ฟังก์ชั่นการทำงานกล้องผิดปกติ", "FTTR - L1 - (Welve) (Unable to use) Drop optic cable ภายในบ้านลูกค้ามีปัญหา ขาด/หัก/เสียหาย", "FTTH - L1 - (Welve) (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTH - L1 - (Request) Campaign ขอ Empowerment ลูกค้า Nokia B1 เปลี่ยน Router หลักเป็น Super Mesh Wifi Router", "FTTH – L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน", "FTTH - (ใช้เฉพาะ OS Assigner) Support Stream", "FTTH - (ใช้เฉพาะ OS Assigner) Support Operation FTTH", "FTTH - (ใช้เฉพาะ OS Assigner) Support Activity Fault MEA", "FTTH - L2 - Unstable - Log Smart และ LAN Loss หลุดมากกว่า 12 ครั้ง", "FTTH - L1 - (Empowerment) ย้ายจุดติดตั้ง ONU ภายในบ้าน", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Home FibreLAN PLUS III หรือ MAX 2Gbps (2 Room)", "SOUNDBAR - L2 - กล่อง SOUNDBAR มีภาพ ไม่มีเสียง", "FTTR - (ใช้เฉพาะ NOC) Monitor 1Gbps Every Room (Mesh Fibre Optic Los)", "SOUNDBAR - L2 - กล่อง SOUNDBAR หน้าจอ TV ขึ้นไม่มีสัญญาณ", "FTTH - L3 - (Request) ตรวจสอบการตั้งค่า Forward Port กล้อง CCTV (ไม่ได้ใช้กับ THDDNS)", "FTTR - ลูกค้าขอ Renew ส่งช่างไปติดตั้งอุปกรณ์ใหม่", "FTTH - (ใช้เฉพาะ NOC Event Based) 3 Disconnect criteria, Cannot reboot / CPE unbind", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานไม่ได้", "FTTR - L1 - (Empowerment) ย้ายจุดติดตั้ง Router ภายในห้อง", "FTTH - L3 - (Request) ตรวจสอบการตั้งค่ากล้อง CCTV แบบไม่ Forward Port ผ่านสาย LAN", "FTTR - Proactive customer experience", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานไม่ได้", "FTTH - (ใช้เฉพาะ FSS) Improvement & Solution", "FTTR - (Last mile) (เฉพาะ NOC) ส่งติดตั้ง 4G Router ระหว่างรอแก้ไขแนวสาย Fiber Optic", "FTTH (FTTR) - L1 - (Unable to use) User Offline พบไฟ Status PON/LOS ติดสีแดง", "FTTR - L1 - Customer Request – Customer Complaint ติดตั้งไม่เรียบร้อย", "FTTR - (ใช้เฉพาะ NOC Event Based) 1 Disconnect over criteria, Cannot reboot - IP not change", "FTTR - (ใช้เฉพาะ NOC Event Based) 4 Disconnect over criteria, Still disconnect - within 24 hrs after reboot", "FTTR - Customer Request - ส่งช่างเข้าตรวจสอบ Router WiFi7", "FTTH - Customer Request - ส่งช่างเข้าตรวจสอบ Router WiFi7", "FTTH - (ใช้เฉพาะ FSS) Support Case VIP Group", "FTTH - L1 - (Customer Request) ขอ Sub เข้าดำเนินการเดินสายร้อยท่อ/เดินรางครอบสาย/เข้าหัว LAN (เก็บเงินหน้างาน)", "FTTH - (ใช้เฉพาะ OS Assigner) Support เก็บสายหย่อน", "FTTH - L3 - (ใช้เฉพาะ NOC) VIP internal - Slow Speed", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Standard_High (with Mesh)", "FTTH - (ใช้เฉพาะ OS Assigner) Support Heat Map", "FTTH - L1 - (Customer Request) ขอ Sub เข้าเดินสาย LAN เพิ่ม (เก็บเงินหน้างาน)", "FTTR - L1 - Customer Request – Customer Complaint ทำทรัพย์สินเสียหาย", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Standard_High 1Gbps (with Mesh)", "FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special 1 ตัว", "FTTR - L1 - Customer Request – Customer Complaint ติดตั้งไม่เรียบร้อย", "SOUNDBAR - L1 - กล่อง SOUNDBAR ไฟไม่เข้า", "FTTH - L1 - (Empowerment) ส่งช่างเดินสายร้อยท่อ/underground ใหม่ (ติดสัญญา 12 เดือน)", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานได้ช้า", "FTTH - (ใช้เฉพาะ OS Assigner) งานเก็บอุปกรณ์ SP L3", "3BB GIGATV BOX - L1 - กล่อง GIGATV BOX ไม่ทำงาน (ไฟไม่ติด)", "FTTH - (ใช้เฉพาะ NOC) Proactive High Latency Monitoring", "FTTH - (ใช้เฉพาะ OS Assigner) Support ย้าย Splitter", "FTTH - (ใช้เฉพาะ NOC) Router Replacement", "FTTH - (ใช้เฉพาะทีม NOC) Engineering Reserve Time Slot", "3BB GIGATV App - Unable to use - ดู Live TV ไม่ได้ /หน้าจอดำ", "3BB GIGATV BOX - Unable to use - กล่อง GIGATV BOX ต่อผ่าน LAN หรือ WiFi แจ้งเตือนแสดง Error Code", "FTTH - (ใช้เฉพาะ NOC Existing) Signal Quality Low", "FTTH - (ใช้เฉพาะ Engineer Region) Signal Quality Low (Lastmile)", "FTTH - (ใช้เฉพาะ Engineer Region) ใช้งาน Internet ได้ไม่เสถียร (Disconnected)", "3BB GIGATV BOX - Unable to use - ดู Live TV ไม่ได้ /หน้าจอดำ", "3BB GIGATV BOX - Unable to use - ปัญหา GIGATV BOX WI-FI หรือ สาย LAN ขึ้นสถานะไม่เชื่อมต่อ", "3BB GIGATV BOX - Unstable - ดู Live TV ไม่คมชัด /สะดุด", "3BB GIGATV App - Unable to use - ปัญหารับชม Content VOD ไม่ได้/หน้าจอดำ/มี Error", "FTTH - (ใช้เฉพาะ OS Assigner) Support งานแก้ไข Repeat job", "FTTH - (ใช้เฉพาะทีมช่าง 3BB) เพื่อเข้าแก้ไขงานติดตั้ง/งานซ่อมไม่ได้มาตรฐาน", "FTTH - (3BB IP Camera) - L2 - Unable to Use - ดูกล้องไม่ได้/กล้องเชื่อม WIFI ไม่ได้", "FTTB - L1 - (Empowerment) ย้ายจุดติดตั้ง Router ภายในห้อง", "FTTR - (Cloud IP Camera) - L3 - Unable to Use ปัญหาเชื่อมต่อผ่านสัญญาณ Wi-Fi 2.4 ไม่ได้", "FTTR - (ใช้เฉพาะ OS Assigner) Support Heat Map", "AIS PLAYBOX - L1 - ส่งช่างเข้าเปลี่ยน Remote AIS PLAYBOX รุ่นใหม่ ปี 2022", "FTTH - L3 - Customer Request - ตรวจสอบการเชื่อมต่อกับ Printer", "FTTH - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม", "FTTR - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม", "FTTB - L1 - (Empowerment) ส่งช่างติดตั้งอุปกรณ์ใหม่เนื่องจากน้ำท่วม", "FTTH - L3 - (ใช้เฉพาะ Branch) Internet ใช้งานหลุดบ่อย", "FTTH - L1 - (Request) สายหย่อน/ไม่เป็นระเบียบ [ไม่ทราบ AIS Fibre ID-กรุงเทพฯ/ปริมณฑล]", "FTTH - (ใช้เฉพาะ NOC) Application - Performance Prove อุปกรณ์ 1Gbps Every Room"];
 function filterKey(v) { return String(v || '').toLowerCase().replace(/[\u00a0\u200b\u200c\u200d]/g, ' ').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim().replace(/\s*-\s*/g, '-').replace(/\s*\/\s*/g, '/'); }
 const RAW_EXCLUDED_TITLE_KEYS = new Set(RAW_EXCLUDED_TITLES.map(filterKey));
+function normContractTeamKey(v) {
+  return String(v || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g, ' ')
+    .replace(/[–—−]/g, '-')
+    .replace(/corperation/g, 'corporation')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function sameDayTeamFilterReason(rec) {
+  const st = (S && S.settings) || {};
+  if (st.sameDayExcludeTeamsEnabled === false) return '';
+  const list = Array.isArray(st.sameDayExcludeTeams) ? st.sameDayExcludeTeams : DEFAULT_SAME_DAY_EXCLUDE_TEAMS;
+  if (!list.length) return '';
+  const recDate = parseDT(rec.planRaw).date;
+  if (!recDate || recDate !== todayLocalISO()) return '';
+  const ctNorm = normContractTeamKey(rec.contractTeam);
+  if (!ctNorm) return '';
+  for (let i = 0; i < list.length; i++) {
+    const item = String(list[i] || '').trim();
+    const key = normContractTeamKey(item);
+    if (key && ctNorm.includes(key)) return 'Contract Team เฉพาะวันปัจจุบันถูกคัดออก (' + item + ')';
+  }
+  return '';
+}
 function rawFilterReason(rec) {
   const title = String(rec.title || '');
   const tk = filterKey(title);
@@ -4012,6 +4161,8 @@ function rawFilterReason(rec) {
   const access = String(rec.access || '').replace(/\s/g, '');
   if (/^888/.test(access) && /fttb/i.test(title) && /3bb/i.test(title)) return 'Access Number ขึ้นต้น 888 และ Title มีทั้ง FTTB กับ 3BB';
   if (/red|osm/i.test(String(rec.contractTeam || ''))) return 'Contract Team มี RED หรือ OSM';
+  const sdReason = sameDayTeamFilterReason(rec);
+  if (sdReason) return sdReason;
   const status = String(rec.status || '').trim().toLowerCase();
   if (status !== 'new' && status !== 'scheduled') return 'Task Status ไม่ใช่ New หรือ Scheduled';
   return '';
@@ -4165,8 +4316,21 @@ function toast(msg, kind) {
   const t = $('toast'); const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = msg; t.appendChild(el);
   setTimeout(() => el.remove(), kind === 'err' ? 7000 : 4200);
 }
-function openModal(html, wide) { const m = $('modal'); m.innerHTML = '<div class="mbox' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true"><button class="x" data-act="closeModal" aria-label="ปิด">✕</button>' + html + '</div>'; m.hidden = false; const f = m.querySelector('[autofocus]') || m.querySelector('button.primary'); if (f) f.focus(); }
-function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+let _jobModalNav = null;
+function openModal(html, wide, navOpts) {
+  const m = $('modal');
+  const navHtml = navOpts
+    ? '<button type="button" class="modal-nav-btn prev" data-act="jobNavPrev" aria-label="ดูงานก่อนหน้า" title="งานก่อนหน้า (←)"' + (navOpts.prevDisabled ? ' disabled' : '') + '>‹</button>' +
+      '<button type="button" class="modal-nav-btn next" data-act="jobNavNext" aria-label="ดูงานถัดไป" title="งานถัดไป (→)"' + (navOpts.nextDisabled ? ' disabled' : '') + '>›</button>'
+    : '';
+  const capHtml = (navOpts && navOpts.caption) ? '<div class="modal-nav-caption">' + navOpts.caption + '</div>' : '';
+  m.innerHTML = '<div class="mbox' + (wide ? ' wide' : '') + (navOpts ? ' has-nav' : '') + '" role="dialog" aria-modal="true">' + navHtml + '<button class="x" data-act="closeModal" aria-label="ปิด">✕</button>' + html + capHtml + '</div>';
+  m.hidden = false;
+  if (!navOpts) _jobModalNav = null;
+  const f = m.querySelector('[autofocus]') || m.querySelector('button.primary');
+  if (f) f.focus();
+}
+function closeModal() { _jobModalNav = null; $('modal').hidden = true; $('modal').innerHTML = ''; }
 function ask(title, body, buttons) {
   window._askFns = buttons.map(b => b.fn);
   openModal('<h2>' + h(title) + '</h2><div class="mbody">' + body + '</div><div class="mfoot">' + buttons.map((b, i) => '<button class="btn ' + (b.cls || '') + '" data-act="askBtn" data-i="' + i + '">' + h(b.label) + '</button>').join('') + '</div>');
@@ -4398,12 +4562,14 @@ function tableHtml(a) {
             ? '<span class="plan-full-badge" title="จำนวนช่างที่มีแพลนครบ ' + goal + ' งานแล้ว">✓ ช่างครบ ' + goal + ' งานแล้ว ' + fullTechs + ' / ' + workingTechs + ' คน</span>'
             : '<span class="pill off" title="ยังไม่มีช่างที่แพลนครบ ' + goal + ' งาน">ยังไม่มีช่างครบ ' + goal + ' งาน (0/' + workingTechs + ' คน)</span>'))
     : '';
-  let t = '<section class="plan-wrap"><div class="plan-head"><div><h2 class="ptitle">' + h(APP_TITLE) + '</h2><div class="muted">แพลนวันที่ ' + fmtDateTH(a.date) + ' · ' + pill(STATUS_CLS[st], STATUS_TXT[st]) + '</div></div>' + (planFullSummary ? '<div>' + planFullSummary + '</div>' : '') + '</div>';
+  const swapHeadBtn = '<button type="button" class="btn small" data-act="swapTechOpen" title="สลับงานทั้งแพลนระหว่างช่าง 2 คนพร้อมกันทุกงาน">⇄ สลับงานทั้งแพลน</button>';
+  let t = '<section class="plan-wrap"><div class="plan-head"><div><h2 class="ptitle">' + h(APP_TITLE) + '</h2><div class="muted">แพลนวันที่ ' + fmtDateTH(a.date) + ' · ' + pill(STATUS_CLS[st], STATUS_TXT[st]) + '</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + swapHeadBtn + (planFullSummary || '') + '</div></div>';
   t += '<div class="tscroll"><table class="plan"><thead><tr><th class="c-name">ช่าง</th>' + SLOTS.map(s => '<th>Slot ' + s.n + '<small>' + s.label + '</small></th>').join('') + '<th class="c-zone">เขตเริ่มงาน</th><th class="c-stat">สถานะ</th><th class="c-cnt">จำนวนงาน</th><th class="c-chk">ตรวจสอบ</th></tr></thead><tbody>';
   a.techs.forEach(tc => {
     const off = !!a.off[tc.id], pt = a.perTech[tc.id];
     const locked = isTechLocked(a.date, tc.id);
     const clearBtn = (off || locked || !(pt && pt.list.length)) ? '' : '<button class="btn tiny" data-act="clearTech" data-t="' + tc.id + '" title="นำงานทั้งหมดของช่างคนนี้ออกจากแพลน">🗑️ ล้าง</button>';
+    const swapBtn = (off || locked) ? '' : '<button class="btn tiny" data-act="swapTechOpen" data-t="' + tc.id + '" title="สลับงานทั้งแพลนของช่างคนนี้กับช่างคนอื่น">⇄ สลับ</button>';
     const lockBtn = off ? '' : '<button class="btn tiny' + (locked ? ' on' : '') + '" data-act="techLock" data-t="' + tc.id + '" aria-pressed="' + locked + '" title="' + (locked ? 'ปลดล็อกงานช่าง (เพื่อโยกย้ายหรือจัดงาน)' : 'ล็อกงานช่าง (ห้ามโยกย้ายงาน)') + '">' + (locked ? '🔒 ปลดล็อก' : '🔓 ล็อก') + '</button>';
     const offBtn = locked ? '' : '<button class="btn tiny' + (off ? ' on' : '') + '" data-act="dayoff" data-t="' + tc.id + '" title="' + (off ? 'ยกเลิกวันหยุด' : 'ตั้งเป็นวันหยุด') + '">' + (off ? 'ทำงาน' : '⏸️ หยุด') + '</button>';
     const mapBtn = off ? '' : gmapBtn(a, tc.id);
@@ -4414,7 +4580,7 @@ function tableHtml(a) {
       ? '<span class="full-tag' + (isOver ? ' over' : '') + '" title="แพลนงานครบ ' + goal + ' งานแล้ว (' + jobCount + '/' + goal + ' งาน' + (pt && pt.units !== jobCount ? ' · ' + pt.units + ' จุด' : '') + ')">✓ ครบ ' + goal + ' งาน' + (isOver ? ' (' + jobCount + ')' : '') + '</span>'
       : '';
     const statusTags = fullBadge;
-    t += '<tr class="' + (off ? 'offrow ' : '') + (locked ? 'lockedrow ' : '') + (isFull ? 'fullrow ' : '') + '"><th class="c-name" scope="row"><div class="tn">' + (locked ? '🔒 ' : '') + h(tc.name) + (statusTags ? '<div class="tech-status-line">' + statusTags + '</div>' : '') + '</div><div class="tech-actions">' + lockBtn + clearBtn + offBtn + mapBtn + '</div></th>';
+    t += '<tr class="' + (off ? 'offrow ' : '') + (locked ? 'lockedrow ' : '') + (isFull ? 'fullrow ' : '') + '"><th class="c-name" scope="row"><div class="tn">' + (locked ? '🔒 ' : '') + h(tc.name) + (statusTags ? '<div class="tech-status-line">' + statusTags + '</div>' : '') + '</div><div class="tech-actions">' + lockBtn + swapBtn + clearBtn + offBtn + mapBtn + '</div></th>';
     SLOTS.forEach(s => {
       if (off) { t += '<td class="slot off"><span class="offtxt">■ หยุด</span></td>'; return; }
       const es = a.cells[tc.id][s.n];
@@ -5479,6 +5645,37 @@ function viewSettings() {
   o += '<div style="margin-top:8px"><button class="btn" data-act="saveExPkgs">บันทึกรายการแพ็กเกจ</button></div></div>';
   o += '</div>';
 
+  // Card 7.5: Same-Day Contract Team Filter (Button 2: Upload Raw File)
+  const sdTeams = Array.isArray(s.sameDayExcludeTeams) ? s.sameDayExcludeTeams : DEFAULT_SAME_DAY_EXCLUDE_TEAMS;
+  const sdEnabled = s.sameDayExcludeTeamsEnabled !== false;
+  o += '<div class="settings-card">';
+  o += '<div class="settings-card-head">';
+  o += '<div class="settings-card-title"><span class="settings-icon-badge blue">🏢</span><div><h3>กรอง Contract Team เฉพาะวันปัจจุบัน (ปุ่ม 2 อัปโหลดไฟล์ดิบใหม่ / เติมงานว่าง)</h3><span class="field-hint">คัดงานของทีมที่ระบุออกอัตโนมัติเฉพาะใบงานวันปัจจุบัน (วันอื่นที่ไม่ใช่วันนี้จะไม่ถูกคัดออก) · บันทึกซิงก์ลง Google Sheet</span></div></div>';
+  o += '<div><span class="pill ' + (sdEnabled ? 'ok' : 'off') + '">' + (sdEnabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน') + '</span></div>';
+  o += '</div>';
+  o += '<label class="settings-toggle-row">';
+  o += '<input type="checkbox" data-chg="setting" data-f="sameDayExcludeTeamsEnabled" ' + (sdEnabled ? 'checked' : '') + '>';
+  o += '<div><b>เปิดใช้งานการคัดกรอง Contract Team เฉพาะภายในวัน (วันปัจจุบัน: ' + fmtDateTH(todayLocalISO()) + ')</b><p>เมื่อใช้ปุ่ม 2 อัปโหลดไฟล์ดิบใหม่ (เติมงานว่าง) ระบบจะคัดใบงานที่เวลานัดตรงกับวันปัจจุบันและมี Contract Team ตรงกับรายการด้านล่างออก (หากจัดแพลนวันอื่นที่ไม่ใช่วันนี้จะไม่คัดออก)</p></div>';
+  o += '</label>';
+  o += '<div style="margin-top:12px"><b style="font-size:13.5px;color:#1e1b4b">เพิ่มชื่อ Contract Team ที่ต้องการคัดออก:</b>';
+  o += '<div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><input id="newSameDayTeam" placeholder="พิมพ์ชื่อ Contract Team เช่น AFPL_MA_..." style="flex:1;min-width:260px"><button type="button" class="btn primary small" data-act="addSameDayTeam">＋ เพิ่มทีม</button></div></div>';
+  o += '<div style="margin-top:14px"><b style="font-size:13.5px;color:#1e1b4b">รายการ Contract Team ที่คัดออกเฉพาะวันปัจจุบัน (' + sdTeams.length + ' ทีม):</b>';
+  o += '<div class="sday-team-list" id="sameDayTeamList">' + (sdTeams.length
+    ? sdTeams.map((tm, i) =>
+        '<div class="sday-team-row">' +
+        '<span class="sday-team-idx">' + (i + 1) + '</span>' +
+        '<input type="text" class="sday-team-input" id="sdTeam_' + i + '" data-idx="' + i + '" value="' + h(tm) + '">' +
+        '<button type="button" class="btn tiny primary" data-act="saveSameDayTeamRow" data-i="' + i + '">💾 บันทึก</button>' +
+        '<button type="button" class="btn tiny danger" data-act="rmSameDayTeam" data-i="' + i + '">🗑️ ลบ</button>' +
+        '</div>'
+      ).join('')
+    : '<p class="muted small" style="margin:6px 0">ยังไม่มีรายการ Contract Team</p>') + '</div>';
+  o += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+  o += '<button type="button" class="btn primary small" data-act="saveAllSameDayTeams">💾 บันทึกทั้งหมดลง Google Sheet</button>';
+  o += '<button type="button" class="btn small" data-act="resetSameDayTeams">↺ คืนค่าเริ่มต้น (5 ทีม)</button>';
+  o += '</div></div>';
+  o += '</div>';
+
   // Card 8: Provinces & Aliases
   o += '<div class="settings-card">';
   o += '<div class="settings-card-head">';
@@ -6245,6 +6442,85 @@ function jobDetail(key) {
     ? (isLockedAny ? '' : '<button class="btn" data-act="unassign" data-k="' + h(key) + '">นำออกจากแพลน</button>')
     : '';
   o += '</div><div class="mfoot">' + pickBtn + unassignBtn + ((j.absent || j.conflict) ? '<button class="btn" data-act="keepJob" data-k="' + h(key) + '">ตรวจแล้ว คงใบงาน</button>' : '') + '<button class="btn danger" data-act="cancelJobAsk" data-k="' + h(key) + '">ยกเลิกใบงานนี้</button></div>';
+  let navOpts = null;
+  if (e && a && a.perTech && a.perTech[e.tech]) {
+    const navKeys = [];
+    const seenNav = new Set();
+    (a.perTech[e.tech].list || []).forEach(en => {
+      (en.u && en.u.jobs || []).forEach(x => {
+        if (x && x.key && !seenNav.has(x.key)) { seenNav.add(x.key); navKeys.push(x.key); }
+      });
+    });
+    const idx = navKeys.indexOf(key);
+    if (navKeys.length > 1 && idx >= 0) {
+      const techName = (a.techById[e.tech] && a.techById[e.tech].name) || e.tech;
+      _jobModalNav = { keys: navKeys, idx, techName };
+      navOpts = {
+        prevDisabled: idx <= 0,
+        nextDisabled: idx >= navKeys.length - 1,
+        caption: h(techName) + ' · งานที่ ' + (idx + 1) + ' / ' + navKeys.length + ' (ใช้ปุ่มลูกศร ← → บนคีย์บอร์ดได้)'
+      };
+    } else {
+      _jobModalNav = null;
+    }
+  } else {
+    _jobModalNav = null;
+  }
+  openModal(o, true, navOpts);
+}
+
+function renderSwapTechPreview(date, idA, idB) {
+  const a = date ? analyze(date) : null;
+  if (!a) return '';
+  const box = (tid, label) => {
+    const t = a.techById[tid];
+    if (!t) return '<div class="swap-box"><h4>' + h(label) + '</h4><p class="muted small">ยังไม่ได้เลือกช่าง</p></div>';
+    const list = (a.perTech[tid] && a.perTech[tid].list) || [];
+    const cnt = a.perTech[tid] ? a.perTech[tid].count : 0;
+    const locked = isTechLocked(date, tid);
+    const off = !!a.off[tid];
+    const items = list.map(e => '<li>' + h(cellText(e).replace(/\n/g, ' | ')) + '</li>').join('');
+    return '<div class="swap-box">' +
+      '<h4><span>' + h(t.name) + '</span><span class="pill ' + (cnt ? 'info' : 'off') + '">' + cnt + ' งาน</span></h4>' +
+      '<div class="small muted">เขตเริ่มงาน: ' + h(t.zone || '-') + (off ? ' · <b class="bad">หยุด</b>' : '') + (locked ? ' · <b class="bad">🔒 ล็อกอยู่</b>' : '') + '</div>' +
+      (items ? '<ul class="swap-job-list">' + items + '</ul>' : '<p class="muted small" style="margin:8px 0 0">ยังไม่มีงานในแพลน (ว่าง)</p>') +
+      '</div>';
+  };
+  const same = idA && idB && idA === idB;
+  return (same ? '<div class="banner warn" style="margin-top:10px">กรุณาเลือกช่าง 2 คนที่ต่างกัน</div>' : '') +
+    '<div class="swap-grid">' + box(idA, 'ช่างคนที่ 1') + '<div class="swap-arrow" aria-hidden="true">⇄</div>' + box(idB, 'ช่างคนที่ 2') + '</div>';
+}
+
+function openSwapTechModal(preTechA) {
+  const d = curDate();
+  if (!d) { toast('ยังไม่ได้เลือกวันที่จัดแพลน', 'err'); return; }
+  const pl = S.plans[d];
+  if (pl && pl.status === 'cancelled') { toast('แพลนวันนี้ถูกยกเลิกแล้ว', 'err'); return; }
+  if (pl && isFrozen(pl)) { toast('แพลนยืนยันแล้ว ต้องเปิดแก้ไขก่อนจึงจะสลับงานได้', 'err'); return; }
+  const a = analyze(d);
+  const elig = a.techs.filter(t => !a.off[t.id] && !isTechLocked(d, t.id));
+  if (elig.length < 2) {
+    toast('ต้องมีช่างที่ทำงานและไม่ถูกล็อกอย่างน้อย 2 คนจึงจะสลับงานได้', 'err');
+    return;
+  }
+  const idA = (preTechA && elig.some(t => t.id === preTechA)) ? preTechA : elig[0].id;
+  const idB = (elig.find(t => t.id !== idA) || elig[0]).id;
+  const optHtml = sel => a.techs.map(t => {
+    const off = !!a.off[t.id], locked = isTechLocked(d, t.id);
+    const cnt = a.perTech[t.id] ? a.perTech[t.id].count : 0;
+    return '<option value="' + h(t.id) + '"' + (off || locked ? ' disabled' : '') + (t.id === sel ? ' selected' : '') + '>' +
+      h(t.name) + ' (' + cnt + ' งาน)' + (off ? ' — หยุด' : locked ? ' — 🔒 ล็อกงาน' : '') + '</option>';
+  }).join('');
+  const o = '<h2>⇄ สลับงานทั้งแพลนระหว่างช่าง (' + fmtDateTH(d) + ')</h2>' +
+    '<div class="mbody">' +
+    '<p class="muted small" style="margin-top:0">ระบบจะสลับใบงานทั้งหมดในทุก Slot ของช่างทั้งสองคนพร้อมกันทันที (สามารถกด "ย้อนกลับ" ได้หากต้องการคืนค่า)</p>' +
+    '<div class="row" style="gap:12px;flex-wrap:wrap">' +
+    '<label style="flex:1;min-width:220px;font-weight:600;font-size:13px">ช่างคนที่ 1<br><select id="swapTechA" data-chg="swapSel" style="width:100%;margin-top:4px">' + optHtml(idA) + '</select></label>' +
+    '<label style="flex:1;min-width:220px;font-weight:600;font-size:13px">ช่างคนที่ 2<br><select id="swapTechB" data-chg="swapSel" style="width:100%;margin-top:4px">' + optHtml(idB) + '</select></label>' +
+    '</div>' +
+    '<div id="swapPreview">' + renderSwapTechPreview(d, idA, idB) + '</div>' +
+    '</div>' +
+    '<div class="mfoot"><button type="button" class="btn primary" data-act="swapTechDo">⇄ ยืนยันสลับงานทั้งหมด</button><button type="button" class="btn" data-act="closeModal">ยกเลิก</button></div>';
   openModal(o, true);
 }
 
@@ -6992,6 +7268,10 @@ function showImport() {
   o += '<details' + (P.err.length ? ' open' : '') + '><summary>การจับคู่คอลัมน์</summary><div class="map">' + Object.keys(FIELD_LABEL).map(f => '<label>' + h(FIELD_LABEL[f]) + (FATAL_FIELDS.includes(f) ? ' *' : '') + sel(f) + '</label>').join('') + '</div><p class="small muted">คอลัมน์ที่ไม่ได้จับคู่จะถูกเก็บไว้ในรายละเอียดงาน</p></details>';
   if (!P.err.length) {
     o += '<div class="summary small">' + [[P.mode === 'planned' ? 'งานที่มีชื่อช่าง' : 'งานผ่านเงื่อนไข', st.rows, 'info'], [P.mode === 'planned' ? 'ไม่มีชื่อช่าง (ไม่นำเข้า)' : 'กรองออก', P.filtered || 0, (P.filtered ? 'warn' : 'ok')], ['งานใหม่', st.isNew, 'info'], ['มีอยู่แล้ว ไม่เปลี่ยน', st.same, 'ok'], ['มีอยู่แล้ว ข้อมูลเปลี่ยน', st.changed, st.changed ? 'warn' : 'ok'], ['Request No. ซ้ำในไฟล์', st.dup, st.dup ? 'warn' : 'ok'], ['ไม่มี Request No.', st.noReq, st.noReq ? 'risk' : 'ok'], ['เวลาผิดรูปแบบ/ไม่มี', st.badTime, st.badTime ? 'risk' : 'ok'], ['เวลานอก 09:00–19:00', st.outTime, st.outTime ? 'warn' : 'ok'], ['ระบุเขตไม่ได้', st.noDist, st.noDist ? 'warn' : 'ok'], ['พิกัดไม่ครบ/ผิด', st.noCoord, st.noCoord ? 'warn' : 'ok'], ['FTTB', st.fttb, 'info'], ['PB', st.pb || 0, 'info'], ['นอกพื้นที่ (ตัดทิ้ง)', st.excl, 'info']].map(x => '<div class="stat ' + x[2] + '"><span class="n">' + x[1] + '</span><span class="l">' + h(x[0]) + '</span></div>').join('') + '</div>';
+    if (P.mode !== 'planned') {
+      const sdCnt = (P.filterDetails || []).filter(x => x.reason && x.reason.startsWith('Contract Team เฉพาะวันปัจจุบัน')).length;
+      if (sdCnt > 0) o += '<div class="banner info">🏢 คัดกรองงาน Contract Team เฉพาะวันปัจจุบัน (' + fmtDateTH(todayLocalISO()) + ') ออกแล้ว <b>' + sdCnt + '</b> แถว (ตั้งค่าเปิด/ปิดหรือแก้ไขรายชื่อทีมได้ที่เมนู "ตั้งค่า")</div>';
+    }
     if (P.pl) o += '<div class="banner ' + (P.pl.total ? 'ok' : 'risk') + '">ล็อกงานให้ช่างตามชื่อ Field Engineer ได้ <b>' + P.pl.total + '</b> ใบ: ' + Object.keys(P.pl.m).map(k => h(k) + ' ' + P.pl.m[k]).join(' · ') + '</div>' + (P.pl.blank ? '<div class="banner warn">⚠ ไม่มีชื่อช่าง ' + P.pl.blank + ' ใบ (จะนำเข้าเป็นงานปกติ ไม่ล็อก)</div>' : '') + (Object.keys(P.pl.nm).length ? '<div class="banner warn">⚠ ชื่อที่ไม่ตรงกับช่างในโปรแกรม (ไม่ล็อก): ' + Object.keys(P.pl.nm).map(k => h(k) + ' ×' + P.pl.nm[k]).join(' · ') + '</div>' : '') + (P.pl.noSlot ? '<div class="banner warn">⚠ เวลานัดอ่านไม่ได้/อยู่นอก Slot ' + P.pl.noSlot + ' ใบ (ไม่ล็อก)</div>' : '');
     o += '<h3>เลือกวันที่จัดแพลน</h3>' + (P.dates.length ? '<div class="radios">' + P.dates.map(x => '<label><input type="radio" name="pdate" data-chg="pdate" value="' + x.d + '"' + (x.d === P.date ? ' checked' : '') + '> ' + fmtDateTH(x.d) + ' <small>(' + x.n + ' ใบงาน)</small></label>').join('') + '</div><p class="muted small">ไฟล์ทั้งหมดถูกเก็บไว้ ส่วนวันที่อื่นสลับดูได้ภายหลัง และจะจัดให้อัตโนมัติเมื่อเลือกวันนั้น</p>' : '<div class="banner risk">ไม่มีแถวที่อ่านวันที่ได้ จึงยังจัดแพลนไม่ได้</div>');
     o += '<h3>ตัวอย่างข้อมูล (8 แถวแรก)</h3><div class="tscroll"><table class="data"><thead><tr><th>Request No.</th><th>Access Number</th><th>เวลานัด</th><th>เขตที่อ่านได้</th><th>พิกัด</th><th>Title</th></tr></thead><tbody>' + P.jobs.slice(0, 8).map(j => '<tr><td>' + h(j.req) + '</td><td>' + h(j.access) + '</td><td>' + h(j.timeErr ? j.timeErr : (j.date + ' ' + j.timeStr)) + '</td><td>' + h(effDistrict(j) || 'รอตรวจสอบเขต') + '</td><td>' + (j.coordSt === 'ok' ? j.lat + ', ' + j.lon : '⚠ ไม่ครบ/ผิด') + '</td><td>' + h((j.title || '').slice(0, 60)) + '</td></tr>').join('') + '</tbody></table></div>';
@@ -7321,6 +7601,83 @@ const ACT = {
   addExProv: () => { const v = $('exProv').value.trim(); if (!PROVINCES.has(v)) { toast('เลือกชื่อจังหวัดจากรายการ', 'err'); return; } S.settings._userEditedFilters = true; S.settings.excludeProvs = (S.settings.excludeProvs || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มจังหวัดที่ตัดงาน', 'เพิ่มจังหวัด: ' + v, 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
   saveBigTitles: () => { S.settings._userEditedFilters = true; S.settings.bigTitles = $('bigTitles').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไข Title ทีมใหญ่', 'บันทึก ' + S.settings.bigTitles.length + ' รายการ', 'บันทึกรายการ Title ทีมใหญ่แล้ว'); },
   saveExPkgs: () => { S.settings._userEditedFilters = true; S.settings.excludePkgs = $('exPkgs').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'บันทึก ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); },
+  addSameDayTeam: () => {
+    const inp = $('newSameDayTeam');
+    const v = inp ? inp.value.trim() : '';
+    if (!v) { toast('กรุณากรอกชื่อ Contract Team ที่ต้องการเพิ่ม', 'err'); return; }
+    const list = Array.isArray(S.settings.sameDayExcludeTeams) ? S.settings.sameDayExcludeTeams.slice() : DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
+    if (list.some(x => normContractTeamKey(x) === normContractTeamKey(v))) { toast('มีชื่อ Contract Team นี้อยู่ในรายการแล้ว', 'warn'); return; }
+    list.push(v);
+    S.settings._userEditedFilters = true;
+    S.settings.sameDayExcludeTeams = list;
+    save(); render();
+    scheduleSettingsSheetSync('เพิ่ม Contract Team กรองวันปัจจุบัน', v);
+    toast('เพิ่มทีมและบันทึกลง Google Sheet แล้ว', 'ok');
+  },
+  saveSameDayTeamRow: t => {
+    const idx = +t.dataset.i;
+    const inp = $('sdTeam_' + idx);
+    const v = inp ? inp.value.trim() : '';
+    if (!v) { toast('กรุณากรอกชื่อ Contract Team (หรือกดลบหากไม่ใช้งาน)', 'err'); return; }
+    const list = Array.isArray(S.settings.sameDayExcludeTeams) ? S.settings.sameDayExcludeTeams.slice() : DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
+    if (idx < 0 || idx >= list.length) return;
+    list[idx] = v;
+    S.settings._userEditedFilters = true;
+    S.settings.sameDayExcludeTeams = list;
+    save(); render();
+    scheduleSettingsSheetSync('แก้ไข Contract Team กรองวันปัจจุบัน', 'แถวที่ ' + (idx + 1) + ': ' + v);
+    toast('บันทึกการแก้ไขลง Google Sheet แล้ว', 'ok');
+  },
+  rmSameDayTeam: t => {
+    const idx = +t.dataset.i;
+    const list = Array.isArray(S.settings.sameDayExcludeTeams) ? S.settings.sameDayExcludeTeams.slice() : DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
+    if (idx < 0 || idx >= list.length) return;
+    const rm = list.splice(idx, 1)[0];
+    S.settings._userEditedFilters = true;
+    S.settings.sameDayExcludeTeams = list;
+    save(); render();
+    scheduleSettingsSheetSync('ลบ Contract Team กรองวันปัจจุบัน', 'ลบ: ' + (rm || ''));
+    toast('ลบรายการและอัปเดตลง Google Sheet แล้ว', 'ok');
+  },
+  saveAllSameDayTeams: () => {
+    const inputs = [...document.querySelectorAll('.sday-team-input')];
+    const list = inputs.map(el => el.value.trim()).filter(Boolean);
+    const dedup = [];
+    const seen = new Set();
+    list.forEach(v => { const k = normContractTeamKey(v); if (!seen.has(k)) { seen.add(k); dedup.push(v); } });
+    S.settings._userEditedFilters = true;
+    S.settings.sameDayExcludeTeams = dedup;
+    save(); render();
+    scheduleSettingsSheetSync('บันทึก Contract Team กรองวันปัจจุบัน', 'บันทึกทั้งหมด ' + dedup.length + ' ทีม');
+    toast('บันทึกรายการ Contract Team (' + dedup.length + ' ทีม) ลง Google Sheet แล้ว', 'ok');
+  },
+  resetSameDayTeams: () => {
+    S.settings._userEditedFilters = true;
+    S.settings.sameDayExcludeTeams = DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
+    S.settings.sameDayExcludeTeamsEnabled = true;
+    save(); render();
+    scheduleSettingsSheetSync('คืนค่าเริ่มต้น Contract Team กรองวันปัจจุบัน', 'คืนค่าเริ่มต้น 5 ทีม');
+    toast('คืนค่ารายการ Contract Team เริ่มต้น (5 ทีม) และบันทึกลง Google Sheet แล้ว', 'ok');
+  },
+  jobNavPrev: () => {
+    if (!_jobModalNav || _jobModalNav.idx <= 0) return;
+    jobDetail(_jobModalNav.keys[_jobModalNav.idx - 1]);
+  },
+  jobNavNext: () => {
+    if (!_jobModalNav || _jobModalNav.idx >= _jobModalNav.keys.length - 1) return;
+    jobDetail(_jobModalNav.keys[_jobModalNav.idx + 1]);
+  },
+  swapTechOpen: t => openSwapTechModal(t && t.dataset ? t.dataset.t : ''),
+  swapTechDo: () => {
+    const idA = $('swapTechA') ? $('swapTechA').value : '';
+    const idB = $('swapTechB') ? $('swapTechB').value : '';
+    const d = curDate();
+    const res = swapTechPlans(d, idA, idB);
+    if (res.err) { toast(res.err, 'err'); return; }
+    closeModal();
+    render();
+    toast('✓ สลับงานทั้งแพลนระหว่าง ' + res.nameA + ' (' + res.countA + ' ใบ) ⇄ ' + res.nameB + ' (' + res.countB + ' ใบ) เรียบร้อยแล้ว (ย้อนกลับได้)', 'ok');
+  },
   addBigKw: () => { const v = $('bigKw').value.trim(); if (!v) return; S.settings._userEditedFilters = true; S.settings.bigKw = (S.settings.bigKw || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มคำใน Title ทีมใหญ่', 'เพิ่มคำ: ' + v, 'เพิ่มคำใน Title ทีมใหญ่แล้ว'); },
   rmBigKw: t => { S.settings._userEditedFilters = true; const rm = (S.settings.bigKw || []).splice(+t.dataset.i, 1)[0]; afterExcludeChange('ลบคำใน Title ทีมใหญ่', 'ลบคำ: ' + (rm || ''), 'ลบคำใน Title ทีมใหญ่แล้ว'); },
   rmExProv: t => { S.settings._userEditedFilters = true; const rm = (S.settings.excludeProvs || []).splice(+t.dataset.i, 1)[0]; afterExcludeChange('นำกลับจังหวัด', 'นำกลับจังหวัด: ' + (rm || ''), 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
@@ -7420,7 +7777,20 @@ function selectDate(d) {
   }
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const f = ACT[t.dataset.act]; if (f) f(t, e); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) { e.preventDefault(); jobDetail(e.target.dataset.key); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('modal').hidden) { closeModal(); return; }
+  if (!$('modal').hidden && _jobModalNav && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') ACT.jobNavPrev();
+      else ACT.jobNavNext();
+      return;
+    }
+  }
+  if (e.key === 'Enter' && e.target && e.target.id === 'newSameDayTeam') { e.preventDefault(); ACT.addSameDayTeam(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chip')) { e.preventDefault(); jobDetail(e.target.dataset.key); }
+});
 document.addEventListener('change', e => {
   const t = e.target; const c = t.dataset && t.dataset.chg; if (!c) return;
   if (c === 'settingRealRoutes') { S.settings._userEditedFilters = true; S.settings.useRealRoutes = t.checked; save(); render(); scheduleSettingsSheetSync('แก้ไขตั้งค่าเส้นทางจริง', 'useRealRoutes = ' + (t.checked ? 'เปิด' : 'ปิด')); toast(t.checked ? 'เปิดใช้ระยะทางและเวลาจริงจาก Google Maps แล้ว' : 'เปลี่ยนเป็นใช้ระยะประมาณเส้นตรง', 'ok'); }
@@ -7432,12 +7802,14 @@ document.addEventListener('change', e => {
   else if (c === 'techCross') { const x = S.techs.find(v => v.id === t.dataset.t); if (!x) return; S.crossAll = true; x.noCross = t.checked; Object.keys(S.plans).forEach(d => { if (S.plans[d] && !isFrozen(S.plans[d]) && jobsOn(d).length) replan(d, 'เปลี่ยนค่าไม่ข้ามแม่น้ำของช่าง'); }); save(); render(); scheduleSettingsSheetSync('แก้ไขไม่ข้ามเจ้าพระยา', x.name + ' = ' + (t.checked ? 'ไม่ข้าม' : 'ข้ามได้')); toast('บันทึกแล้ว', 'ok'); }
   else if (c === 'dblSlot') { S.settings._userEditedFilters = true; const n = +t.dataset.s; const cur = new Set(S.settings.doubleSlots || []); if (t.checked) cur.add(n); else cur.delete(n); S.settings.doubleSlots = [...cur].sort(); const d = curDate(); if (d && S.plans[d] && !isFrozen(S.plans[d])) refreshStatus(d); save(); render(); scheduleSettingsSheetSync('แก้ไข Slot งานเบิ้ล', 'doubleSlots = ' + S.settings.doubleSlots.join(',')); }
   else if (c === 'startPick') { const d = curDate(); const pl = S.plans[d]; if (pl && isFrozen(pl)) { toast('แพลนยืนยันแล้ว ต้องเปิดแก้ไขก่อนจึงเปลี่ยนเขตงานแรกได้', 'err'); render(); return; } setStartPick(d, t.dataset.t, t.value); replan(d, 'ผู้ใช้เลือกเขตงานแรก'); save(); render(); toast(t.value ? 'จัดงานตามเขตงานแรก: ' + t.value + ' แล้ว' : 'กลับไปใช้เขตประจำของช่าง', 'ok'); }
+  else if (c === 'setting' && t.dataset.f === 'sameDayExcludeTeamsEnabled') { S.settings._userEditedFilters = true; S.settings.sameDayExcludeTeamsEnabled = t.checked; save(); render(); scheduleSettingsSheetSync('เปิด/ปิดกรอง Contract Team วันปัจจุบัน', 'sameDayExcludeTeamsEnabled = ' + (t.checked ? 'เปิด' : 'ปิด')); toast(t.checked ? 'เปิดใช้งานการกรอง Contract Team เฉพาะวันปัจจุบันแล้ว (ซิงก์ลง Google Sheet)' : 'ปิดใช้งานการกรอง Contract Team เฉพาะวันปัจจุบันแล้ว (ซิงก์ลง Google Sheet)', 'ok'); }
   else if (c === 'setting' && (t.dataset.f === 'excludeBig' || t.dataset.f === 'keepPlaybox')) { S.settings._userEditedFilters = true; S.settings[t.dataset.f] = t.checked; afterExcludeChange('แก้ไขเงื่อนไขคัดกรอง', t.dataset.f + ' = ' + (t.checked ? 'เปิด' : 'ปิด'), 'อัปเดตเงื่อนไขคัดกรองงานแล้ว'); }
   else if (c === 'setting') { const v = parseFloat(t.value); if (!isFinite(v)) return; S.settings._userEditedFilters = true; S.settings[t.dataset.f] = v; const d = curDate(); if (d && S.plans[d] && !isFrozen(S.plans[d]) && jobsOn(d).length) replan(d, 'เปลี่ยนค่าที่ใช้คำนวณ'); save(); render(); scheduleSettingsSheetSync('แก้ไขพารามิเตอร์', t.dataset.f + ' = ' + v); }
   else if (c === 'dover') { setDistrictOverride(S.jobs[t.dataset.k].date || curDate(), t.dataset.k, t.value); closeModal(); render(); toast('บันทึกเขตแล้ว และจัดแพลนใหม่', 'ok'); }
   else if (c === 'map') { pending.map[t.dataset.f] = t.value === '' ? undefined : +t.value; if (t.value === '') delete pending.map[t.dataset.f]; computePending(); showImport(); }
   else if (c === 'sheet') { pending.si = +t.value; setupPending(); showImport(); }
   else if (c === 'maptog') { mapHidden[t.dataset.t] = !t.checked; render(); }
+  else if (c === 'swapSel') { const pv = $('swapPreview'); if (pv) pv.innerHTML = renderSwapTechPreview(curDate(), $('swapTechA') ? $('swapTechA').value : '', $('swapTechB') ? $('swapTechB').value : ''); }
   else if (c === 'pdate') { pending.date = t.value; }
   else if (c === 'partnerAlias') { let rawList = []; try { rawList = JSON.parse(t.dataset.teams || '[]'); } catch (err) {} if (!rawList.length && t.dataset.team) rawList = [t.dataset.team]; if (!rawList.length) return; if (!S.settings.partnerAliases) S.settings.partnerAliases = {}; const val = t.value.trim(); rawList.forEach(raw => { const defName = extractPartnerShortName(raw); if (val && val !== defName) S.settings.partnerAliases[raw] = val; else delete S.settings.partnerAliases[raw]; }); save(); render(); toast('อัปเดตชื่อ Partner ในข้อความแจ้งแล้ว', 'ok'); }
   else if (c === 'partnerMsgSub') { S.settings.partnerMsgSub = t.value.trim() || 'งานดังต่อไปนี้ โยกให้ทีมกลางวิ่ง'; save(); render(); }
@@ -7599,7 +7971,7 @@ async function init() {
   render();
   initPresenceTracker();
   pullSettingsFromGoogleSheet({ silent: true, autoInitPush: true });
-  window.__app = { get S() { return S; }, isFTTB, isPB, jobTypeTags, clearDayPlan, clearTech, unassignOne, unitOf, toggleTechLock, isTechLocked, toggleCardLock, isCardLocked, riverBank, klongOf, klongLimit, klongBlocked, homeRef, homeToJobDistInfo, fmtTechPhone, matchTech, pkgOf, pkgExcluded, pickChoices, setStartPick, techsEff, isExcluded, excludeReason, isBigTeam, analyze, replan, doImport, handleFile, render, exportExcel, buildXlsx, readXlsx, parseDistrict, parseDT, assignUnit, setDayOff, tryAssign, undo, confirmPlan, cellText, unassignUnit, ACT, selectDate, applyProposal };
+  window.__app = { get S() { return S; }, isFTTB, isPB, jobTypeTags, clearDayPlan, clearTech, swapTechPlans, unassignOne, unitOf, toggleTechLock, isTechLocked, toggleCardLock, isCardLocked, riverBank, klongOf, klongLimit, klongBlocked, homeRef, homeToJobDistInfo, fmtTechPhone, matchTech, pkgOf, pkgExcluded, pickChoices, setStartPick, techsEff, isExcluded, excludeReason, isBigTeam, analyze, replan, doImport, handleFile, render, exportExcel, buildXlsx, readXlsx, parseDistrict, parseDT, assignUnit, setDayOff, tryAssign, undo, confirmPlan, cellText, unassignUnit, ACT, selectDate, applyProposal };
 }
 
 
@@ -7733,6 +8105,8 @@ function applySettingsDataFromSheet(data) {
   }
   if (data.settings && typeof data.settings === "object") {
     S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings, data.settings);
+    if (!Array.isArray(S.settings.sameDayExcludeTeams)) S.settings.sameDayExcludeTeams = DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
+    if (typeof S.settings.sameDayExcludeTeamsEnabled !== "boolean") S.settings.sameDayExcludeTeamsEnabled = true;
     S.settings._userEditedFilters = true;
   }
   S.crossAll = true;
