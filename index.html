@@ -6201,9 +6201,9 @@ function viewSettings() {
   o += '<div style="margin-top:12px"><b style="font-size:13.5px;color:#1e1b4b">รายการชื่อแพ็กเกจที่คัดออก (' + (s.excludePkgs || []).length + ' รายการ):</b>';
   o += '<textarea id="exPkgs" rows="6" style="width:100%;font-size:13px;margin-top:6px" data-chg="exPkgs">' + h((s.excludePkgs || []).join('\n')) + '</textarea>';
   o += '<div style="margin-top:8px"><button class="btn" data-act="saveExPkgs">บันทึกรายการแพ็กเกจ</button></div></div>';
-  o += '<div style="margin-top:16px"><b style="font-size:13.5px;color:#1e1b4b">หรือคำที่พบในแพ็กเกจที่คัดออก:</b>';
+  o += '<div style="margin-top:16px"><b style="font-size:13.5px;color:#1e1b4b">หรือคำที่พบในแพ็กเกจที่คัดออก (' + (s.pkgKw || []).length + ' คำ):</b> <span class="muted small">· บันทึกซิงก์ลง Google Sheet อัตโนมัติ (เพิ่ม / แก้ไข / ลบ ได้)</span>';
   o += '<div class="row" style="margin-top:6px"><input id="pkgKw" placeholder="คำในชื่อแพ็กเกจ เช่น FibreLAN, BYOD, 3BB" style="min-width:240px"><button class="btn" data-act="addPkgKw">＋ เพิ่มคำ</button></div>';
-  o += '<ul class="chiplist">' + (s.pkgKw || []).map((p, i) => '<li>' + h(p) + ' <button class="btn tiny" data-act="rmPkgKw" data-i="' + i + '">ลบ</button></li>').join('') + '</ul></div>';
+  o += '<ul class="chiplist">' + (s.pkgKw || []).map((p, i) => '<li>' + h(p) + ' <button class="btn tiny" data-act="editPkgKw" data-i="' + i + '">แก้ไข</button> <button class="btn tiny" data-act="rmPkgKw" data-i="' + i + '">ลบ</button></li>').join('') + '</ul></div>';
   o += '</div>';
 
   // Card 7.5: Same-Day Contract Team Filter (Button 2: Upload Raw File)
@@ -7968,7 +7968,7 @@ async function saveFile(name, blob) {
 const ACT = {
   closeModal: () => closeModal(),
   askBtn: t => { const f = window._askFns[+t.dataset.i]; if (f) f(); },
-  tab: t => { tab = t.dataset.tab; render(); },
+  tab: t => { tab = t.dataset.tab; render(); if (tab === 'settings' && !settingsSyncTimer && !settingsSyncInFlight && !settingsSyncQueued) pullSettingsFromGoogleSheet({ silent: true, autoInitPush: false }); },
   pickFile: () => $('fileIn').click(),
   gotoDate: t => selectDate(t.dataset.d),
   job: (t, e) => { e.preventDefault(); jobDetail(t.dataset.k); },
@@ -8200,7 +8200,7 @@ const ACT = {
   autoResetCfg: () => { S.settings.autoDispatch = { team: DEFAULT_AUTO_SUBCONTRACTOR_TEAM, techMap: {} }; save(); render(); scheduleSettingsSheetSync('คืนค่าตั้งค่าจ่ายงาน Auto', 'คืนค่าเริ่มต้น Subcontractor Team / Handler / ref'); toast('คืนค่าตั้งค่าจ่ายงาน Auto เริ่มต้นแล้ว', 'ok'); },
   addExProv: () => { const v = $('exProv').value.trim(); if (!PROVINCES.has(v)) { toast('เลือกชื่อจังหวัดจากรายการ', 'err'); return; } S.settings._userEditedFilters = true; S.settings.excludeProvs = (S.settings.excludeProvs || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มจังหวัดที่ตัดงาน', 'เพิ่มจังหวัด: ' + v, 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
   saveBigTitles: () => { S.settings._userEditedFilters = true; S.settings.bigTitles = $('bigTitles').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไข Title ทีมใหญ่', 'บันทึก ' + S.settings.bigTitles.length + ' รายการ', 'บันทึกรายการ Title ทีมใหญ่แล้ว'); },
-  saveExPkgs: () => { S.settings._userEditedFilters = true; S.settings.excludePkgs = $('exPkgs').value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'บันทึก ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); },
+  saveExPkgs: () => { S.settings._userEditedFilters = true; S.settings.excludePkgs = splitPkgKwFromSheetList($('exPkgs').value.split('\n').map(x => x.trim()).filter(Boolean)).pkgs; afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'บันทึก ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); },
   addSameDayTeam: () => {
     const inp = $('newSameDayTeam');
     const v = inp ? inp.value.trim() : '';
@@ -8280,8 +8280,34 @@ const ACT = {
   },
   addBigKw: () => { const v = $('bigKw').value.trim(); if (!v) return; S.settings._userEditedFilters = true; S.settings.bigKw = (S.settings.bigKw || []).concat(v).filter((x, i, a) => a.indexOf(x) === i); afterExcludeChange('เพิ่มคำใน Title ทีมใหญ่', 'เพิ่มคำ: ' + v, 'เพิ่มคำใน Title ทีมใหญ่แล้ว'); },
   rmBigKw: t => { S.settings._userEditedFilters = true; const rm = (S.settings.bigKw || []).splice(+t.dataset.i, 1)[0]; afterExcludeChange('ลบคำใน Title ทีมใหญ่', 'ลบคำ: ' + (rm || ''), 'ลบคำใน Title ทีมใหญ่แล้ว'); },
-  addPkgKw: () => { const inp = $('pkgKw'); const v = inp ? inp.value.trim() : ''; if (!v) return; const cur = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw.slice() : []; if (cur.some(x => String(x).toLowerCase() === v.toLowerCase())) { toast('มีคำนี้อยู่ในรายการแล้ว', 'err'); return; } S.settings._userEditedFilters = true; cur.push(v); S.settings.pkgKw = cur; afterExcludeChange('เพิ่มคำในแพ็กเกจที่คัดออก', 'เพิ่มคำ: ' + v, 'เพิ่มคำในแพ็กเกจที่คัดออกแล้ว'); },
-  rmPkgKw: t => { S.settings._userEditedFilters = true; const arr = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw : []; const rm = arr.splice(+t.dataset.i, 1)[0]; S.settings.pkgKw = arr; afterExcludeChange('ลบคำในแพ็กเกจที่คัดออก', 'ลบคำ: ' + (rm || ''), 'ลบคำในแพ็กเกจที่คัดออกแล้ว'); },
+  addPkgKw: () => { const inp = $('pkgKw'); const v = inp ? inp.value.trim() : ''; if (!v) return; const cur = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw.slice() : []; if (cur.some(x => String(x).toLowerCase() === v.toLowerCase())) { toast('มีคำนี้อยู่ในรายการแล้ว', 'err'); return; } S.settings._userEditedFilters = true; S.settings._pkgKwSyncedToSheet = true; cur.push(v); S.settings.pkgKw = cur; afterExcludeChange('เพิ่มคำในแพ็กเกจที่คัดออก', 'เพิ่มคำ: ' + v, 'เพิ่มคำในแพ็กเกจที่คัดออกและบันทึกลง Google Sheet แล้ว'); },
+  editPkgKw: t => {
+    const idx = +t.dataset.i;
+    const arr = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw : [];
+    if (idx < 0 || idx >= arr.length) return;
+    const oldVal = String(arr[idx] || '');
+    const doSave = () => {
+      const inp = $('editPkgKwInput');
+      const v = inp ? inp.value.trim() : '';
+      if (!v) { toast('กรุณากรอกคำที่ต้องการค้นหา', 'err'); return; }
+      const cur = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw.slice() : [];
+      if (cur.some((x, i) => i !== idx && String(x).toLowerCase() === v.toLowerCase())) { toast('มีคำนี้อยู่ในรายการแล้ว', 'err'); return; }
+      cur[idx] = v;
+      S.settings._userEditedFilters = true;
+      S.settings._pkgKwSyncedToSheet = true;
+      S.settings.pkgKw = cur;
+      closeModal();
+      afterExcludeChange('แก้ไขคำในแพ็กเกจที่คัดออก', oldVal + ' → ' + v, 'แก้ไขคำในแพ็กเกจที่คัดออกและบันทึกลง Google Sheet แล้ว');
+    };
+    ask(
+      'แก้ไขคำที่พบในแพ็กเกจที่คัดออก',
+      '<p class="muted small" style="margin:0 0 8px">แก้ไขคำค้นหาในชื่อ Service Package Name (ระบบจะบันทึกซิงก์ลง Google Sheet อัตโนมัติ)</p><input id="editPkgKwInput" type="text" value="' + h(oldVal) + '" style="width:100%;padding:8px 10px;font-size:14px" placeholder="คำในชื่อแพ็กเกจ">',
+      [{ label: '💾 บันทึก', cls: 'primary', fn: doSave }, { label: 'ยกเลิก', fn: closeModal }]
+    );
+    const el = $('editPkgKwInput');
+    if (el) { el.focus(); el.select(); el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); doSave(); } }); }
+  },
+  rmPkgKw: t => { S.settings._userEditedFilters = true; S.settings._pkgKwSyncedToSheet = true; const arr = Array.isArray(S.settings.pkgKw) ? S.settings.pkgKw.slice() : []; const rm = arr.splice(+t.dataset.i, 1)[0]; S.settings.pkgKw = arr; afterExcludeChange('ลบคำในแพ็กเกจที่คัดออก', 'ลบคำ: ' + (rm || ''), 'ลบคำในแพ็กเกจที่คัดออกและบันทึกลง Google Sheet แล้ว'); },
   rmExProv: t => { S.settings._userEditedFilters = true; const rm = (S.settings.excludeProvs || []).splice(+t.dataset.i, 1)[0]; afterExcludeChange('นำกลับจังหวัด', 'นำกลับจังหวัด: ' + (rm || ''), 'อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว'); },
   addAlias: () => { const a = $('alAlias').value.trim(), d = $('alDist').value.trim(); if (!a || !DISTRICTS[d]) { toast('กรอกคำในที่อยู่ และเลือกเขตจากรายการที่ระบบรู้จัก', 'err'); return; } S.aliases.push({ alias: a, district: d }); reparseAll(); save(); render(); scheduleSettingsSheetSync('เพิ่มชื่อเรียกเขต', a + ' → ' + d); toast('เพิ่มชื่อเรียกแล้ว และอ่านเขตของใบงานใหม่', 'ok'); },
   rmAlias: t => { const rm = S.aliases.splice(+t.dataset.i, 1)[0]; reparseAll(); save(); render(); scheduleSettingsSheetSync('ลบชื่อเรียกเขต', 'ลบ: ' + (rm ? rm.alias + ' → ' + rm.district : '')); },
@@ -8401,7 +8427,7 @@ document.addEventListener('change', e => {
   else if (c === 'techActive') { const x = S.techs.find(v => v.id === t.dataset.t); if (!x) return; S.crossAll = true; x.active = t.checked; Object.keys(S.plans).forEach(d => { if (!isFrozen(S.plans[d]) && jobsOn(d).length) replan(d, 'เปลี่ยนสถานะใช้งานช่าง'); }); save(); render(); scheduleSettingsSheetSync('แก้ไขสถานะช่าง', x.name + ' (ใช้งาน: ' + (t.checked ? 'เปิด' : 'ปิด') + ')'); }
   else if (c === 'dayoff') { const had = setDayOff(curDate(), t.dataset.t, t.checked); render(); const tc = S.techs.find(v => v.id === t.dataset.t); scheduleSettingsSheetSync(t.checked ? 'เพิ่มวันหยุดช่าง' : 'ลบวันหยุดช่าง', (tc ? tc.name : t.dataset.t) + ' วันที่ ' + curDate()); toast((t.checked ? 'ตั้งหยุดแล้ว' : 'ยกเลิกวันหยุดแล้ว') + (had && t.checked ? ' นำงาน ' + had + ' ใบออกและจัดใหม่' : ''), 'ok'); }
   else if (c === 'bigTitles') { S.settings._userEditedFilters = true; S.settings.bigTitles = t.value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไข Title ทีมใหญ่', 'แก้ไข ' + S.settings.bigTitles.length + ' รายการ', 'บันทึกรายการ Title ทีมใหญ่แล้ว'); }
-  else if (c === 'exPkgs') { S.settings._userEditedFilters = true; S.settings.excludePkgs = t.value.split('\n').map(x => x.trim()).filter(Boolean); afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'แก้ไข ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); }
+  else if (c === 'exPkgs') { S.settings._userEditedFilters = true; S.settings.excludePkgs = splitPkgKwFromSheetList(t.value.split('\n').map(x => x.trim()).filter(Boolean)).pkgs; afterExcludeChange('แก้ไขแพ็กเกจที่คัดออก', 'แก้ไข ' + S.settings.excludePkgs.length + ' รายการ', 'บันทึกรายการแพ็กเกจที่คัดออกแล้ว'); }
   else if (c === 'techCross') { const x = S.techs.find(v => v.id === t.dataset.t); if (!x) return; S.crossAll = true; x.noCross = t.checked; Object.keys(S.plans).forEach(d => { if (S.plans[d] && !isFrozen(S.plans[d]) && jobsOn(d).length) replan(d, 'เปลี่ยนค่าไม่ข้ามแม่น้ำของช่าง'); }); save(); render(); scheduleSettingsSheetSync('แก้ไขไม่ข้ามเจ้าพระยา', x.name + ' = ' + (t.checked ? 'ไม่ข้าม' : 'ข้ามได้')); toast('บันทึกแล้ว', 'ok'); }
   else if (c === 'dblSlot') { S.settings._userEditedFilters = true; const n = +t.dataset.s; const cur = new Set(S.settings.doubleSlots || []); if (t.checked) cur.add(n); else cur.delete(n); S.settings.doubleSlots = [...cur].sort(); const d = curDate(); if (d && S.plans[d] && !isFrozen(S.plans[d])) refreshStatus(d); save(); render(); scheduleSettingsSheetSync('แก้ไข Slot งานเบิ้ล', 'doubleSlots = ' + S.settings.doubleSlots.join(',')); }
   else if (c === 'startPick') { const d = curDate(); const pl = S.plans[d]; if (pl && isFrozen(pl)) { toast('แพลนยืนยันแล้ว ต้องเปิดแก้ไขก่อนจึงเปลี่ยนเขตงานแรกได้', 'err'); render(); return; } setStartPick(d, t.dataset.t, t.value); replan(d, 'ผู้ใช้เลือกเขตงานแรก'); save(); render(); toast(t.value ? 'จัดงานตามเขตงานแรก: ' + t.value + ' แล้ว' : 'กลับไปใช้เขตประจำของช่าง', 'ok'); }
@@ -8585,11 +8611,49 @@ function getSettingsSheetExecUrl() {
   return SETTINGS_SHEET_WEB_APP_URL;
 }
 
+const PKG_KW_SHEET_PREFIX = "[KW] ";
+const PKG_KW_SHEET_RE = /^\[KW\]\s*/i;
+let _sheetHasNativePkgKw = false;
+
+function splitPkgKwFromSheetList(list) {
+  const pkgs = [], kws = [], kwSeen = new Set();
+  (Array.isArray(list) ? list : []).forEach(raw => {
+    const s = String(raw || "").trim();
+    if (!s) return;
+    if (PKG_KW_SHEET_RE.test(s)) {
+      const kw = s.replace(PKG_KW_SHEET_RE, "").trim();
+      if (kw && !kwSeen.has(kw.toLowerCase())) {
+        kwSeen.add(kw.toLowerCase());
+        kws.push(kw);
+      }
+    } else {
+      pkgs.push(s);
+    }
+  });
+  return { pkgs, kws };
+}
+
 function buildSettingsSyncPayload(action, changeAction, changeDetail) {
   const u = window.__authUser;
   const actor = u ? (u.displayName + (u.email ? " (" + u.email + ")" : "")) : "";
   const detailText = changeDetail || "";
   const fullDetail = actor ? ("[" + actor + "]" + (detailText ? " " + detailText : "")) : detailText;
+  const syncSettings = Object.assign({}, S.settings || {});
+  delete syncSettings._pkgKwSyncedToSheet;
+  const cleanPkgs = splitPkgKwFromSheetList(syncSettings.excludePkgs || []).pkgs;
+  const cleanPkgKw = [];
+  const kwSeen = new Set();
+  (Array.isArray(syncSettings.pkgKw) ? syncSettings.pkgKw : []).forEach(x => {
+    const s = String(x || "").trim();
+    if (s && !kwSeen.has(s.toLowerCase())) {
+      kwSeen.add(s.toLowerCase());
+      cleanPkgKw.push(s);
+    }
+  });
+  syncSettings.pkgKw = cleanPkgKw;
+  syncSettings.excludePkgs = _sheetHasNativePkgKw
+    ? cleanPkgs
+    : cleanPkgs.concat(cleanPkgKw.map(k => PKG_KW_SHEET_PREFIX + k));
   return {
     action: action || "syncAll",
     changeAction: changeAction || "บันทึกการตั้งค่า",
@@ -8599,7 +8663,7 @@ function buildSettingsSyncPayload(action, changeAction, changeDetail) {
     techs: S.techs || [],
     dayOff: S.dayOff || {},
     aliases: S.aliases || [],
-    settings: S.settings || {}
+    settings: syncSettings
   };
 }
 
@@ -8642,7 +8706,6 @@ async function postToSettingsSheet(payload) {
     const res = await fetch(SETTINGS_SHEET_WEB_APP_URL, {
       method: "POST",
       redirect: "follow",
-      keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: bodyStr
     });
@@ -8660,7 +8723,6 @@ async function postToSettingsSheet(payload) {
     await fetch(SETTINGS_SHEET_WEB_APP_URL, {
       method: "POST",
       mode: "no-cors",
-      keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: bodyStr
     });
@@ -8706,12 +8768,40 @@ function applySettingsDataFromSheet(data) {
   if (Array.isArray(data.aliases)) {
     S.aliases = data.aliases;
   }
+  let _needPushPkgKwToSheet = false;
   if (data.settings && typeof data.settings === "object") {
-    S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings, data.settings);
+    const prevLocalPkgKw = Array.isArray(S.settings && S.settings.pkgKw) ? S.settings.pkgKw.slice() : [];
+    const wasPkgKwSynced = !!(S.settings && S.settings._pkgKwSyncedToSheet);
+    const sheetHasNative = Array.isArray(data.settings.pkgKw);
+    if (sheetHasNative) _sheetHasNativePkgKw = true;
+    const parsedPkgs = splitPkgKwFromSheetList(data.settings.excludePkgs || []);
+    const sheetKw = [];
+    const kwSeen = new Set();
+    const pushKw = x => {
+      const s = String(x || "").trim();
+      if (s && !kwSeen.has(s.toLowerCase())) {
+        kwSeen.add(s.toLowerCase());
+        sheetKw.push(s);
+      }
+    };
+    if (sheetHasNative) data.settings.pkgKw.forEach(pushKw);
+    parsedPkgs.kws.forEach(pushKw);
+    let finalPkgKw = sheetKw;
+    if (!sheetHasNative && sheetKw.length === 0 && prevLocalPkgKw.length > 0 && !wasPkgKwSynced) {
+      finalPkgKw = prevLocalPkgKw;
+      _needPushPkgKwToSheet = true;
+    }
+    const cleanSheetSettings = Object.assign({}, data.settings, {
+      excludePkgs: parsedPkgs.pkgs,
+      pkgKw: finalPkgKw
+    });
+    S.settings = Object.assign({}, DEFAULT_SETTINGS, S.settings, cleanSheetSettings);
     if (!Array.isArray(S.settings.sameDayExcludeTeams)) S.settings.sameDayExcludeTeams = DEFAULT_SAME_DAY_EXCLUDE_TEAMS.slice();
     if (typeof S.settings.sameDayExcludeTeamsEnabled !== "boolean") S.settings.sameDayExcludeTeamsEnabled = true;
     if (!Array.isArray(S.settings.pkgKw)) S.settings.pkgKw = [];
     S.settings._userEditedFilters = true;
+    S.settings._pkgKwSyncedToSheet = true;
+    invalidateFilterCache();
   }
   S.crossAll = true;
 
@@ -8721,7 +8811,7 @@ function applySettingsDataFromSheet(data) {
     if (!pl || isFrozen(pl)) return;
     if (pl.assign) {
       Object.keys(pl.assign).forEach(k => {
-        if (!validTechIds.has(pl.assign[k].tech)) delete pl.assign[k];
+        if (!validTechIds.has(pl.assign[k].tech) || (S.jobs[k] && isExcluded(S.jobs[k]))) delete pl.assign[k];
       });
     }
     if (pl.lockedTech) {
@@ -8744,6 +8834,11 @@ function applySettingsDataFromSheet(data) {
     scheduleSettingsSheetSync(
       'ลบวันหยุดช่างวันที่ผ่านมาแล้วอัตโนมัติ',
       'ลบ ' + _prunedDayOff.removedEntries + ' รายการ (' + _prunedDayOff.removedDates.length + ' วัน, ก่อนวันที่ ' + todayLocalISO() + ')'
+    );
+  } else if (_needPushPkgKwToSheet) {
+    scheduleSettingsSheetSync(
+      'ซิงก์คำในแพ็กเกจที่คัดออกขึ้น Google Sheet',
+      'อัปโหลดคำที่บันทึกไว้ ' + (S.settings.pkgKw || []).length + ' คำ'
     );
   }
 }
@@ -8780,7 +8875,7 @@ function flushPendingSettingsSyncOnExit() {
     fetch(SETTINGS_SHEET_WEB_APP_URL, {
       method: "POST",
       mode: "no-cors",
-      keepalive: true,
+      keepalive: new Blob([bodyStr]).size < 60000,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: bodyStr
     }).catch(() => {});

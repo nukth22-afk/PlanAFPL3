@@ -26,7 +26,9 @@ var SETTINGS_SHEET_TABS = {
   BIG_TITLES: "BigTitles",
   BIG_KW: "BigKeywords",
   EX_PKGS: "ExcludePackages",
+  PKG_KW: "ExcludePkgKeywords",
   EX_PROVS: "ExcludeProvinces",
+  SAME_DAY_TEAMS: "SameDayExcludeTeams",
   BACKUP: "BackupSnapshot"
 };
 
@@ -47,7 +49,10 @@ var SETTING_LABELS = {
   keepPlaybox: "คงงาน PLAYBOX ไว้ในแพลน",
   useRealRoutes: "เปิดใช้งานระยะทางและเวลาขับรถจริง",
   crossPenalty: "ค่าปรับข้ามแม่น้ำเจ้าพระยา",
-  hlWords: "คำไฮไลต์พิเศษ"
+  hlWords: "คำไฮไลต์พิเศษ",
+  minLeadHours: "เวลาล่วงหน้าขั้นต่ำก่อน Slot (ชม.)",
+  maxPerSlot: "จำนวนงานสูงสุดต่อ Slot (อัตโนมัติ)",
+  sameDayExcludeTeamsEnabled: "เปิดใช้งานกรอง Contract Team เฉพาะวันปัจจุบัน"
 };
 
 function doGet(e) {
@@ -265,7 +270,8 @@ function writeAllSettingsData(ss, payload) {
     "workMin", "speed", "circuity", "maxHouses", "target",
     "doubleKm", "maxZone", "prefHop", "maxHop", "maxSpan",
     "maxStart", "doubleSlots", "excludeBig", "keepPlaybox",
-    "useRealRoutes", "crossPenalty", "hlWords"
+    "useRealRoutes", "crossPenalty", "hlWords",
+    "minLeadHours", "maxPerSlot", "sameDayExcludeTeamsEnabled"
   ];
   var settingRows = [];
   for (var k = 0; k < scalarKeys.length; k++) {
@@ -303,9 +309,19 @@ function writeAllSettingsData(ss, payload) {
   var exPkgRows = (settings.excludePkgs || []).map(function(x) { return [String(x)]; });
   writeBatchTable(ss, SETTINGS_SHEET_TABS.EX_PKGS, ["packageName"], exPkgRows, "#be123c", [580], false);
 
+  // 8.5 ExcludePkgKeywords
+  var pkgKwRows = (settings.pkgKw || []).map(function(x) { return [String(x)]; });
+  writeBatchTable(ss, SETTINGS_SHEET_TABS.PKG_KW, ["keyword"], pkgKwRows, "#e11d48", [320], false);
+
   // 9. ExcludeProvinces
   var exProvRows = (settings.excludeProvs || []).map(function(x) { return [String(x)]; });
   writeBatchTable(ss, SETTINGS_SHEET_TABS.EX_PROVS, ["province"], exProvRows, "#047857", [240], false);
+
+  // 9.5 SameDayExcludeTeams
+  if (Array.isArray(settings.sameDayExcludeTeams)) {
+    var sdTeamRows = settings.sameDayExcludeTeams.map(function(x) { return [String(x)]; });
+    writeBatchTable(ss, SETTINGS_SHEET_TABS.SAME_DAY_TEAMS, ["contractTeam"], sdTeamRows, "#2563eb", [480], false);
+  }
 
   // บันทึกประวัติลง SyncLog
   logSh.appendRow([
@@ -419,8 +435,8 @@ function readAllSettingsData(ss) {
 
   // 4. Settings
   var settings = { _userEditedFilters: true };
-  var numKeys = { workMin:1, speed:1, circuity:1, maxHouses:1, target:1, doubleKm:1, maxZone:1, prefHop:1, maxHop:1, maxSpan:1, maxStart:1, crossPenalty:1 };
-  var boolKeys = { excludeBig:1, keepPlaybox:1, useRealRoutes:1 };
+  var numKeys = { workMin:1, speed:1, circuity:1, maxHouses:1, target:1, doubleKm:1, maxZone:1, prefHop:1, maxHop:1, maxSpan:1, maxStart:1, crossPenalty:1, minLeadHours:1, maxPerSlot:1 };
+  var boolKeys = { excludeBig:1, keepPlaybox:1, useRealRoutes:1, sameDayExcludeTeamsEnabled:1 };
   for (var s = 1; s < settingVals.length; s++) {
     var k = String(settingVals[s][0] || "").trim();
     var v = settingVals[s][1];
@@ -461,8 +477,14 @@ function readAllSettingsData(ss) {
   var ep = readSingleCol(SETTINGS_SHEET_TABS.EX_PKGS);
   if (ep !== null) settings.excludePkgs = ep;
 
+  var pkw = readSingleCol(SETTINGS_SHEET_TABS.PKG_KW);
+  if (pkw !== null) settings.pkgKw = pkw;
+
   var eprov = readSingleCol(SETTINGS_SHEET_TABS.EX_PROVS);
   if (eprov !== null) settings.excludeProvs = eprov;
+
+  var sdt = readSingleCol(SETTINGS_SHEET_TABS.SAME_DAY_TEAMS);
+  if (sdt !== null) settings.sameDayExcludeTeams = sdt;
 
   return {
     status: "success",
