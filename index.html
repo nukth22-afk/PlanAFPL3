@@ -2013,6 +2013,66 @@ html.dark-mode .admin-online-time {
 html.dark-mode .admin-online-recent {
   border-top-color: #334155;
 }
+.admin-online-subcount-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.admin-online-item.is-idle .admin-online-status-dot {
+  background: #f59e0b;
+}
+.admin-online-item.is-idle .admin-online-time {
+  color: #b45309;
+}
+.admin-online-tag.idle {
+  background: #fef3c7;
+  color: #92400e;
+}
+.admin-online-tag.tabs {
+  background: #f1f5f9;
+  color: #475569;
+}
+.admin-online-unid-note {
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html.dark-mode .admin-online-subcount-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #475569;
+}
+html.dark-mode .admin-online-item.is-idle .admin-online-time {
+  color: #fbbf24;
+}
+html.dark-mode .admin-online-tag.idle {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+html.dark-mode .admin-online-tag.tabs {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+html.dark-mode .admin-online-unid-note {
+  background: #0f172a;
+  border-color: #475569;
+  color: #94a3b8;
+}
 </style>
 <script>
 (function () {
@@ -9206,7 +9266,42 @@ function initPresenceTracker() {
       if (info && info.sid) uniqueSessions.add(info.sid);
     }
 
+    const sidMeta = new Map();
+    sidMeta.set(tabSessionId, { dev: deviceId || "", ts: now, local: true });
+    for (const [id, ts] of activeTabs.entries()) {
+      const prev = sidMeta.get(id);
+      if (!prev || ts > prev.ts) sidMeta.set(id, { dev: deviceId || "", ts: ts, local: true });
+    }
+    for (const info of activeConns.values()) {
+      if (info && info.sid) {
+        const prev = sidMeta.get(info.sid);
+        if (!prev || info.ts > prev.ts || (!prev.dev && info.dev)) {
+          sidMeta.set(info.sid, { dev: info.dev || (prev ? prev.dev : ""), ts: Math.max(info.ts || 0, prev ? prev.ts : 0), local: prev ? prev.local : false });
+        }
+      }
+    }
+    const deviceMap = new Map();
+    let unknownTabs = 0;
+    for (const [sid, meta] of sidMeta.entries()) {
+      if (meta.dev) {
+        const rec = deviceMap.get(meta.dev) || { deviceId: meta.dev, tabCount: 0, lastSeenMs: 0, isSelfDevice: meta.dev === deviceId };
+        rec.tabCount++;
+        if (meta.ts > rec.lastSeenMs) rec.lastSeenMs = meta.ts;
+        deviceMap.set(meta.dev, rec);
+      } else {
+        unknownTabs++;
+      }
+    }
     const finalCount = Math.max(1, uniqueSessions.size, isStaticHost ? 1 : serverReportedCount);
+    window._currentOnlineUsers = finalCount;
+    window._onlinePresenceSnapshot = {
+      totalTabs: finalCount,
+      trackedSessions: uniqueSessions.size,
+      localTabCount: activeTabs.size,
+      selfDeviceId: deviceId || "",
+      unknownTabs: unknownTabs,
+      devices: Array.from(deviceMap.values())
+    };
     window._currentOnlineUsers = finalCount;
     const el = document.getElementById("onlineUserCount");
     if (el && el.textContent !== String(finalCount)) {
@@ -9219,7 +9314,32 @@ function initPresenceTracker() {
         ? ("มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ " + finalCount + " คน · คลิกดูรายชื่อผู้ใช้ออนไลน์")
         : ("มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ " + finalCount + " คน");
     }
+    if (typeof window.__onPresenceSummaryChanged === "function") {
+      try { window.__onPresenceSummaryChanged(); } catch (e) {}
+    }
+    // end recalculateCount
   }
+
+  window.__getOnlinePresenceSummary = function() {
+    return window._onlinePresenceSnapshot || {
+      totalTabs: window._currentOnlineUsers || 1,
+      trackedSessions: 1,
+      localTabCount: activeTabs.size,
+      selfDeviceId: deviceId || "",
+      unknownTabs: 0,
+      devices: deviceId ? [{ deviceId: deviceId, tabCount: Math.max(1, activeTabs.size), lastSeenMs: Date.now(), isSelfDevice: true }] : []
+    };
+  };
+  window.__hasOtherLocalTabOpen = function() {
+    try {
+      const now = Date.now();
+      const map = JSON.parse(localStorage.getItem(LS_TABS_KEY) || "{}") || {};
+      for (const id of Object.keys(map)) {
+        if (id !== tabSessionId && now - map[id] <= SESSION_TTL_MS) return true;
+      }
+    } catch (e) {}
+    return activeTabs.size > 1;
+  };
 
   // ===== Layer 1: Local Cross-Tab Sync (BroadcastChannel + localStorage) =====
   const LS_TABS_KEY = "planafp_presence_tabs_v2";
@@ -9476,7 +9596,7 @@ function initPresenceTracker() {
               return;
             }
 
-            activeConns.set(connKey, { sid: data.id, ts: Date.now() });
+            activeConns.set(connKey, { sid: data.id, dev: data.dev || "", ts: Date.now() });
             recalculateCount();
           } catch (e) {}
         };
@@ -9624,6 +9744,9 @@ function initPresenceTracker() {
     mqttChannels.forEach(ch => ch.tick(now));
     pingBackend();
     recalculateCount();
+    if (typeof window.__onPresenceWorkerPulse === "function") {
+      try { window.__onPresenceWorkerPulse(!!force); } catch (e) {}
+    }
   }
 
   // Web Worker timer reduces background throttling when user leaves tab open behind other windows
@@ -9677,7 +9800,7 @@ init();
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { collection, doc, getDoc, getDocFromServer, getFirestore, limit, onSnapshot, query, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { collection, doc, getDoc, getDocFromServer, getDocs, getFirestore, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'nuk.cs57@gmail.com';
 let auth = null;
@@ -9936,11 +10059,14 @@ function wireLoginButton() {
 }
 
 /* ===== Live Online Presence & Admin-Only Online Users Viewer ===== */
-const PRESENCE_HEARTBEAT_MS = 60000;
-const PRESENCE_ONLINE_WINDOW_MS = 150000;
+const PRESENCE_HEARTBEAT_MS = 45000;
+const PRESENCE_ONLINE_WINDOW_MS = 300000; // 5 minutes (survives background/idle/sleeping tabs)
 const PRESENCE_RECENT_WINDOW_MS = 30 * 60 * 1000;
+const IDLE_THRESHOLD_MS = 120000;
+const IDLE_APP_SUFFIX = ' · เปิดทิ้งไว้';
 let presenceTimer = null;
 let lastPresenceWriteAt = 0;
+let lastUserInteractionAt = Date.now();
 let currentPresenceAppLabel = 'โปรแกรมจัดแพลนช่าง';
 let presenceEventsBound = false;
 let adminOnlineUnsub = null;
@@ -9948,16 +10074,40 @@ let adminOnlineTickTimer = null;
 let adminOnlineDocs = [];
 let adminOnlineSearchText = '';
 let adminOnlineBadgeBound = false;
+let adminDeviceToUser = new Map();
+let adminUidToDevices = new Map();
+let adminUidToPhoto = new Map();
+let adminDirLoadedAt = 0;
 
 function getCurrentActiveAppLabel() {
   try {
     const activeBtn = document.querySelector('#hubBar .hub-btn.active');
     if (activeBtn && activeBtn.textContent) {
-      const txt = sanitizeStr(activeBtn.textContent, 80);
+      const txt = sanitizeStr(activeBtn.textContent, 60);
       if (txt) return txt;
     }
   } catch {}
-  return sanitizeStr(currentPresenceAppLabel || 'โปรแกรมจัดแพลนช่าง', 80) || 'โปรแกรมจัดแพลนช่าง';
+  return sanitizeStr(currentPresenceAppLabel || 'โปรแกรมจัดแพลนช่าง', 60) || 'โปรแกรมจัดแพลนช่าง';
+}
+
+function isTabIdleOrBackground() {
+  return Boolean(document.hidden || (Date.now() - lastUserInteractionAt > IDLE_THRESHOLD_MS));
+}
+
+function getPresenceAppField() {
+  const base = getCurrentActiveAppLabel().slice(0, 62);
+  if (isTabIdleOrBackground()) {
+    return (base + IDLE_APP_SUFFIX).slice(0, 80);
+  }
+  return base;
+}
+
+function parsePresenceAppField(rawApp) {
+  const s = String(rawApp || '').trim();
+  if (s.endsWith(IDLE_APP_SUFFIX)) {
+    return { appName: s.slice(0, -IDLE_APP_SUFFIX.length).trim() || 'โปรแกรมจัดแพลนช่าง', isIdle: true };
+  }
+  return { appName: s, isIdle: false };
 }
 
 async function writeOnlinePresence(onlineFlag, force) {
@@ -9974,7 +10124,7 @@ async function writeOnlinePresence(onlineFlag, force) {
     displayName: sanitizeStr(u.displayName, 120) || 'Google User',
     email: sanitizeStr(u.email, 200),
     online: Boolean(onlineFlag),
-    activeApp: getCurrentActiveAppLabel(),
+    activeApp: getPresenceAppField(),
     os: meta.os,
     browser: meta.browser,
     lastSeenAt: serverTimestamp()
@@ -10001,30 +10151,58 @@ function stopPresenceHeartbeat() {
 function startPresenceHeartbeat() {
   stopPresenceHeartbeat();
   lastPresenceWriteAt = 0;
+  lastUserInteractionAt = Date.now();
   void writeOnlinePresence(true, true);
+  // Keep heartbeating even when tab is left open in background/idle
   presenceTimer = setInterval(() => {
-    if (!document.hidden && currentAuthUser) {
+    if (currentAuthUser) {
       void writeOnlinePresence(true, false);
     }
   }, PRESENCE_HEARTBEAT_MS);
+
+  // Hook into Web Worker pulse so background tab throttling never stops Firestore heartbeats
+  window.__onPresenceWorkerPulse = function () {
+    if (currentAuthUser && Date.now() - lastPresenceWriteAt >= PRESENCE_HEARTBEAT_MS) {
+      void writeOnlinePresence(true, false);
+    }
+  };
+
   if (!presenceEventsBound) {
     presenceEventsBound = true;
+    const markInteraction = () => {
+      const now = Date.now();
+      if (now - lastUserInteractionAt > 5000) {
+        const wasIdle = isTabIdleOrBackground();
+        lastUserInteractionAt = now;
+        if (wasIdle && currentAuthUser && now - lastPresenceWriteAt >= 10000) {
+          void writeOnlinePresence(true, false);
+        }
+      }
+    };
+    window.addEventListener('pointerdown', markInteraction, { passive: true });
+    window.addEventListener('keydown', markInteraction, { passive: true });
+    window.addEventListener('scroll', markInteraction, { passive: true });
+
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && currentAuthUser && Date.now() - lastPresenceWriteAt >= 25000) {
+      if (!currentAuthUser) return;
+      if (!document.hidden) lastUserInteractionAt = Date.now();
+      if (Date.now() - lastPresenceWriteAt >= 8000) {
         void writeOnlinePresence(true, false);
       }
     });
     window.addEventListener('pagehide', () => {
-      if (currentAuthUser) {
-        void writeOnlinePresence(false, true);
-      }
+      if (!currentAuthUser) return;
+      // Do not mark user offline if they still have another tab open on this browser
+      if (typeof window.__hasOtherLocalTabOpen === 'function' && window.__hasOtherLocalTabOpen()) return;
+      void writeOnlinePresence(false, true);
     });
   }
 }
 
 window.__updateOnlinePresenceApp = function (appLabel) {
-  const clean = sanitizeStr(appLabel, 80);
+  const clean = sanitizeStr(appLabel, 60);
   if (clean) currentPresenceAppLabel = clean;
+  lastUserInteractionAt = Date.now();
   if (currentAuthUser && db) {
     void writeOnlinePresence(true, true);
   }
@@ -10042,6 +10220,52 @@ async function verifyAdminGrant(user, info) {
   } catch {}
 }
 
+async function loadAdminDeviceDirectory(forceRefresh) {
+  if (!db || !currentAuthUser || !currentAuthUser.isAdmin) return;
+  if (!forceRefresh && adminDirLoadedAt && Date.now() - adminDirLoadedAt < 30000) return;
+  adminDirLoadedAt = Date.now();
+  try {
+    const [logsSnap, usersSnap] = await Promise.all([
+      getDocs(query(collection(db, 'activityLogs'), orderBy('createdAt', 'desc'), limit(250))),
+      getDocs(query(collection(db, 'users'), limit(100)))
+    ]);
+    const photoMap = new Map();
+    usersSnap.forEach((docSnap) => {
+      const u = docSnap.data() || {};
+      const uid = u.uid || docSnap.id;
+      if (u.photoURL) photoMap.set(uid, safeAvatarUrl(u.photoURL));
+    });
+    const devMap = new Map();
+    const uidDevMap = new Map();
+    logsSnap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      const devId = sanitizeStr(d.deviceId, 80);
+      const uid = sanitizeStr(d.uid, 128);
+      if (!devId || !uid) return;
+      if (!uidDevMap.has(uid)) uidDevMap.set(uid, new Set());
+      uidDevMap.get(uid).add(devId);
+      if (!devMap.has(devId)) {
+        const tsMs = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : 0;
+        devMap.set(devId, {
+          uid,
+          displayName: d.displayName || '',
+          email: d.email || '',
+          photoURL: photoMap.get(uid) || '',
+          os: d.os || '',
+          browser: d.browser || '',
+          lastLogMs: tsMs
+        });
+      }
+    });
+    adminUidToPhoto = photoMap;
+    adminDeviceToUser = devMap;
+    adminUidToDevices = uidDevMap;
+    if (document.getElementById('adminOnlineModal')) {
+      renderAdminOnlineModalBody();
+    }
+  } catch {}
+}
+
 function formatRelativeThaiTime(tsMs, nowMs) {
   if (!tsMs) return 'ออนไลน์ตอนนี้';
   const diffSec = Math.max(0, Math.floor((nowMs - tsMs) / 1000));
@@ -10055,11 +10279,12 @@ function formatRelativeThaiTime(tsMs, nowMs) {
 
 function buildPresenceUserCard(rec, isOnline, nowMs) {
   const item = document.createElement('div');
-  item.className = 'admin-online-item' + (isOnline ? '' : ' is-offline');
+  const isIdle = Boolean(isOnline && rec.isIdle);
+  item.className = 'admin-online-item' + (!isOnline ? ' is-offline' : isIdle ? ' is-idle' : '');
 
   const avWrap = document.createElement('div');
   avWrap.className = 'admin-online-avatar-wrap';
-  const photo = safeAvatarUrl(rec.photoURL);
+  const photo = safeAvatarUrl(rec.photoURL || adminUidToPhoto.get(rec.uid) || '');
   if (photo) {
     const img = document.createElement('img');
     img.className = 'admin-online-avatar';
@@ -10100,6 +10325,18 @@ function buildPresenceUserCard(rec, isOnline, nowMs) {
     admTag.textContent = 'แอดมิน';
     nameRow.appendChild(admTag);
   }
+  if (isIdle) {
+    const idleTag = document.createElement('span');
+    idleTag.className = 'admin-online-tag idle';
+    idleTag.textContent = 'เปิดหน้าจอทิ้งไว้';
+    nameRow.appendChild(idleTag);
+  }
+  if (isOnline && rec.tabCount && rec.tabCount > 1) {
+    const tabTag = document.createElement('span');
+    tabTag.className = 'admin-online-tag tabs';
+    tabTag.textContent = rec.tabCount + ' แท็บ';
+    nameRow.appendChild(tabTag);
+  }
 
   const emailEl = document.createElement('div');
   emailEl.className = 'admin-online-email';
@@ -10107,10 +10344,10 @@ function buildPresenceUserCard(rec, isOnline, nowMs) {
 
   const metaEl = document.createElement('div');
   metaEl.className = 'admin-online-meta';
-  if (rec.activeApp) {
+  if (rec.cleanApp) {
     const appTag = document.createElement('span');
     appTag.className = 'admin-online-app-tag';
-    appTag.textContent = rec.activeApp;
+    appTag.textContent = rec.cleanApp;
     metaEl.appendChild(appTag);
   }
   const devParts = [rec.os, rec.browser].filter(v => v && v !== 'Unknown');
@@ -10124,9 +10361,13 @@ function buildPresenceUserCard(rec, isOnline, nowMs) {
 
   const timeEl = document.createElement('div');
   timeEl.className = 'admin-online-time';
-  timeEl.textContent = isOnline
-    ? formatRelativeThaiTime(rec.lastSeenMs, nowMs)
-    : ('ออฟไลน์ · ' + formatRelativeThaiTime(rec.lastSeenMs, nowMs));
+  if (!isOnline) {
+    timeEl.textContent = 'ออฟไลน์ · ' + formatRelativeThaiTime(rec.lastSeenMs, nowMs);
+  } else if (isIdle) {
+    timeEl.textContent = 'เปิดทิ้งไว้ · ' + formatRelativeThaiTime(rec.lastSeenMs, nowMs);
+  } else {
+    timeEl.textContent = formatRelativeThaiTime(rec.lastSeenMs, nowMs);
+  }
 
   item.append(avWrap, info, timeEl);
   return item;
@@ -10135,38 +10376,139 @@ function buildPresenceUserCard(rec, isOnline, nowMs) {
 function renderAdminOnlineModalBody() {
   const bodyEl = document.getElementById('adminOnlineBody');
   const countEl = document.getElementById('adminOnlineCountPill');
+  const tabCountEl = document.getElementById('adminOnlineTabCountPill');
   if (!bodyEl) return;
 
   const nowMs = Date.now();
   const q = adminOnlineSearchText.trim().toLowerCase();
-  const onlineList = [];
-  const recentOfflineList = [];
+  const summary = typeof window.__getOnlinePresenceSummary === 'function'
+    ? window.__getOnlinePresenceSummary()
+    : { totalTabs: window._currentOnlineUsers || 1, devices: [], unknownTabs: 0, selfDeviceId: '' };
 
+  // Build active MQTT/local device map: deviceId -> { tabCount, lastSeenMs, isSelfDevice }
+  const activeDeviceById = new Map();
+  (summary.devices || []).forEach((d) => {
+    if (d && d.deviceId) activeDeviceById.set(d.deviceId, d);
+  });
+
+  const onlineByUid = new Map();
+  const recentOfflineList = [];
+  const consumedDeviceIds = new Set();
+
+  // Source A: Live Firestore /onlinePresence docs (includes active & background/idle tabs)
   for (const rec of adminOnlineDocs) {
-    if (q) {
-      const hay = ((rec.displayName || '') + ' ' + (rec.email || '') + ' ' + (rec.activeApp || '') + ' ' + (rec.os || '') + ' ' + (rec.browser || '')).toLowerCase();
-      if (!hay.includes(q)) continue;
-    }
     const ageMs = rec.lastSeenMs ? (nowMs - rec.lastSeenMs) : 0;
     const isSelf = Boolean(currentAuthUser && rec.uid === currentAuthUser.uid);
-    const isOnline = Boolean(rec.online && (rec.pending || ageMs <= PRESENCE_ONLINE_WINDOW_MS || (isSelf && ageMs <= PRESENCE_ONLINE_WINDOW_MS)));
-    if (isOnline) {
-      onlineList.push(rec);
+    const parsed = parsePresenceAppField(rec.activeApp);
+
+    // Check if any active MQTT/local device belongs to this uid
+    let uidTabCount = 0;
+    let mqttLastSeen = 0;
+    const linkedDevs = new Set(adminUidToDevices.get(rec.uid) || []);
+    if (isSelf && summary.selfDeviceId) linkedDevs.add(summary.selfDeviceId);
+    linkedDevs.forEach((devId) => {
+      const ad = activeDeviceById.get(devId);
+      if (ad) {
+        uidTabCount += ad.tabCount || 1;
+        if (ad.lastSeenMs > mqttLastSeen) mqttLastSeen = ad.lastSeenMs;
+        consumedDeviceIds.add(devId);
+      }
+    });
+
+    const isFirestoreOnline = Boolean(rec.online && (rec.pending || ageMs <= PRESENCE_ONLINE_WINDOW_MS));
+    const isMqttOnline = uidTabCount > 0;
+    if (isFirestoreOnline || isMqttOnline) {
+      onlineByUid.set(rec.uid, {
+        uid: rec.uid,
+        displayName: rec.displayName,
+        email: rec.email,
+        photoURL: rec.photoURL || adminUidToPhoto.get(rec.uid) || '',
+        cleanApp: parsed.appName || 'โปรแกรมจัดแพลนช่าง',
+        isIdle: parsed.isIdle || (!isFirestoreOnline && isMqttOnline),
+        os: rec.os,
+        browser: rec.browser,
+        lastSeenMs: Math.max(rec.lastSeenMs || 0, mqttLastSeen),
+        tabCount: Math.max(1, uidTabCount)
+      });
     } else if (rec.lastSeenMs && ageMs <= PRESENCE_RECENT_WINDOW_MS) {
-      recentOfflineList.push(rec);
+      recentOfflineList.push({
+        uid: rec.uid,
+        displayName: rec.displayName,
+        email: rec.email,
+        photoURL: rec.photoURL || adminUidToPhoto.get(rec.uid) || '',
+        cleanApp: parsed.appName,
+        isIdle: false,
+        os: rec.os,
+        browser: rec.browser,
+        lastSeenMs: rec.lastSeenMs,
+        tabCount: 0
+      });
     }
   }
+
+  // Source B: Active MQTT/local devices (including old/background tabs not yet in /onlinePresence) matched via /activityLogs
+  let unidentifiedTabs = summary.unknownTabs || 0;
+  for (const [devId, ad] of activeDeviceById.entries()) {
+    if (consumedDeviceIds.has(devId)) continue;
+    const mapped = adminDeviceToUser.get(devId);
+    if (mapped && mapped.uid) {
+      const existing = onlineByUid.get(mapped.uid);
+      if (existing) {
+        existing.tabCount = (existing.tabCount || 1) + (ad.tabCount || 1);
+        if (ad.lastSeenMs > existing.lastSeenMs) existing.lastSeenMs = ad.lastSeenMs;
+      } else {
+        onlineByUid.set(mapped.uid, {
+          uid: mapped.uid,
+          displayName: mapped.displayName || mapped.email || 'ผู้ใช้งาน',
+          email: mapped.email || '',
+          photoURL: mapped.photoURL || adminUidToPhoto.get(mapped.uid) || '',
+          cleanApp: 'เปิดหน้าจออยู่ในระบบ',
+          isIdle: true,
+          os: mapped.os || '',
+          browser: mapped.browser || '',
+          lastSeenMs: ad.lastSeenMs || nowMs,
+          tabCount: ad.tabCount || 1
+        });
+      }
+      consumedDeviceIds.add(devId);
+    } else {
+      unidentifiedTabs += (ad.tabCount || 1);
+    }
+  }
+
+  const allOnline = Array.from(onlineByUid.values());
+  const matchedTabsTotal = allOnline.reduce((s, r) => s + (r.tabCount || 1), 0);
+  const badgeTotalTabs = Math.max(summary.totalTabs || 1, matchedTabsTotal);
+  const extraUnidentified = Math.max(unidentifiedTabs, badgeTotalTabs - matchedTabsTotal);
+
+  const filterRec = (rec) => {
+    if (!q) return true;
+    const hay = ((rec.displayName || '') + ' ' + (rec.email || '') + ' ' + (rec.cleanApp || '') + ' ' + (rec.os || '') + ' ' + (rec.browser || '') + (rec.isIdle ? ' เปิดหน้าจอทิ้งไว้' : '')).toLowerCase();
+    return hay.includes(q);
+  };
+
+  const onlineList = allOnline.filter(filterRec);
+  const offlineList = recentOfflineList.filter(r => !onlineByUid.has(r.uid)).filter(filterRec);
 
   onlineList.sort((a, b) => {
     const aSelf = currentAuthUser && a.uid === currentAuthUser.uid ? 1 : 0;
     const bSelf = currentAuthUser && b.uid === currentAuthUser.uid ? 1 : 0;
     if (aSelf !== bSelf) return bSelf - aSelf;
+    if (Boolean(a.isIdle) !== Boolean(b.isIdle)) return a.isIdle ? 1 : -1;
     return (b.lastSeenMs || 0) - (a.lastSeenMs || 0);
   });
-  recentOfflineList.sort((a, b) => (b.lastSeenMs || 0) - (a.lastSeenMs || 0));
+  offlineList.sort((a, b) => (b.lastSeenMs || 0) - (a.lastSeenMs || 0));
 
   if (countEl) {
-    countEl.textContent = onlineList.length + ' คน';
+    countEl.textContent = allOnline.length + ' คน';
+  }
+  if (tabCountEl) {
+    if (badgeTotalTabs > allOnline.length) {
+      tabCountEl.textContent = badgeTotalTabs + ' หน้าจอ';
+      tabCountEl.style.display = 'inline-flex';
+    } else {
+      tabCountEl.style.display = 'none';
+    }
   }
 
   bodyEl.replaceChildren();
@@ -10179,17 +10521,28 @@ function renderAdminOnlineModalBody() {
     onlineList.forEach(rec => bodyEl.appendChild(buildPresenceUserCard(rec, true, nowMs)));
   }
 
-  if (recentOfflineList.length) {
+  if (extraUnidentified > 0 && !q) {
+    const note = document.createElement('div');
+    note.className = 'admin-online-unid-note';
+    const leftTxt = document.createElement('span');
+    leftTxt.textContent = 'หน้าจออื่นที่เปิดค้างไว้ (ยังไม่เข้าสู่ระบบ / หน้าล็อกอิน)';
+    const rightTxt = document.createElement('strong');
+    rightTxt.textContent = extraUnidentified + ' หน้าจอ';
+    note.append(leftTxt, rightTxt);
+    bodyEl.appendChild(note);
+  }
+
+  if (offlineList.length) {
     const details = document.createElement('details');
     details.className = 'admin-online-recent';
-    const summary = document.createElement('summary');
-    summary.textContent = 'เพิ่งออฟไลน์ล่าสุด (ภายใน 30 นาที) · ' + recentOfflineList.length + ' คน';
-    details.appendChild(summary);
+    const summaryEl = document.createElement('summary');
+    summaryEl.textContent = 'เพิ่งออฟไลน์ล่าสุด (ภายใน 30 นาที) · ' + offlineList.length + ' คน';
+    details.appendChild(summaryEl);
     const wrap = document.createElement('div');
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.gap = '8px';
-    recentOfflineList.forEach(rec => wrap.appendChild(buildPresenceUserCard(rec, false, nowMs)));
+    offlineList.forEach(rec => wrap.appendChild(buildPresenceUserCard(rec, false, nowMs)));
     details.appendChild(wrap);
     bodyEl.appendChild(details);
   }
@@ -10204,6 +10557,7 @@ function closeAdminOnlineModal() {
     clearInterval(adminOnlineTickTimer);
     adminOnlineTickTimer = null;
   }
+  window.__onPresenceSummaryChanged = null;
   adminOnlineSearchText = '';
   const el = document.getElementById('adminOnlineModal');
   if (el) el.remove();
@@ -10284,7 +10638,11 @@ function openAdminOnlineModal() {
   countPill.id = 'adminOnlineCountPill';
   countPill.className = 'admin-online-count-pill';
   countPill.textContent = '...';
-  titleWrap.append(liveDot, titleEl, countPill);
+  const tabCountPill = document.createElement('span');
+  tabCountPill.id = 'adminOnlineTabCountPill';
+  tabCountPill.className = 'admin-online-subcount-pill';
+  tabCountPill.style.display = 'none';
+  titleWrap.append(liveDot, titleEl, countPill, tabCountPill);
 
   const headActs = document.createElement('div');
   headActs.className = 'admin-online-head-acts';
@@ -10294,6 +10652,7 @@ function openAdminOnlineModal() {
   refreshBtn.textContent = '↻ รีเฟรช';
   refreshBtn.addEventListener('click', () => {
     void writeOnlinePresence(true, true);
+    void loadAdminDeviceDirectory(true);
     renderAdminOnlineModalBody();
   });
   const closeBtn = document.createElement('button');
@@ -10307,7 +10666,7 @@ function openAdminOnlineModal() {
   const subbar = document.createElement('div');
   subbar.className = 'admin-online-subbar';
   const subText = document.createElement('span');
-  subText.textContent = 'อัปเดตอัตโนมัติแบบเรียลไทม์ · เฉพาะผู้สร้าง/แอดมิน';
+  subText.textContent = 'รวมผู้ที่เปิดหน้าจอทิ้งไว้ · อัปเดตเรียลไทม์ (เฉพาะแอดมิน)';
   const searchIn = document.createElement('input');
   searchIn.type = 'search';
   searchIn.className = 'admin-online-search';
@@ -10333,7 +10692,14 @@ function openAdminOnlineModal() {
   });
   document.body.appendChild(backdrop);
 
+  window.__onPresenceSummaryChanged = () => {
+    if (document.getElementById('adminOnlineModal')) {
+      renderAdminOnlineModalBody();
+    }
+  };
+
   void writeOnlinePresence(true, true);
+  void loadAdminDeviceDirectory(true);
   subscribeAdminOnlineModal();
   adminOnlineTickTimer = setInterval(renderAdminOnlineModalBody, 5000);
 }
