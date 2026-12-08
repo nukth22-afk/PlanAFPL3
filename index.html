@@ -1659,6 +1659,360 @@ html.dark-mode .auth-loading { color: #cbd5e1; }
 html.dark-mode .auth-google-btn { background: #0f172a; border-color: #475569; color: #f8fafc; }
 html.dark-mode .auth-google-btn:hover { background: #334155; border-color: #64748b; }
 html.dark-mode .auth-footnote { border-top-color: #334155; color: #94a3b8; }
+
+/* ===== Admin-Only Clickable Online Users Viewer ===== */
+.online-users-badge.is-admin-online-trigger {
+  cursor: pointer !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  padding-right: 8px !important;
+}
+.online-users-badge.is-admin-online-trigger:hover {
+  background: #27364e !important;
+  border-color: rgba(74, 222, 128, 0.8) !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.18) !important;
+}
+.online-users-badge.is-admin-online-trigger:focus-visible {
+  outline: 2px solid #4ade80 !important;
+  outline-offset: 2px !important;
+}
+.online-admin-caret {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1px;
+  color: #86efac;
+  opacity: 0.9;
+  font-size: 10px;
+  line-height: 1;
+}
+.admin-online-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.admin-online-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: min(82vh, 680px);
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: inherit;
+}
+.admin-online-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.admin-online-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.admin-online-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.admin-online-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-online-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.admin-online-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin-online-icon-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+.admin-online-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+.admin-online-search {
+  width: 190px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+}
+.admin-online-body {
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-online-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  transition: border-color 0.15s, background 0.15s;
+}
+.admin-online-item:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.admin-online-item.is-offline {
+  opacity: 0.72;
+}
+.admin-online-avatar-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.admin-online-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+  display: block;
+}
+.admin-online-avatar-fb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.admin-online-status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #ffffff;
+}
+.admin-online-item.is-offline .admin-online-status-dot {
+  background: #94a3b8;
+}
+.admin-online-info {
+  flex: 1;
+  min-width: 0;
+}
+.admin-online-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.admin-online-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-online-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.admin-online-tag.self {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.admin-online-tag.admin {
+  background: #fef3c7;
+  color: #92400e;
+}
+.admin-online-email {
+  font-size: 12px;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.admin-online-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.admin-online-app-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-weight: 600;
+  font-size: 11px;
+}
+.admin-online-time {
+  text-align: right;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #15803d;
+  white-space: nowrap;
+}
+.admin-online-item.is-offline .admin-online-time {
+  color: #64748b;
+}
+.admin-online-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: #64748b;
+  font-size: 13px;
+}
+.admin-online-recent {
+  margin-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 10px;
+}
+.admin-online-recent summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+  user-select: none;
+}
+html.dark-mode .admin-online-dialog {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+html.dark-mode .admin-online-head {
+  background: #0f172a;
+  border-bottom-color: #334155;
+}
+html.dark-mode .admin-online-title,
+html.dark-mode .admin-online-name {
+  color: #f8fafc;
+}
+html.dark-mode .admin-online-count-pill {
+  background: rgba(22, 163, 74, 0.22);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.38);
+}
+html.dark-mode .admin-online-icon-btn {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+html.dark-mode .admin-online-icon-btn:hover {
+  background: #334155;
+}
+html.dark-mode .admin-online-subbar {
+  border-bottom-color: #334155;
+  color: #94a3b8;
+}
+html.dark-mode .admin-online-search {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f8fafc;
+}
+html.dark-mode .admin-online-item {
+  background: #0f172a;
+  border-color: #334155;
+}
+html.dark-mode .admin-online-item:hover {
+  background: #162032;
+  border-color: #475569;
+}
+html.dark-mode .admin-online-status-dot {
+  border-color: #0f172a;
+}
+html.dark-mode .admin-online-email,
+html.dark-mode .admin-online-meta {
+  color: #94a3b8;
+}
+html.dark-mode .admin-online-app-tag {
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+html.dark-mode .admin-online-tag.self {
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+}
+html.dark-mode .admin-online-tag.admin {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+html.dark-mode .admin-online-time {
+  color: #4ade80;
+}
+html.dark-mode .admin-online-recent {
+  border-top-color: #334155;
+}
 </style>
 <script>
 (function () {
@@ -2896,7 +3250,8 @@ function buildUnits(jobs) {
       for (let y = x + 1; y < idxs.length; y++) {
         const j = idxs[y], b = jobs[j], cb = jobCoord(b);
         let same = false;
-        if (ca && cb) same = haversine(ca, cb) <= 0.1;
+        if (String(a.access || '').trim()) same = true;
+        else if (ca && cb) same = haversine(ca, cb) <= 0.1;
         else { const na = normAddr(a.address), nb = normAddr(b.address); same = na.length > 12 && na === nb; }
         if (same) par[find(i)] = find(j);
       }
@@ -3603,8 +3958,59 @@ function maxJobsPerSlot() {
   const v = S && S.settings && S.settings.maxPerSlot != null ? Number(S.settings.maxPerSlot) : 2;
   return isFinite(v) && v >= 1 ? Math.round(v) : 2;
 }
+function normAccessKey(j) {
+  return String((j && j.access) || '').replace(/\s+/g, '').trim();
+}
+function jobIdentityKey(j) {
+  const acc = normAccessKey(j);
+  return acc ? ('acc:' + acc) : ('key:' + String((j && j.key) || ''));
+}
+function distinctJobCount(jobs) {
+  const seen = new Set();
+  (jobs || []).forEach(j => { if (j) seen.add(jobIdentityKey(j)); });
+  return seen.size;
+}
+function extractEntryJobs(item) {
+  if (!item) return [];
+  if (item.u && Array.isArray(item.u.jobs)) return item.u.jobs;
+  if (Array.isArray(item.jobs)) return item.jobs;
+  return [item];
+}
 function slotJobCount(cellArr) {
-  return (cellArr || []).reduce((sum, e) => sum + ((e && e.u && e.u.jobs) ? e.u.jobs.length : 1), 0);
+  const seen = new Set();
+  (cellArr || []).forEach(item => {
+    extractEntryJobs(item).forEach(j => { if (j) seen.add(jobIdentityKey(j)); });
+  });
+  return seen.size;
+}
+function slotJobCountWith(cellArr, unit) {
+  const seen = new Set();
+  (cellArr || []).forEach(item => {
+    extractEntryJobs(item).forEach(j => { if (j) seen.add(jobIdentityKey(j)); });
+  });
+  extractEntryJobs(unit).forEach(j => { if (j) seen.add(jobIdentityKey(j)); });
+  return seen.size;
+}
+function isSameAccessSlot(cellArr, unit) {
+  const existingAcc = new Set();
+  (cellArr || []).forEach(item => {
+    extractEntryJobs(item).forEach(j => { const a = normAccessKey(j); if (a) existingAcc.add(a); });
+  });
+  if (!existingAcc.size) return false;
+  const uJobs = extractEntryJobs(unit);
+  return uJobs.length > 0 && uJobs.every(j => { const a = normAccessKey(j); return a && existingAcc.has(a); });
+}
+function entriesShareSameAccess(aItem, bItem) {
+  const accs = new Set();
+  const all = extractEntryJobs(aItem).concat(extractEntryJobs(bItem));
+  if (!all.length) return false;
+  for (const j of all) {
+    const a = normAccessKey(j);
+    if (!a) return false;
+    accs.add(a);
+    if (accs.size > 1) return false;
+  }
+  return accs.size === 1;
 }
 function slotLeadCheck(date, slotNum) {
   const needMin = autoLeadMinutes();
@@ -3631,16 +4037,17 @@ function crosses(t, u) { if (!avoidCross(t)) return false; const a = riverBank(t
 function techCost(t, items) { // items: [{u, slot, fixed}]
   if (!items.length) return 0;
   if (t.locked && items.some(i => !i.fixed)) return Infinity; // ช่างที่ล็อกไว้ ไม่รับงานเพิ่มอัตโนมัติ
-  if (items.length > S.settings.maxHouses && items.some(i => !i.fixed)) return Infinity;
+  const techDistinctJobs = distinctJobCount(items.flatMap(it => extractEntryJobs(it)));
+  if (techDistinctJobs > S.settings.maxHouses && items.some(i => !i.fixed)) return Infinity;
   const maxSlot = maxJobsPerSlot();
-  const slotUnits = {}, slotJobs = {}, slotHasAuto = {};
+  const slotItems = {}, slotHasAuto = {};
   for (const it of items) {
-    slotUnits[it.slot] = (slotUnits[it.slot] || 0) + 1;
-    slotJobs[it.slot] = (slotJobs[it.slot] || 0) + ((it.u && it.u.jobs) ? it.u.jobs.length : 1);
+    (slotItems[it.slot] = slotItems[it.slot] || []).push(it);
     if (!it.fixed) slotHasAuto[it.slot] = true;
   }
   for (const sl in slotHasAuto) {
-    if (slotUnits[sl] > 1 || slotJobs[sl] > maxSlot) return Infinity;
+    const slDistinct = slotJobCount(slotItems[sl]);
+    if (slDistinct > 1 || slDistinct > maxSlot) return Infinity;
   }
   const L = items.slice().sort((a, b) => (a.u.start - b.u.start) || (a.slot - b.slot));
   let cost = 0;
@@ -3655,7 +4062,7 @@ function techCost(t, items) { // items: [{u, slot, fixed}]
   for (const it of L) { if (it.fixed || it.slot === 1 || it === L[0]) continue; let zd = zoneDist(t, it.u); if (F0 && it.u.coord) zd = zd == null ? haversine(F0.u.coord, it.u.coord) : Math.min(zd, haversine(F0.u.coord, it.u.coord)); if (zd != null) { if (zd > S.settings.maxZone) return Infinity; cost += zd * 0.5; } }
   for (let i = 1; i < L.length; i++) {
     const A = L[i - 1], B = L[i];
-    if (A.slot === B.slot && (!(A.fixed && B.fixed) || !(A.double || B.double))) return Infinity;
+    if (A.slot === B.slot && !entriesShareSameAccess(A, B) && (!(A.fixed && B.fixed) || !(A.double || B.double))) return Infinity;
     if (!(A.fixed && B.fixed)) {
       const p = pairInfo(A.u, B.u);
       if (p.d != null) { const hopKm = (p.real && p.roadKm != null) ? p.roadKm : p.d; if (p.ok === false || hopKm > S.settings.maxHop) return Infinity; cost += hopKm * 3 + 0.2 * hopKm * hopKm + Math.max(0, hopKm - S.settings.prefHop) * 15; } else cost += 12;
@@ -3841,14 +4248,17 @@ function analyze(date) {
   techs.forEach(t => {
     const L = []; SLOTS.forEach(s => cells[t.id][s.n].forEach(e => L.push(e)));
     L.sort((x, y) => (x.u.start - y.u.start) || (x.slot - y.slot));
-    perTech[t.id] = { list: L, count: L.reduce((s, e) => s + e.u.jobs.length, 0), units: L.length };
-    SLOTS.forEach(s => { const c = cells[t.id][s.n]; const sjc = slotJobCount(c); const maxSlot = maxJobsPerSlot(); if (c.length > 1 && !c.every(e => e.double)) c.forEach(e => bump(e, 'risk', 'มีหลายงานในช่องเดียวกันโดยไม่ได้อนุมัติ Double-Up')); if (c.length > 1) c.forEach(e => bump(e, 'warn', 'Double-Up: ระยะใน Slot เดียวกัน')); if (sjc > maxSlot) c.forEach(e => bump(e, 'risk', 'Slot นี้มี ' + sjc + ' งาน เกินเกณฑ์สูงสุด ' + maxSlot + ' งานต่อ Slot (บังคับเบิ้ลเอง)')); });
+    const rawCount = L.reduce((s, e) => s + e.u.jobs.length, 0);
+    const distinctCount = distinctJobCount(L.flatMap(e => e.u.jobs));
+    perTech[t.id] = { list: L, count: distinctCount, units: distinctCount, rawCount };
+    SLOTS.forEach(s => { const c = cells[t.id][s.n]; const sjc = slotJobCount(c); const maxSlot = maxJobsPerSlot(); if (sjc <= 1) { c.forEach(e => { e.double = false; }); return; } if (c.length > 1 && !c.every(e => e.double)) c.forEach(e => bump(e, 'risk', 'มีหลายงานในช่องเดียวกันโดยไม่ได้อนุมัติ Double-Up')); if (c.length > 1) c.forEach(e => bump(e, 'warn', 'Double-Up: ระยะใน Slot เดียวกัน')); if (sjc > maxSlot) c.forEach(e => bump(e, 'risk', 'Slot นี้มี ' + sjc + ' งาน เกินเกณฑ์สูงสุด ' + maxSlot + ' งานต่อ Slot (บังคับเบิ้ลเอง)')); });
     for (let i = 1; i < L.length; i++) {
       const A = L[i - 1], B = L[i], p = pairInfo(A.u, B.u);
       const row = { tech: t, from: A, to: B, d: p.d, roadKm: p.roadKm, roadMin: p.roadMin, real: p.real, source: p.source, polyline: p.polyline, gap: p.gap, tm: p.tm, need: p.need, ok: p.ok, same: A.slot === B.slot };
       pairs.push(row); B.prev = { d: p.d, roadKm: p.roadKm, roadMin: p.roadMin, real: p.real, source: p.source, polyline: p.polyline, fromSlot: A.slot, same: A.slot === B.slot };
       if (p.d == null) { bump(A, 'warn', 'ไม่สามารถคำนวณระยะทางได้ (พิกัดไม่ครบ)'); bump(B, 'warn', 'ไม่สามารถคำนวณระยะทางได้ (พิกัดไม่ครบ)'); continue; }
       if (A.slot === B.slot) {
+        if (entriesShareSameAccess(A, B)) continue;
         const effDist = p.real && p.roadKm != null ? p.roadKm : p.d;
         if (effDist > S.settings.doubleKm) {
           const m = 'Double-Up ห่างกัน ' + effDist.toFixed(1) + (p.real ? ' กม. (ถนนจริง)' : ' กม. (เส้นตรง)') + ' เกินเกณฑ์ ' + S.settings.doubleKm + ' กม.';
@@ -3923,7 +4333,7 @@ function analyze(date) {
     if (u.coord && lead.ok) {
       const cand = [];
       const dk = S.settings.doubleKm;
-      if ((S.settings.doubleSlots || []).includes(u.slot)) techs.forEach(t => { if (off[t.id] || perTech[t.id].units >= S.settings.maxHouses) return; const cell = cells[t.id][u.slot] || []; const curSlotJobs = slotJobCount(cell); if (cell.length >= maxSlot || curSlotJobs >= maxSlot || (curSlotJobs + u.jobs.length) > maxSlot) return; const gaps = SLOTS.filter(sl => sl.n !== u.slot && !(cells[t.id][sl.n] || []).length && sl.n > 1 && perTech[t.id].list.some(x => x.slot > sl.n) ).map(sl => sl.n); cell.forEach(e => { if (e.u.coord && !e.double) { const d = haversine(u.coord, e.u.coord); if (d <= dk) cand.push({ t, e, d, gaps }); } }); });
+      if ((S.settings.doubleSlots || []).includes(u.slot)) techs.forEach(t => { if (off[t.id] || perTech[t.id].units >= S.settings.maxHouses) return; const cell = cells[t.id][u.slot] || []; const curSlotJobs = slotJobCount(cell); const nextSlotJobs = slotJobCountWith(cell, u); if ((curSlotJobs >= maxSlot && nextSlotJobs > curSlotJobs) || nextSlotJobs > maxSlot) return; const gaps = SLOTS.filter(sl => sl.n !== u.slot && !(cells[t.id][sl.n] || []).length && sl.n > 1 && perTech[t.id].list.some(x => x.slot > sl.n) ).map(sl => sl.n); cell.forEach(e => { if (e.u.coord && !e.double) { const d = haversine(u.coord, e.u.coord); if (d <= dk) cand.push({ t, e, d, gaps }); } }); });
       cand.sort((a, b) => ((b.gaps.length > 0) - (a.gaps.length > 0)) || (a.d - b.d)).slice(0, 3).forEach(c => {
         const du = { u, tech: c.t, with: c.e.u, d: c.d, gaps: c.gaps, level: 'อยู่ในเกณฑ์ (≤' + dk + ' กม.)' + (c.gaps.length ? ' · ช่างยังว่าง S' + c.gaps.join(',S') : '') + (perTech[c.t.id].units >= S.settings.maxHouses ? ' · ช่างมีงานครบ ' + S.settings.maxHouses + ' หลังแล้ว (ถ้าเลือกจะเกิน)' : '') };
         doubleUps.push(du); u.options.push(du);
@@ -3983,14 +4393,16 @@ function assignUnit(date, key, techId, slot, opts) {
   const a = analyze(date);
   const occ = a.cells[techId][slot].filter(e => e.u.key !== u.key);
   const occJobs = slotJobCount(occ);
-  const totalJobs = occJobs + u.jobs.length;
+  const totalJobs = slotJobCountWith(occ, u);
+  const sameAccessOnly = occ.length > 0 && isSameAccessSlot(occ, u);
+  const isDouble = totalJobs > 1;
   const maxSlot = maxJobsPerSlot();
-  if (occ.length && (occ.length >= maxSlot || totalJobs > maxSlot) && !opts.forceDouble) return { needForceDouble: true, occ, occJobs, totalJobs, maxSlot };
-  if (occ.length && !opts.double) return { needDouble: true, occ, occJobs, totalJobs, maxSlot };
+  if (!sameAccessOnly && occ.length && totalJobs > maxSlot && !opts.forceDouble) return { needForceDouble: true, occ, occJobs, totalJobs, maxSlot };
+  if (!sameAccessOnly && occ.length && isDouble && !opts.double) return { needDouble: true, occ, occJobs, totalJobs, maxSlot };
   pushUndo(date, 'จัดงาน ' + u.jobs[0].access);
-  u.jobs.forEach(j => { plan.assign[j.key] = { tech: techId, slot, manual: true, double: !!(occ.length || opts.double), forceDouble: !!opts.forceDouble }; delete plan.removed[j.key]; delete plan.proposal[j.key]; });
-  occ.forEach(e => e.u.jobs.forEach(j => { if (plan.assign[j.key]) plan.assign[j.key].double = true; }));
-  logPlan(date, 'ผู้ใช้จัด ' + u.jobs.map(j => j.access).join(',') + ' → ' + t.name + ' Slot ' + slot + (opts.forceDouble ? ' (บังคับเบิ้ลเกิน ' + maxSlot + ' งาน: รวม ' + totalJobs + ' งาน)' : occ.length ? ' (Double-Up)' : ''));
+  u.jobs.forEach(j => { plan.assign[j.key] = { tech: techId, slot, manual: true, double: !!(isDouble && (occ.length || opts.double)), forceDouble: !!(isDouble && opts.forceDouble) }; delete plan.removed[j.key]; delete plan.proposal[j.key]; });
+  if (isDouble) occ.forEach(e => e.u.jobs.forEach(j => { if (plan.assign[j.key]) plan.assign[j.key].double = true; }));
+  logPlan(date, 'ผู้ใช้จัด ' + u.jobs.map(j => j.access).join(',') + ' → ' + t.name + ' Slot ' + slot + (sameAccessOnly ? ' (เลข Access ซ้ำนับเป็น 1 งาน)' : (opts.forceDouble && isDouble) ? ' (บังคับเบิ้ลเกิน ' + maxSlot + ' งาน: รวม ' + totalJobs + ' งาน)' : isDouble ? ' (Double-Up)' : ''));
   markEdited(date); return { ok: true };
 }
 function clearTech(date, techId) { // ล้างแพลนของช่างรายคน: นำงานที่ไม่ได้ล็อกของช่างคนนี้ออก (งานที่ล็อกไว้จะคงอยู่)
@@ -4247,10 +4659,17 @@ function applyPlanned(up, seen, ts) {
     const plan = ensurePlan(j.date);
     if (isFrozen(plan)) { rep.frozen++; return; }
     j.lockedTech = t.id; delete plan.removed[key]; delete plan.proposal[key];
-    const slotKey = j.date + '|' + t.id + '|' + sl; const bundleKey = (j.address || '') + '|' + (j.timeStr || '');
-    const already = placed[slotKey]; const dbl = already && already !== bundleKey;
-    if (!already) placed[slotKey] = bundleKey;
-    plan.assign[key] = { tech: t.id, slot: sl, manual: true, locked: true, double: !!dbl }; if (dbl) rep.double++;
+    const slotKey = j.date + '|' + t.id + '|' + sl;
+    const accKey = jobIdentityKey(j);
+    if (!placed[slotKey]) placed[slotKey] = { accs: new Set(), keys: [] };
+    const slotRec = placed[slotKey];
+    const isNewAcc = !slotRec.accs.has(accKey);
+    slotRec.accs.add(accKey);
+    slotRec.keys.push(key);
+    const dbl = slotRec.accs.size > 1;
+    // same Access Number in same slot is 1 job, not Double-Up
+    if (dbl) slotRec.keys.forEach(pk => { if (plan.assign[pk]) plan.assign[pk].double = true; });
+    plan.assign[key] = { tech: t.id, slot: sl, manual: true, locked: true, double: !!dbl }; if (dbl && isNewAcc) rep.double++;
     rep.locked++; rep.dates.add(j.date);
   });
   rep.dates.forEach(d => logPlan(d, 'นำเข้าไฟล์แพลนเดิม ' + up.file + ': ล็อกงานตามชื่อช่าง (Field Engineer)'));
@@ -4647,7 +5066,7 @@ function tableHtml(a) {
       }
       const curSlotJobs = slotJobCount(es);
       const maxSlot = maxJobsPerSlot();
-      const slotAtMax = es.length >= maxSlot || curSlotJobs >= maxSlot;
+      const slotAtMax = curSlotJobs >= maxSlot;
       const dblBtnHtml = (S.settings.doubleSlots || []).includes(s.n)
         ? (slotAtMax
             ? '<button class="btn tiny dblbtn dblbtn-force" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="Slot นี้มีครบ ' + curSlotJobs + '/' + maxSlot + ' งานแล้ว (ระบบไม่แนะนำเบิ้ลเพิ่มอัตโนมัติ) — กดหากต้องการบังคับเบิ้ลเอง">🔒 ครบ ' + maxSlot + ' งาน · บังคับเบิ้ล</button>'
@@ -4663,7 +5082,8 @@ function tableHtml(a) {
           : '<br><small class="muted" title="เส้นทางรวมเส้นตรง: ' + rk.directKm.toFixed(1) + ' กม.">' + rk.directKm.toFixed(1) + ' กม.</small>')
       : '';
     const statusPillHtml = off ? pill('off', 'หยุด', '■') : (isFull ? pill('full', isOver ? 'ครบ ' + goal + ' (' + jobCount + ')' : 'ครบ ' + goal + ' งาน', '✓') : pill('ok', 'ทำงาน', '✓'));
-    const countHtml = off ? '-' : '<span class="job-quota' + (isFull ? ' is-full' : '') + '">' + jobCount + '<small class="muted">/' + goal + '</small></span>' + (pt.units !== jobCount ? '<br><small>(' + pt.units + ' จุด)</small>' : '') + rkHtml;
+    const rawTip = (pt && pt.rawCount > jobCount) ? ' title="' + jobCount + ' งาน (' + pt.rawCount + ' ใบงาน — เลข Access ซ้ำนับเป็น 1 งาน)"' : '';
+    const countHtml = off ? '-' : '<span class="job-quota' + (isFull ? ' is-full' : '') + '"' + rawTip + '>' + jobCount + '<small class="muted">/' + goal + '</small></span>' + (pt.rawCount > jobCount ? '<br><small class="muted" title="เลข Access Number ซ้ำนับเป็น 1 งาน">(' + pt.rawCount + ' ใบงาน)</small>' : '') + rkHtml;
     const homeTitle = 'ประจำ: ' + (tc.homeZone || tc.zone) + (techHomeCoord(tc) ? ' (คำนวณระยะงานแรกจากพิกัดบ้านช่าง)' : '');
     t += '<td class="zone c-zone">' + (off ? '<div class="zone-home" title="' + h(tc.homeZone || tc.zone) + '">' + h(tc.homeZone || tc.zone) + '</div>' : '<div class="zone-home" title="' + h(homeTitle) + '">' + h(tc.homeZone || tc.zone) + (techHomeCoord(tc) ? ' 📍' : '') + '</div><label class="small muted">งานแรก<select data-chg="startPick" data-t="' + tc.id + '" aria-label="เลือกเขตงานแรกของ ' + h(tc.name) + '"><option value="">ใช้เขตประจำ</option>' + pickChoices(a.date, tc, distCounts).map(c => '<option value="' + h(c.d) + '"' + (tc.picked && tc.zone === c.d ? ' selected' : '') + '>' + h(c.d) + ' (' + c.n + ' งาน' + (c.km != null ? ', ห่างเขตประจำ ~' + c.km.toFixed(0) + ' กม.' : '') + ')</option>').join('') + '</select></label>') + '</td><td class="c-stat">' + statusPillHtml + '</td><td class="num c-cnt">' + countHtml + '</td><td class="c-chk">' + (off ? '-' : risk ? pill('risk', 'เสี่ยง ' + risk, '✖') + (warn ? ' ' + pill('warn', warn, '⚠') : '') : warn ? pill('warn', 'รอตรวจ ' + warn, '⚠') : jobCount ? pill('ok', 'ผ่าน', '✓') : '<span class="muted">ว่าง</span>') + '</td></tr>';
   });
@@ -6773,10 +7193,10 @@ function dblSuggestModal(techId, slot, forceUnlocked) {
 
   const maxSlot = maxJobsPerSlot();
   const curSlotJobs = slotJobCount(cell);
-  const atMax = cell.length >= maxSlot || curSlotJobs >= maxSlot;
+  const atMax = curSlotJobs >= maxSlot;
   const lead = slotLeadCheck(d, slot);
   const allNearby = refs.length ? a.unassigned.filter(u => u.slot === slot && u.coord && refs.some(e => haversine(u.coord, e.u.coord) <= dk)) : [];
-  const normalCands = allNearby.filter(u => (curSlotJobs + u.jobs.length) <= maxSlot);
+  const normalCands = allNearby.filter(u => slotJobCountWith(cell, u) <= maxSlot);
   const overCapCount = allNearby.length - normalCands.length;
   if ((atMax || !lead.ok) && !forceUnlocked) {
     const warns = [];
@@ -8794,7 +9214,10 @@ function initPresenceTracker() {
     }
     const badge = document.getElementById("onlineBadge");
     if (badge) {
-      badge.title = "มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ " + finalCount + " คน";
+      const isAdm = Boolean(window.__authUser && window.__authUser.isAdmin === true);
+      badge.title = isAdm
+        ? ("มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ " + finalCount + " คน · คลิกดูรายชื่อผู้ใช้ออนไลน์")
+        : ("มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ " + finalCount + " คน");
     }
   }
 
@@ -9254,7 +9677,7 @@ init();
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { doc, getDoc, getDocFromServer, getFirestore, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { collection, doc, getDoc, getDocFromServer, getFirestore, limit, onSnapshot, query, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'nuk.cs57@gmail.com';
 let auth = null;
@@ -9491,12 +9914,16 @@ async function handleLogout() {
       if (typeof window.logUserActivityToGoogleSheet === 'function') {
         window.logUserActivityToGoogleSheet('ออกจากระบบ (Logout)', 'ผู้ใช้ออกจากระบบ: ' + u.displayName + ' (' + u.email + ')', { force: true, immediate: true });
       }
+      await markPresenceOffline();
       await recordActivityLog('ออกจากระบบ (Logout)', 'ผู้ใช้ออกจากระบบ: ' + u.displayName + ' (' + u.email + ')', true);
     } catch {}
   }
+  stopPresenceHeartbeat();
+  closeAdminOnlineModal();
   loggedInUidThisTab = null;
   currentAuthUser = null;
   window.__authUser = null;
+  syncAdminOnlineTrigger();
   if (auth) await signOut(auth);
 }
 
@@ -9505,6 +9932,460 @@ function wireLoginButton() {
   if (btn && !btn.dataset.bound) {
     btn.dataset.bound = '1';
     btn.addEventListener('click', () => { void handleGoogleLogin(); });
+  }
+}
+
+/* ===== Live Online Presence & Admin-Only Online Users Viewer ===== */
+const PRESENCE_HEARTBEAT_MS = 60000;
+const PRESENCE_ONLINE_WINDOW_MS = 150000;
+const PRESENCE_RECENT_WINDOW_MS = 30 * 60 * 1000;
+let presenceTimer = null;
+let lastPresenceWriteAt = 0;
+let currentPresenceAppLabel = 'โปรแกรมจัดแพลนช่าง';
+let presenceEventsBound = false;
+let adminOnlineUnsub = null;
+let adminOnlineTickTimer = null;
+let adminOnlineDocs = [];
+let adminOnlineSearchText = '';
+let adminOnlineBadgeBound = false;
+
+function getCurrentActiveAppLabel() {
+  try {
+    const activeBtn = document.querySelector('#hubBar .hub-btn.active');
+    if (activeBtn && activeBtn.textContent) {
+      const txt = sanitizeStr(activeBtn.textContent, 80);
+      if (txt) return txt;
+    }
+  } catch {}
+  return sanitizeStr(currentPresenceAppLabel || 'โปรแกรมจัดแพลนช่าง', 80) || 'โปรแกรมจัดแพลนช่าง';
+}
+
+async function writeOnlinePresence(onlineFlag, force) {
+  const u = currentAuthUser;
+  const fbUser = auth && auth.currentUser;
+  if (!db || !u || !fbUser || !fbUser.emailVerified) return;
+  const now = Date.now();
+  if (!force && onlineFlag && now - lastPresenceWriteAt < 10000) return;
+  lastPresenceWriteAt = now;
+  const path = 'onlinePresence/' + u.uid;
+  const meta = getClientMeta();
+  const payload = {
+    uid: u.uid,
+    displayName: sanitizeStr(u.displayName, 120) || 'Google User',
+    email: sanitizeStr(u.email, 200),
+    online: Boolean(onlineFlag),
+    activeApp: getCurrentActiveAppLabel(),
+    os: meta.os,
+    browser: meta.browser,
+    lastSeenAt: serverTimestamp()
+  };
+  if (u.photoURL) payload.photoURL = u.photoURL;
+  try {
+    await setDoc(doc(db, 'onlinePresence', u.uid), payload);
+  } catch (error) {
+    try { handleFirestoreError(error, 'write', path); } catch {}
+  }
+}
+
+async function markPresenceOffline() {
+  await writeOnlinePresence(false, true);
+}
+
+function stopPresenceHeartbeat() {
+  if (presenceTimer) {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
+  }
+}
+
+function startPresenceHeartbeat() {
+  stopPresenceHeartbeat();
+  lastPresenceWriteAt = 0;
+  void writeOnlinePresence(true, true);
+  presenceTimer = setInterval(() => {
+    if (!document.hidden && currentAuthUser) {
+      void writeOnlinePresence(true, false);
+    }
+  }, PRESENCE_HEARTBEAT_MS);
+  if (!presenceEventsBound) {
+    presenceEventsBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentAuthUser && Date.now() - lastPresenceWriteAt >= 25000) {
+        void writeOnlinePresence(true, false);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (currentAuthUser) {
+        void writeOnlinePresence(false, true);
+      }
+    });
+  }
+}
+
+window.__updateOnlinePresenceApp = function (appLabel) {
+  const clean = sanitizeStr(appLabel, 80);
+  if (clean) currentPresenceAppLabel = clean;
+  if (currentAuthUser && db) {
+    void writeOnlinePresence(true, true);
+  }
+};
+
+async function verifyAdminGrant(user, info) {
+  if (!db || !user || !user.emailVerified || info.isAdmin) return;
+  try {
+    const snap = await getDoc(doc(db, 'admins', user.uid));
+    if (snap.exists() && currentAuthUser && currentAuthUser.uid === user.uid) {
+      currentAuthUser.isAdmin = true;
+      window.__authUser = currentAuthUser;
+      syncAdminOnlineTrigger();
+    }
+  } catch {}
+}
+
+function formatRelativeThaiTime(tsMs, nowMs) {
+  if (!tsMs) return 'ออนไลน์ตอนนี้';
+  const diffSec = Math.max(0, Math.floor((nowMs - tsMs) / 1000));
+  if (diffSec < 15) return 'ออนไลน์ตอนนี้';
+  if (diffSec < 60) return diffSec + ' วิที่แล้ว';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return diffMin + ' นาทีที่แล้ว';
+  const diffHr = Math.floor(diffMin / 60);
+  return diffHr + ' ชม. ที่แล้ว';
+}
+
+function buildPresenceUserCard(rec, isOnline, nowMs) {
+  const item = document.createElement('div');
+  item.className = 'admin-online-item' + (isOnline ? '' : ' is-offline');
+
+  const avWrap = document.createElement('div');
+  avWrap.className = 'admin-online-avatar-wrap';
+  const photo = safeAvatarUrl(rec.photoURL);
+  if (photo) {
+    const img = document.createElement('img');
+    img.className = 'admin-online-avatar';
+    img.src = photo;
+    img.alt = rec.displayName || rec.email || 'User';
+    img.referrerPolicy = 'no-referrer';
+    avWrap.appendChild(img);
+  } else {
+    const fb = document.createElement('div');
+    fb.className = 'admin-online-avatar-fb';
+    fb.textContent = (rec.displayName || rec.email || 'U').slice(0, 1).toUpperCase();
+    avWrap.appendChild(fb);
+  }
+  const dot = document.createElement('span');
+  dot.className = 'admin-online-status-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  avWrap.appendChild(dot);
+
+  const info = document.createElement('div');
+  info.className = 'admin-online-info';
+
+  const nameRow = document.createElement('div');
+  nameRow.className = 'admin-online-name-row';
+  const nameEl = document.createElement('span');
+  nameEl.className = 'admin-online-name';
+  nameEl.textContent = rec.displayName || rec.email || 'ผู้ใช้งาน';
+  nameRow.appendChild(nameEl);
+
+  if (currentAuthUser && rec.uid === currentAuthUser.uid) {
+    const selfTag = document.createElement('span');
+    selfTag.className = 'admin-online-tag self';
+    selfTag.textContent = 'คุณ';
+    nameRow.appendChild(selfTag);
+  }
+  if (String(rec.email || '').toLowerCase() === ADMIN_EMAIL) {
+    const admTag = document.createElement('span');
+    admTag.className = 'admin-online-tag admin';
+    admTag.textContent = 'แอดมิน';
+    nameRow.appendChild(admTag);
+  }
+
+  const emailEl = document.createElement('div');
+  emailEl.className = 'admin-online-email';
+  emailEl.textContent = rec.email || '-';
+
+  const metaEl = document.createElement('div');
+  metaEl.className = 'admin-online-meta';
+  if (rec.activeApp) {
+    const appTag = document.createElement('span');
+    appTag.className = 'admin-online-app-tag';
+    appTag.textContent = rec.activeApp;
+    metaEl.appendChild(appTag);
+  }
+  const devParts = [rec.os, rec.browser].filter(v => v && v !== 'Unknown');
+  if (devParts.length) {
+    const devEl = document.createElement('span');
+    devEl.textContent = devParts.join(' · ');
+    metaEl.appendChild(devEl);
+  }
+
+  info.append(nameRow, emailEl, metaEl);
+
+  const timeEl = document.createElement('div');
+  timeEl.className = 'admin-online-time';
+  timeEl.textContent = isOnline
+    ? formatRelativeThaiTime(rec.lastSeenMs, nowMs)
+    : ('ออฟไลน์ · ' + formatRelativeThaiTime(rec.lastSeenMs, nowMs));
+
+  item.append(avWrap, info, timeEl);
+  return item;
+}
+
+function renderAdminOnlineModalBody() {
+  const bodyEl = document.getElementById('adminOnlineBody');
+  const countEl = document.getElementById('adminOnlineCountPill');
+  if (!bodyEl) return;
+
+  const nowMs = Date.now();
+  const q = adminOnlineSearchText.trim().toLowerCase();
+  const onlineList = [];
+  const recentOfflineList = [];
+
+  for (const rec of adminOnlineDocs) {
+    if (q) {
+      const hay = ((rec.displayName || '') + ' ' + (rec.email || '') + ' ' + (rec.activeApp || '') + ' ' + (rec.os || '') + ' ' + (rec.browser || '')).toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    const ageMs = rec.lastSeenMs ? (nowMs - rec.lastSeenMs) : 0;
+    const isSelf = Boolean(currentAuthUser && rec.uid === currentAuthUser.uid);
+    const isOnline = Boolean(rec.online && (rec.pending || ageMs <= PRESENCE_ONLINE_WINDOW_MS || (isSelf && ageMs <= PRESENCE_ONLINE_WINDOW_MS)));
+    if (isOnline) {
+      onlineList.push(rec);
+    } else if (rec.lastSeenMs && ageMs <= PRESENCE_RECENT_WINDOW_MS) {
+      recentOfflineList.push(rec);
+    }
+  }
+
+  onlineList.sort((a, b) => {
+    const aSelf = currentAuthUser && a.uid === currentAuthUser.uid ? 1 : 0;
+    const bSelf = currentAuthUser && b.uid === currentAuthUser.uid ? 1 : 0;
+    if (aSelf !== bSelf) return bSelf - aSelf;
+    return (b.lastSeenMs || 0) - (a.lastSeenMs || 0);
+  });
+  recentOfflineList.sort((a, b) => (b.lastSeenMs || 0) - (a.lastSeenMs || 0));
+
+  if (countEl) {
+    countEl.textContent = onlineList.length + ' คน';
+  }
+
+  bodyEl.replaceChildren();
+  if (!onlineList.length) {
+    const empty = document.createElement('div');
+    empty.className = 'admin-online-empty';
+    empty.textContent = q ? 'ไม่พบผู้ใช้ออนไลน์ที่ตรงกับคำค้นหา' : 'ยังไม่พบผู้ใช้งานที่กำลังออนไลน์ในขณะนี้';
+    bodyEl.appendChild(empty);
+  } else {
+    onlineList.forEach(rec => bodyEl.appendChild(buildPresenceUserCard(rec, true, nowMs)));
+  }
+
+  if (recentOfflineList.length) {
+    const details = document.createElement('details');
+    details.className = 'admin-online-recent';
+    const summary = document.createElement('summary');
+    summary.textContent = 'เพิ่งออฟไลน์ล่าสุด (ภายใน 30 นาที) · ' + recentOfflineList.length + ' คน';
+    details.appendChild(summary);
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '8px';
+    recentOfflineList.forEach(rec => wrap.appendChild(buildPresenceUserCard(rec, false, nowMs)));
+    details.appendChild(wrap);
+    bodyEl.appendChild(details);
+  }
+}
+
+function closeAdminOnlineModal() {
+  if (adminOnlineUnsub) {
+    try { adminOnlineUnsub(); } catch {}
+    adminOnlineUnsub = null;
+  }
+  if (adminOnlineTickTimer) {
+    clearInterval(adminOnlineTickTimer);
+    adminOnlineTickTimer = null;
+  }
+  adminOnlineSearchText = '';
+  const el = document.getElementById('adminOnlineModal');
+  if (el) el.remove();
+}
+
+function subscribeAdminOnlineModal() {
+  if (!db || !currentAuthUser || !currentAuthUser.isAdmin) return;
+  if (adminOnlineUnsub) {
+    try { adminOnlineUnsub(); } catch {}
+    adminOnlineUnsub = null;
+  }
+  const q = query(collection(db, 'onlinePresence'), limit(100));
+  adminOnlineUnsub = onSnapshot(q, (snap) => {
+    const list = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      let lastSeenMs = 0;
+      if (d.lastSeenAt && typeof d.lastSeenAt.toMillis === 'function') {
+        lastSeenMs = d.lastSeenAt.toMillis();
+      } else if (docSnap.metadata && docSnap.metadata.hasPendingWrites) {
+        lastSeenMs = Date.now();
+      }
+      list.push({
+        uid: d.uid || docSnap.id,
+        displayName: d.displayName || '',
+        email: d.email || '',
+        photoURL: d.photoURL || '',
+        online: Boolean(d.online),
+        activeApp: d.activeApp || '',
+        os: d.os || '',
+        browser: d.browser || '',
+        lastSeenMs,
+        pending: Boolean(docSnap.metadata && docSnap.metadata.hasPendingWrites)
+      });
+    });
+    adminOnlineDocs = list;
+    renderAdminOnlineModalBody();
+  }, (error) => {
+    const bodyEl = document.getElementById('adminOnlineBody');
+    if (bodyEl) {
+      bodyEl.replaceChildren();
+      const errDiv = document.createElement('div');
+      errDiv.className = 'admin-online-empty';
+      errDiv.textContent = 'ไม่สามารถโหลดรายชื่อผู้ใช้ออนไลน์ได้ (ตรวจสอบสิทธิ์ผู้ดูแลระบบ)';
+      bodyEl.appendChild(errDiv);
+    }
+    try { handleFirestoreError(error, 'list', 'onlinePresence'); } catch {}
+  });
+}
+
+function openAdminOnlineModal() {
+  if (!currentAuthUser || !currentAuthUser.isAdmin || !db) return;
+  closeAdminOnlineModal();
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'adminOnlineModal';
+  backdrop.className = 'admin-online-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'adminOnlineModalTitle');
+
+  const dialog = document.createElement('div');
+  dialog.className = 'admin-online-dialog';
+
+  const head = document.createElement('div');
+  head.className = 'admin-online-head';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'admin-online-title-wrap';
+  const liveDot = document.createElement('span');
+  liveDot.className = 'online-dot';
+  liveDot.setAttribute('aria-hidden', 'true');
+  const titleEl = document.createElement('h3');
+  titleEl.id = 'adminOnlineModalTitle';
+  titleEl.className = 'admin-online-title';
+  titleEl.textContent = 'ผู้ใช้งานที่กำลังออนไลน์';
+  const countPill = document.createElement('span');
+  countPill.id = 'adminOnlineCountPill';
+  countPill.className = 'admin-online-count-pill';
+  countPill.textContent = '...';
+  titleWrap.append(liveDot, titleEl, countPill);
+
+  const headActs = document.createElement('div');
+  headActs.className = 'admin-online-head-acts';
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'admin-online-icon-btn';
+  refreshBtn.textContent = '↻ รีเฟรช';
+  refreshBtn.addEventListener('click', () => {
+    void writeOnlinePresence(true, true);
+    renderAdminOnlineModalBody();
+  });
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'admin-online-icon-btn';
+  closeBtn.textContent = '✕ ปิด';
+  closeBtn.addEventListener('click', closeAdminOnlineModal);
+  headActs.append(refreshBtn, closeBtn);
+  head.append(titleWrap, headActs);
+
+  const subbar = document.createElement('div');
+  subbar.className = 'admin-online-subbar';
+  const subText = document.createElement('span');
+  subText.textContent = 'อัปเดตอัตโนมัติแบบเรียลไทม์ · เฉพาะผู้สร้าง/แอดมิน';
+  const searchIn = document.createElement('input');
+  searchIn.type = 'search';
+  searchIn.className = 'admin-online-search';
+  searchIn.placeholder = 'ค้นหาชื่อ / อีเมล / โปรแกรม...';
+  searchIn.addEventListener('input', (ev) => {
+    adminOnlineSearchText = ev.target.value || '';
+    renderAdminOnlineModalBody();
+  });
+  subbar.append(subText, searchIn);
+
+  const body = document.createElement('div');
+  body.id = 'adminOnlineBody';
+  body.className = 'admin-online-body';
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'admin-online-empty';
+  loadingDiv.textContent = 'กำลังโหลดรายชื่อผู้ใช้ออนไลน์...';
+  body.appendChild(loadingDiv);
+
+  dialog.append(head, subbar, body);
+  backdrop.appendChild(dialog);
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) closeAdminOnlineModal();
+  });
+  document.body.appendChild(backdrop);
+
+  void writeOnlinePresence(true, true);
+  subscribeAdminOnlineModal();
+  adminOnlineTickTimer = setInterval(renderAdminOnlineModalBody, 5000);
+}
+
+function syncAdminOnlineTrigger() {
+  const badge = document.getElementById('onlineBadge');
+  if (!badge) return;
+  const isAdm = Boolean(currentAuthUser && currentAuthUser.isAdmin === true);
+  const countNow = window._currentOnlineUsers || 1;
+
+  if (!adminOnlineBadgeBound) {
+    adminOnlineBadgeBound = true;
+    badge.addEventListener('click', () => {
+      if (currentAuthUser && currentAuthUser.isAdmin === true) {
+        openAdminOnlineModal();
+      }
+    });
+    badge.addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && currentAuthUser && currentAuthUser.isAdmin === true) {
+        ev.preventDefault();
+        openAdminOnlineModal();
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && document.getElementById('adminOnlineModal')) {
+        closeAdminOnlineModal();
+      }
+    });
+  }
+
+  const existingCaret = badge.querySelector('.online-admin-caret');
+  if (isAdm) {
+    badge.classList.add('is-admin-online-trigger');
+    badge.setAttribute('role', 'button');
+    badge.setAttribute('tabindex', '0');
+    badge.setAttribute('aria-haspopup', 'dialog');
+    badge.title = 'มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ ' + countNow + ' คน · คลิกดูรายชื่อผู้ใช้ออนไลน์';
+    if (!existingCaret) {
+      const caret = document.createElement('span');
+      caret.className = 'online-admin-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      caret.textContent = '▾';
+      badge.appendChild(caret);
+    }
+  } else {
+    badge.classList.remove('is-admin-online-trigger');
+    badge.setAttribute('role', 'status');
+    badge.removeAttribute('tabindex');
+    badge.removeAttribute('aria-haspopup');
+    badge.title = 'มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ ' + countNow + ' คน';
+    if (existingCaret) existingCaret.remove();
+    closeAdminOnlineModal();
   }
 }
 
@@ -9540,9 +10421,12 @@ async function bootFirebaseAuth() {
       clearTimeout(bootTimer);
       wireLoginButton();
       if (!user) {
+        stopPresenceHeartbeat();
+        closeAdminOnlineModal();
         currentAuthUser = null;
         window.__authUser = null;
         renderAuthUserSlot();
+        syncAdminOnlineTrigger();
         if (typeof window.__hubResetOnLogout === 'function') window.__hubResetOnLogout();
         setGateState('login');
         return;
@@ -9560,6 +10444,9 @@ async function bootFirebaseAuth() {
       window.__authUser = info;
       setGateState('unlocked');
       renderAuthUserSlot();
+      syncAdminOnlineTrigger();
+      void verifyAdminGrant(user, info);
+      startPresenceHeartbeat();
       if (typeof window.__hubOnAuthUnlocked === 'function') window.__hubOnAuthUnlocked();
       void syncUserProfile(user, info);
       if (loggedInUidThisTab !== info.uid) {
@@ -9760,6 +10647,9 @@ void bootFirebaseAuth();
     }
 
     document.title = app.title;
+    if (typeof window.__updateOnlinePresenceApp === 'function') {
+      window.__updateOnlinePresenceApp(app.label);
+    }
     try {
       sessionStorage.setItem('afpl_hub_app', appId);
       const nextHash = appId === 'plan' ? '' : '#app=' + appId;

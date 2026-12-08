@@ -125,6 +125,64 @@
         }
       },
       "required": ["uid"]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Live user online presence status visible strictly to verified admins/creators",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google account email"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Google profile photo URL"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the user session is currently online"
+        },
+        "activeApp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Currently open program label in the hub"
+        },
+        "os": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Client operating system"
+        },
+        "browser": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Client browser"
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest online heartbeat"
+        }
+      },
+      "required": ["uid", "displayName", "email", "online", "activeApp", "os", "browser", "lastSeenAt"]
     }
   },
   "firestore": {
@@ -139,6 +197,10 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Admin role directory (read-only from clients)"
+    },
+    "/onlinePresence/{uid}": {
+      "schema": { "$ref": "#/entities/OnlinePresence" },
+      "description": "Authenticated user online presence heartbeat (owner write, admin-only list)"
     }
   }
 }
