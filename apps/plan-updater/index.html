@@ -606,7 +606,25 @@
     table.data tbody tr:last-child td { border-bottom: 0; }
     table.data tbody tr:hover td { background-color: var(--surface-hover); }
 
-    #p3tbl tr.copied td {
+    #p3tbl .cpcol {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    #p3tbl thead .cpcol {
+      z-index: 3;
+      background-color: var(--surface-muted);
+    }
+
+    #p3tbl tbody tr:hover .cpcol {
+      background-color: var(--surface-hover);
+    }
+
+    #p3tbl tr.copied td,
+    #p3tbl tr.copied .cpcol {
       background-color: var(--copied-bg);
       color: var(--copied-text);
     }
@@ -1482,10 +1500,10 @@
         $$('p3nwSort').classList.toggle('primary', nwSort);
         const v = nwVis();
         $$('p3tbl').innerHTML = nw.length
-          ? '<thead><tr><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th><button type="button" class="btn small" data-p3nwsort="1" title="กดเพื่อเรียงตามชื่อทีม">③ ชื่อทีมที่ได้รับงาน ' + (nwSort ? '▲' : '⇅') + '</button></th><th>ไฟล์</th><th>ข้อควรตรวจ</th><th><button type="button" class="btn small primary" data-p3cpall="1">คัดลอกทั้งหมด (' + v.length + ')</button></th></tr></thead><tbody>' +
+          ? '<thead><tr><th class="cpcol"><button type="button" class="btn small primary" data-p3cpall="1">คัดลอกทั้งหมด (' + v.length + ')</button></th><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th><button type="button" class="btn small" data-p3nwsort="1" title="กดเพื่อเรียงตามชื่อทีม">③ ชื่อทีมที่ได้รับงาน ' + (nwSort ? '▲' : '⇅') + '</button></th><th>ไฟล์</th><th>ข้อควรตรวจ</th></tr></thead><tbody>' +
             (v.map((o, k) => {
               const x = o.x;
-              return '<tr data-i="' + o.i + '"><td>' + (k + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + (x.eng ? esc(x.eng) : '<span class="muted">—</span>') + '</td><td>' + (x.team ? esc(x.team) : '<span class="muted">—</span>') + '</td><td><span class="pill ' + (x.src === 'om' ? 'ok' : 'off') + '">' + (x.src === 'om' ? 'OM' : 'MA') + '</span></td><td>' + (x.warn.length ? '<span class="pill warn">⚠ ' + esc(x.warn.join(' · ')) + '</span>' : '') + (x.dupN > 1 ? ' <span class="pill warn">non ซ้ำ ' + x.dupN + ' ใบงาน</span>' : '') + '</td><td><button type="button" class="btn small" data-p3cp="' + o.i + '">คัดลอก</button></td></tr>';
+              return '<tr data-i="' + o.i + '"><td class="cpcol"><button type="button" class="btn small" data-p3cp="' + o.i + '">คัดลอก</button></td><td>' + (k + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + (x.eng ? esc(x.eng) : '<span class="muted">—</span>') + '</td><td>' + (x.team ? esc(x.team) : '<span class="muted">—</span>') + '</td><td><span class="pill ' + (x.src === 'om' ? 'ok' : 'off') + '">' + (x.src === 'om' ? 'OM' : 'MA') + '</span></td><td>' + (x.warn.length ? '<span class="pill warn">⚠ ' + esc(x.warn.join(' · ')) + '</span>' : '') + (x.dupN > 1 ? ' <span class="pill warn">non ซ้ำ ' + x.dupN + ' ใบงาน</span>' : '') + '</td></tr>';
             }).join('') || '<tr><td colspan="7" class="muted" style="padding:14px">ไม่มีงานของทีมที่เลือก</td></tr>') + '</tbody>'
           : '<tbody><tr><td class="muted" style="padding:14px">ไม่มีงานใหม่ — ทุก non ในไฟล์มีในแพลนแล้ว</td></tr></tbody>';
         $$('p3newn').textContent = nw.length ? '· ' + (v.length < nw.length ? v.length + ' จาก ' + nw.length : nw.length) + ' งาน' : '';

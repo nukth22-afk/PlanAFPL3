@@ -1465,8 +1465,17 @@
         return r || null;
       }
 
+      function repHeader(now) {
+        const d = now ? new Date(now) : new Date();
+        const mins = d.getHours() * 60 + d.getMinutes();
+        if (mins >= 16 * 60 + 1) d.setDate(d.getDate() + 1);
+        const p = n => String(n).padStart(2, '0');
+        return 'ข้อมูล ตกถัง Failed ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      }
+
       function repJobs() {
         const out = [];
+        const head = repHeader();
         let idx = null;
         repText.replace(/\r/g, '').split('\n').forEach(l => {
           if (!l.trim()) return;
@@ -1497,7 +1506,8 @@
             f.team
           ];
           if (hist) lines.push(hist);
-          out.push({ f, text: lines.join('\n'), hasCreate: !!create });
+          const body = lines.join('\n');
+          out.push({ f, body, text: head + '\n' + body, hasCreate: !!create });
         });
         return out;
       }
@@ -1514,7 +1524,7 @@
             ? 'ไฟล์ไม่มีคอลัมน์ Create Time (เลือกคอลัมน์ในข้อ 02 ได้)'
             : 'ไม่พบ Request No. / Access Number นี้ในไฟล์ หรือช่อง Create Time ของแถวนั้นว่าง';
         return (miss ? '<div class="banner warn" style="margin-top:12px">' + miss + ' ใบงานไม่มี Create Date — ' + why + ' จึงเว้นว่างไว้: ' + esc(missJ.map(j => j.f.req || j.f.acc).join(', ')) + '</div>' : '') +
-          '<div class="tools" style="margin-top:12px"><button type="button" class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted small">ตอนคัดลอกรวม แต่ละชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่ · ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด คัดลอกเฉพาะใบงานนั้น</span></div>' +
+          '<div class="tools" style="margin-top:12px"><button type="button" class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted small">ตอนคัดลอกรวม มีหัวข้อด้านบนสุด 1 ครั้ง และแต่ละชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่ · ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด คัดลอกเฉพาะใบงานนั้น</span></div>' +
           js.map((j, i) =>
             '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '">' +
             '<header><button type="button" class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button><b class="mono">' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted small mono">' + esc(j.f.acc) + '</span></header>' +
@@ -1523,7 +1533,7 @@
       }
 
       function viewReport() {
-        return '<div class="banner warn" style="margin-bottom:12px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ 01 ก่อน) · Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลด (จับคู่ด้วย Request No.) แสดงแบบ dd-mm-yy hh:mm ถ้าไม่พบในไฟล์จะใช้ค่าที่วางมา · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
+        return '<div class="banner warn" style="margin-bottom:12px">หัวข้อความอัตโนมัติ: <b>' + esc(repHeader()) + '</b> (เวลา 06:00–16:00 ใช้วันปัจจุบัน · เวลา 16:01–23:59 ใช้วันถัดไป) · Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ 01 ก่อน) · Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลด (จับคู่ด้วย Request No.) แสดงแบบ dd-mm-yy hh:mm ถ้าไม่พบในไฟล์จะใช้ค่าที่วางมา · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
           '<textarea id="p5rep" placeholder="วางแถวที่กรอกเสร็จแล้วจากชีต Excel (คั่นด้วย Tab ตามลำดับคอลัมน์หน้า 1 · จะมีหัวตารางหรือไม่ก็ได้)">' + esc(repText) + '</textarea>' +
           '<div id="p5repOut">' + repOut() + '</div>';
       }
@@ -1701,7 +1711,7 @@
             if (j && await copy(j.text)) { lastCopied = 'r' + b.dataset.i; render(); }
           } else if (a === 'repAll') {
             const js = repJobs();
-            if (js.length && await copy(js.map(j => j.text).join(REP_SEP))) { lastCopied = 'rall'; render(); }
+            if (js.length && await copy(repHeader() + '\n' + js.map(j => j.body).join(REP_SEP))) { lastCopied = 'rall'; render(); }
           } else if (a === 'notifyAll') {
             const gs = teamGroups(list);
             if (gs.length && await copy(NHEAD + '\n\n' + gs.map(g => g.body).join('\n\n'))) { lastCopied = 'all'; render(); }
