@@ -2073,6 +2073,26 @@ html.dark-mode .admin-online-unid-note {
   border-color: #475569;
   color: #94a3b8;
 }
+@keyframes onlineBellPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  35% { transform: scale(1.09); box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  70% { transform: scale(1.03); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+.online-users-badge.bell-chime-pulse {
+  animation: onlineBellPulse 1s cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: #22c55e !important;
+}
+.admin-online-icon-btn.is-sound-on {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #15803d;
+}
+html.dark-mode .admin-online-icon-btn.is-sound-on {
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(22, 163, 74, 0.18);
+  color: #4ade80;
+}
 </style>
 <script>
 (function () {
@@ -9348,6 +9368,118 @@ function initPresenceTracker() {
   const activeTabs = new Map();
   const activeConns = new Map();
   activeTabs.set(tabSessionId, Date.now());
+  const ONLINE_BELL_MUTE_KEY = "afpl_online_bell_muted";
+  let _bellAudioCtx = null;
+  let _lastBellChimeAt = 0;
+  const _bootPresenceGraceUntil = Date.now() + 5000;
+  const _knownOnlineSids = new Set([tabSessionId]);
+  let _prevOnlineFinalCount = 1;
+  let _initialPresenceSeeded = false;
+
+  function ensureBellAudioCtx() {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!_bellAudioCtx) {
+      try { _bellAudioCtx = new Ctor(); } catch (e) { _bellAudioCtx = null; }
+    }
+    if (_bellAudioCtx && _bellAudioCtx.state === "suspended") {
+      try { _bellAudioCtx.resume().catch(function() {}); } catch (e) {}
+    }
+    return _bellAudioCtx;
+  }
+
+  ["pointerdown", "keydown", "click"].forEach(function(evName) {
+    window.addEventListener(evName, function() {
+      if (_bellAudioCtx && _bellAudioCtx.state === "suspended") {
+        try { _bellAudioCtx.resume().catch(function() {}); } catch (e) {}
+      } else if (!_bellAudioCtx) {
+        ensureBellAudioCtx();
+      }
+    }, { passive: true, capture: true });
+  });
+
+  window.__isOnlineBellEnabled = function() {
+    try { return localStorage.getItem(ONLINE_BELL_MUTE_KEY) !== "1"; } catch (e) { return true; }
+  };
+
+  window.__setOnlineBellEnabled = function(enabled) {
+    try {
+      if (enabled) localStorage.removeItem(ONLINE_BELL_MUTE_KEY);
+      else localStorage.setItem(ONLINE_BELL_MUTE_KEY, "1");
+    } catch (e) {}
+  };
+
+  window.__playSoftOnlineBell = function(forcePlay) {
+    if (!forcePlay && !window.__isOnlineBellEnabled()) return;
+    const ctx = ensureBellAudioCtx();
+    if (!ctx) return;
+
+    const triggerTone = function() {
+      try {
+        const now = ctx.currentTime;
+        // Soft, gentle two-note crystal bell chime (B5 -> E6 with delicate harmonic overtone)
+        const notes = [
+          { freq: 987.77, overtone: 1975.53, start: 0, dur: 0.55, gain: 0.045 },
+          { freq: 1318.51, overtone: 2637.02, start: 0.11, dur: 0.95, gain: 0.055 }
+        ];
+        notes.forEach(function(n) {
+          const t0 = now + n.start;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const g1 = ctx.createGain();
+          const g2 = ctx.createGain();
+
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(n.freq, t0);
+
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(n.overtone, t0);
+
+          g1.gain.setValueAtTime(0.0001, t0);
+          g1.gain.linearRampToValueAtTime(n.gain, t0 + 0.014);
+          g1.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dur);
+
+          g2.gain.setValueAtTime(0.0001, t0);
+          g2.gain.linearRampToValueAtTime(n.gain * 0.22, t0 + 0.01);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dur * 0.45);
+
+          osc1.connect(g1);
+          g1.connect(ctx.destination);
+          osc2.connect(g2);
+          g2.connect(ctx.destination);
+
+          osc1.start(t0);
+          osc1.stop(t0 + n.dur + 0.03);
+          osc2.start(t0);
+          osc2.stop(t0 + n.dur * 0.45 + 0.03);
+        });
+      } catch (e) {}
+    };
+
+    if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+      ctx.resume().then(triggerTone).catch(function() {});
+    } else {
+      triggerTone();
+    }
+  };
+
+  window.__notifyNewOnlineUser = function(opts) {
+    const now = Date.now();
+    if (now < _bootPresenceGraceUntil) return;
+    if (now - _lastBellChimeAt < 2800) return;
+    _lastBellChimeAt = now;
+
+    window.__playSoftOnlineBell(false);
+
+    const badge = document.getElementById("onlineBadge");
+    if (badge) {
+      badge.classList.remove("bell-chime-pulse");
+      void badge.offsetWidth;
+      badge.classList.add("bell-chime-pulse");
+      setTimeout(function() { badge.classList.remove("bell-chime-pulse"); }, 1100);
+    }
+  };
+
   let serverReportedCount = 1;
   let lastPulseAt = 0;
 
@@ -9406,6 +9538,28 @@ function initPresenceTracker() {
       }
     }
     const finalCount = Math.max(1, uniqueSessions.size, isStaticHost ? 1 : serverReportedCount);
+    let hasNewRemoteArrival = false;
+    for (const oldSid of Array.from(_knownOnlineSids)) {
+      if (!uniqueSessions.has(oldSid)) _knownOnlineSids.delete(oldSid);
+    }
+    for (const sid of uniqueSessions) {
+      if (!_knownOnlineSids.has(sid)) {
+        _knownOnlineSids.add(sid);
+        const meta = sidMeta.get(sid);
+        const isOwnDevice = meta && (meta.local || (deviceId && meta.dev === deviceId));
+        if (_initialPresenceSeeded && Date.now() >= _bootPresenceGraceUntil && !isOwnDevice) {
+          hasNewRemoteArrival = true;
+        }
+      }
+    }
+    if (_initialPresenceSeeded && Date.now() >= _bootPresenceGraceUntil && finalCount > _prevOnlineFinalCount && uniqueSessions.size === _knownOnlineSids.size) {
+      hasNewRemoteArrival = true;
+    }
+    _initialPresenceSeeded = true;
+    _prevOnlineFinalCount = finalCount;
+    if (hasNewRemoteArrival && typeof window.__notifyNewOnlineUser === "function") {
+      try { window.__notifyNewOnlineUser({ source: "presence", count: finalCount }); } catch (e) {}
+    }
     window._currentOnlineUsers = finalCount;
     window._onlinePresenceSnapshot = {
       totalTabs: finalCount,
@@ -10191,6 +10345,8 @@ let adminDeviceToUser = new Map();
 let adminUidToDevices = new Map();
 let adminUidToPhoto = new Map();
 let adminDirLoadedAt = 0;
+let adminKnownOnlineUids = new Set();
+let adminPresenceFirstSnapDone = false;
 
 function getCurrentActiveAppLabel() {
   try {
@@ -10662,10 +10818,6 @@ function renderAdminOnlineModalBody() {
 }
 
 function closeAdminOnlineModal() {
-  if (adminOnlineUnsub) {
-    try { adminOnlineUnsub(); } catch {}
-    adminOnlineUnsub = null;
-  }
   if (adminOnlineTickTimer) {
     clearInterval(adminOnlineTickTimer);
     adminOnlineTickTimer = null;
@@ -10679,22 +10831,34 @@ function closeAdminOnlineModal() {
 function subscribeAdminOnlineModal() {
   if (!db || !currentAuthUser || !currentAuthUser.isAdmin) return;
   if (adminOnlineUnsub) {
-    try { adminOnlineUnsub(); } catch {}
-    adminOnlineUnsub = null;
+    if (document.getElementById('adminOnlineBody')) renderAdminOnlineModalBody();
+    return;
   }
   const q = query(collection(db, 'onlinePresence'), limit(100));
   adminOnlineUnsub = onSnapshot(q, (snap) => {
     const list = [];
+    const nowMs = Date.now();
+    const currentOnlineSet = new Set();
+    let newlyArrivedUser = false;
     snap.forEach((docSnap) => {
       const d = docSnap.data() || {};
       let lastSeenMs = 0;
       if (d.lastSeenAt && typeof d.lastSeenAt.toMillis === 'function') {
         lastSeenMs = d.lastSeenAt.toMillis();
       } else if (docSnap.metadata && docSnap.metadata.hasPendingWrites) {
-        lastSeenMs = Date.now();
+        lastSeenMs = nowMs;
+      }
+      const uid = d.uid || docSnap.id;
+      const pending = Boolean(docSnap.metadata && docSnap.metadata.hasPendingWrites);
+      const isOnlineNow = Boolean(d.online && (pending || (lastSeenMs && (nowMs - lastSeenMs) <= PRESENCE_ONLINE_WINDOW_MS)));
+      if (isOnlineNow) {
+        currentOnlineSet.add(uid);
+        if (adminPresenceFirstSnapDone && !adminKnownOnlineUids.has(uid) && (!currentAuthUser || uid !== currentAuthUser.uid)) {
+          newlyArrivedUser = true;
+        }
       }
       list.push({
-        uid: d.uid || docSnap.id,
+        uid,
         displayName: d.displayName || '',
         email: d.email || '',
         photoURL: d.photoURL || '',
@@ -10703,11 +10867,18 @@ function subscribeAdminOnlineModal() {
         os: d.os || '',
         browser: d.browser || '',
         lastSeenMs,
-        pending: Boolean(docSnap.metadata && docSnap.metadata.hasPendingWrites)
+        pending
       });
     });
+    adminKnownOnlineUids = currentOnlineSet;
+    adminPresenceFirstSnapDone = true;
     adminOnlineDocs = list;
-    renderAdminOnlineModalBody();
+    if (newlyArrivedUser && typeof window.__notifyNewOnlineUser === 'function') {
+      try { window.__notifyNewOnlineUser({ source: 'firestore' }); } catch {}
+    }
+    if (document.getElementById('adminOnlineBody')) {
+      renderAdminOnlineModalBody();
+    }
   }, (error) => {
     const bodyEl = document.getElementById('adminOnlineBody');
     if (bodyEl) {
@@ -10759,6 +10930,24 @@ function openAdminOnlineModal() {
 
   const headActs = document.createElement('div');
   headActs.className = 'admin-online-head-acts';
+  const soundBtn = document.createElement('button');
+  soundBtn.type = 'button';
+  const updateSoundBtnUI = () => {
+    const on = typeof window.__isOnlineBellEnabled === 'function' ? window.__isOnlineBellEnabled() : true;
+    soundBtn.className = 'admin-online-icon-btn' + (on ? ' is-sound-on' : '');
+    soundBtn.textContent = on ? '🔔 เสียงกระดิ่ง' : '🔕 ปิดเสียง';
+    soundBtn.title = on ? 'เปิดเสียงกระดิ่งเบาๆ เมื่อมีผู้ใช้ออนไลน์เข้ามาใหม่ (คลิกเพื่อปิดเสียง)' : 'ปิดเสียงแจ้งเตือนอยู่ (คลิกเพื่อเปิดเสียงกระดิ่ง)';
+  };
+  updateSoundBtnUI();
+  soundBtn.addEventListener('click', () => {
+    const cur = typeof window.__isOnlineBellEnabled === 'function' ? window.__isOnlineBellEnabled() : true;
+    const next = !cur;
+    if (typeof window.__setOnlineBellEnabled === 'function') window.__setOnlineBellEnabled(next);
+    updateSoundBtnUI();
+    if (next && typeof window.__playSoftOnlineBell === 'function') {
+      window.__playSoftOnlineBell(true);
+    }
+  });
   const refreshBtn = document.createElement('button');
   refreshBtn.type = 'button';
   refreshBtn.className = 'admin-online-icon-btn';
@@ -10773,7 +10962,7 @@ function openAdminOnlineModal() {
   closeBtn.className = 'admin-online-icon-btn';
   closeBtn.textContent = '✕ ปิด';
   closeBtn.addEventListener('click', closeAdminOnlineModal);
-  headActs.append(refreshBtn, closeBtn);
+  headActs.append(soundBtn, refreshBtn, closeBtn);
   head.append(titleWrap, headActs);
 
   const subbar = document.createElement('div');
@@ -10857,7 +11046,14 @@ function syncAdminOnlineTrigger() {
       caret.textContent = '▾';
       badge.appendChild(caret);
     }
+    subscribeAdminOnlineModal();
   } else {
+    if (adminOnlineUnsub) {
+      try { adminOnlineUnsub(); } catch {}
+      adminOnlineUnsub = null;
+    }
+    adminPresenceFirstSnapDone = false;
+    adminKnownOnlineUids.clear();
     badge.classList.remove('is-admin-online-trigger');
     badge.setAttribute('role', 'status');
     badge.removeAttribute('tabindex');
