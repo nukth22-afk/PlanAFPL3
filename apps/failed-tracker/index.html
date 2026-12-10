@@ -720,6 +720,13 @@
       max-width: 260px;
     }
 
+    .ft-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .ft-only-label {
       display: inline-flex;
       align-items: center;
@@ -730,6 +737,41 @@
       cursor: pointer;
       white-space: nowrap;
       user-select: none;
+    }
+
+    .ft-ex-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ft-ex-box:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .ft-ex-box.active {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .ft-ex-box .ft-ex-meta {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .tools {
@@ -1051,10 +1093,17 @@
             <select id="p5team"></select>
           </label>
         </div>
-        <label class="ft-only-label">
-          <input type="checkbox" id="p5only" checked>
-          <span>เฉพาะ Task Status = Failed</span>
-        </label>
+        <div class="ft-toolbar-right">
+          <label class="ft-ex-box" id="p5exDoAssetWrap" title="คัดใบงานของ Contract Team ดูแอสเสท ออกจากการติดตาม (ติ๊กอัตโนมัติตามเวลาปัจจุบันช่วง 16:30–23:59)">
+            <input type="checkbox" id="p5exDoAsset">
+            <span>คัดออก: ดูแอสเสท</span>
+            <span class="ft-ex-meta" id="p5exDoAssetCount"></span>
+          </label>
+          <label class="ft-only-label">
+            <input type="checkbox" id="p5only" checked>
+            <span>เฉพาะ Task Status = Failed</span>
+          </label>
+        </div>
       </div>
 
       <div id="p5body"></div>
@@ -1221,6 +1270,7 @@
         return recs.filter(r =>
           (!only || r.failed) &&
           !exMatch(r) &&
+          !doAssetEveningExcluded(r) &&
           !dtHidden(r) &&
           (!tm || (tm === '__none' ? !r.f.team : r.f.team === tm)) &&
           (!q || [r.f.acc, r.f.req, r.f.cust].some(x => String(x).toLowerCase().includes(q)))
@@ -1230,6 +1280,13 @@
       /* ===== ตัวกรองหลังอัปโหลด: คัดทีม/คีย์เวิร์ดออก + เลือกวัน/เวลา (อิง Plan Arrival Time) ===== */
       let exList = [];
       try { exList = JSON.parse(localStorage.getItem('tp_p5_ex') || '[]').filter(x => typeof x === 'string'); } catch (e) {}
+      function isDoAssetAutoWindow(now) {
+        const d = now ? new Date(now) : new Date();
+        const mins = d.getHours() * 60 + d.getMinutes();
+        return mins >= (16 * 60 + 30) && mins <= (23 * 60 + 59);
+      }
+      let lastDoAssetWindow = isDoAssetAutoWindow();
+      let exDoAssetEvening = lastDoAssetWindow;
       const hideD = new Set(), hideT = new Set(), rng = { d0: '', d1: '', t0: '', t1: '' };
       const nz = s => String(s || '').replace(/\s+/g, '').toLowerCase();
       const saveEx = () => { try { localStorage.setItem('tp_p5_ex', JSON.stringify(exList)); } catch (e) {} };
@@ -1238,6 +1295,13 @@
         const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(fmtDT(r.f.plan));
         return m ? { d: m[1] + '-' + m[2] + '-' + m[3], t: m[4] != null ? String(m[4]).padStart(2, '0') + ':' + m[5] : '' } : { d: '', t: '' };
       }
+
+      const isDoAssetTeam = r => {
+        const t = nz(r.f.team);
+        return !!t && (t.includes('ดูแอสเสท') || t.includes('doasset'));
+      };
+
+      const doAssetEveningExcluded = r => exDoAssetEvening && isDoAssetTeam(r);
 
       const exMatch = r => {
         const t = nz(r.f.team);
@@ -1538,7 +1602,21 @@
           '<div id="p5repOut">' + repOut() + '</div>';
       }
 
+      function syncDoAssetBox() {
+        const chk = $$('p5exDoAsset');
+        const wrap = $$('p5exDoAssetWrap');
+        const cntEl = $$('p5exDoAssetCount');
+        if (chk) chk.checked = exDoAssetEvening;
+        if (wrap) wrap.classList.toggle('active', exDoAssetEvening);
+        if (cntEl) {
+          const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed);
+          const nHit = base.filter(r => !exMatch(r) && isDoAssetTeam(r)).length;
+          cntEl.textContent = (exDoAssetEvening && nHit) ? '· ซ่อน ' + nHit : '';
+        }
+      }
+
       function render() {
+        syncDoAssetBox();
         teamList();
         renderFlt();
         const list = visible(), nf = recs.filter(r => r.failed).length;
@@ -1622,6 +1700,8 @@
       function init() {
         $$('p5clear').addEventListener('click', () => {
           hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = '';
+          lastDoAssetWindow = isDoAssetAutoWindow();
+          exDoAssetEvening = lastDoAssetWindow;
           raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1; repText = '';
           $$('p5q').value = '';
           $$('p5team').innerHTML = '';
@@ -1678,6 +1758,20 @@
 
         $$('p5q').addEventListener('input', () => { lastCopied = null; render(); });
         $$('p5only').addEventListener('change', () => { lastCopied = null; render(); });
+        $$('p5exDoAsset').addEventListener('change', e => {
+          exDoAssetEvening = !!e.target.checked;
+          lastCopied = null;
+          render();
+        });
+        setInterval(() => {
+          const curWin = isDoAssetAutoWindow();
+          if (curWin !== lastDoAssetWindow) {
+            lastDoAssetWindow = curWin;
+            exDoAssetEvening = curWin;
+            lastCopied = null;
+            render();
+          }
+        }, 30000);
         $$('p5team').addEventListener('change', () => { lastCopied = null; render(); });
 
         document.querySelectorAll('[data-p5v]').forEach(b => b.addEventListener('click', () => {
