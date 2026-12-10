@@ -165,5 +165,71 @@ service cloud.firestore {
         );
       allow delete: if false;
     }
+
+    // Validation blueprint: EquipmentRouter
+    function isValidEquipmentRouter(data, routerId) {
+      return data.keys().hasAll(['id', 'model', 'brand', 'specGroup', 'specDetail', 'aliasesText', 'features', 'oltNote', 'imageUrl', 'deleted', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'model', 'brand', 'specGroup', 'specDetail', 'aliasesText', 'features', 'oltNote', 'imageUrl', 'deleted', 'updatedBy', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == routerId
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 120
+        && data.brand is string && data.brand.size() <= 60
+        && data.specGroup is string && data.specGroup in ['WiFi7 BE3600', 'ONU 2.5 Gbps', 'AX5400', 'AX3000', 'AX1800', 'ONR', 'Special Package', 'Service OnTop']
+        && data.specDetail is string && data.specDetail.size() <= 160
+        && data.aliasesText is string && data.aliasesText.size() <= 400
+        && data.features is string && data.features.size() <= 300
+        && data.oltNote is string && data.oltNote.size() <= 400
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: EquipmentPackage
+    function isValidEquipmentPackage(data, pkgId) {
+      return data.keys().hasAll(['id', 'group', 'packageName', 'aliasesText', 'speedTier', 'speedLabel', 'routerSpec', 'specCategory', 'unitCount', 'primaryRouterIdsText', 'replacementRouterIdsText', 'remarkForSub', 'replacementText', 'notes', 'isUpdated', 'deleted', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'group', 'packageName', 'aliasesText', 'speedTier', 'speedLabel', 'routerSpec', 'specCategory', 'unitCount', 'primaryRouterIdsText', 'replacementRouterIdsText', 'remarkForSub', 'replacementText', 'notes', 'isUpdated', 'deleted', 'updatedBy', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == pkgId
+        && data.group is string && data.group.size() >= 1 && data.group.size() <= 80
+        && data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 240
+        && data.aliasesText is string && data.aliasesText.size() <= 1500
+        && data.speedTier is string && data.speedTier in ['>1000', '>500', '<500', '<1000', 'all']
+        && data.speedLabel is string && data.speedLabel.size() >= 1 && data.speedLabel.size() <= 60
+        && data.routerSpec is string && data.routerSpec.size() >= 1 && data.routerSpec.size() <= 120
+        && data.specCategory is string && data.specCategory in ['WiFi7 BE3600', 'ONU 2.5 Gbps', 'AX5400', 'AX3000', 'AX1800', 'ONR', 'Special Package']
+        && data.unitCount is int && data.unitCount >= 1 && data.unitCount <= 10
+        && data.primaryRouterIdsText is string && data.primaryRouterIdsText.size() <= 500
+        && data.replacementRouterIdsText is string && data.replacementRouterIdsText.size() <= 500
+        && data.remarkForSub is string && data.remarkForSub.size() <= 600
+        && data.replacementText is string && data.replacementText.size() <= 600
+        && data.notes is string && data.notes.size() <= 600
+        && data.isUpdated is bool
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // /equipmentRouters/{routerId} - Router & ONU catalog (admin/creator only)
+    match /equipmentRouters/{routerId} {
+      allow get: if isAdmin() && isValidId(routerId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(routerId) && isValidEquipmentRouter(incoming(), routerId);
+      allow update: if isAdmin() && isValidId(routerId) && isValidEquipmentRouter(incoming(), routerId) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(routerId);
+    }
+
+    // /equipmentPackages/{pkgId} - Package-to-Router compatibility rules (admin/creator only)
+    match /equipmentPackages/{pkgId} {
+      allow get: if isAdmin() && isValidId(pkgId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(pkgId) && isValidEquipmentPackage(incoming(), pkgId);
+      allow update: if isAdmin() && isValidId(pkgId) && isValidEquipmentPackage(incoming(), pkgId) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(pkgId);
+    }
   }
 }

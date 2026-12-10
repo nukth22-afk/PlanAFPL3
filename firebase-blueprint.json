@@ -183,6 +183,153 @@
         }
       },
       "required": ["uid", "displayName", "email", "online", "activeApp", "os", "browser", "lastSeenAt"]
+    },
+    "EquipmentRouter": {
+      "title": "EquipmentRouter",
+      "description": "Router/ONU/Service device catalog item managed by admins and synced to all signed-in users",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "specGroup": {
+          "type": "string",
+          "enum": ["WiFi7 BE3600", "ONU 2.5 Gbps", "AX5400", "AX3000", "AX1800", "ONR", "Special Package", "Service OnTop"]
+        },
+        "specDetail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "aliasesText": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "features": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "oltNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "model", "brand", "specGroup", "specDetail", "aliasesText", "features", "oltNote", "imageUrl", "deleted", "updatedBy", "updatedAt"]
+    },
+    "EquipmentPackage": {
+      "title": "EquipmentPackage",
+      "description": "Internet package to Router compatibility mapping managed by admins and synced to all signed-in users",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "packageName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "aliasesText": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "speedTier": {
+          "type": "string",
+          "enum": [">1000", ">500", "<500", "<1000", "all"]
+        },
+        "speedLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "routerSpec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "specCategory": {
+          "type": "string",
+          "enum": ["WiFi7 BE3600", "ONU 2.5 Gbps", "AX5400", "AX3000", "AX1800", "ONR", "Special Package"]
+        },
+        "unitCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "primaryRouterIdsText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "replacementRouterIdsText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "remarkForSub": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "replacementText": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "isUpdated": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "group", "packageName", "aliasesText", "speedTier", "speedLabel", "routerSpec", "specCategory", "unitCount", "primaryRouterIdsText", "replacementRouterIdsText", "remarkForSub", "replacementText", "notes", "isUpdated", "deleted", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -201,6 +348,14 @@
     "/onlinePresence/{uid}": {
       "schema": { "$ref": "#/entities/OnlinePresence" },
       "description": "Authenticated user online presence heartbeat (owner write, admin-only list)"
+    },
+    "/equipmentRouters/{routerId}": {
+      "schema": { "$ref": "#/entities/EquipmentRouter" },
+      "description": "Router and ONU model catalog overrides/additions (admin/creator only)"
+    },
+    "/equipmentPackages/{pkgId}": {
+      "schema": { "$ref": "#/entities/EquipmentPackage" },
+      "description": "Package-to-Router compatibility rules overrides/additions (admin/creator only)"
     }
   }
 }

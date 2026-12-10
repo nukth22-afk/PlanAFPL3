@@ -2142,6 +2142,7 @@ html.dark-mode .admin-online-icon-btn.is-sound-on {
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="failed-tracker"><span class="hub-dot" style="background:#f87171"></span>ติดตามใบงาน Failed</button>
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="plan-updater"><span class="hub-dot" style="background:#c084fc"></span>อัปเดตแพลน/ติดตามปิดงาน</button>
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="data-converter"><span class="hub-dot" style="background:#38bdf8"></span>Data Mapper &amp; Filter</button>
+      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="equipment-finder" style="display:none" hidden><span class="hub-dot" style="background:#a78bfa"></span>เช็กอุปกรณ์ &amp; แพ็กเกจ</button>
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="work-schedule"><span class="hub-dot" style="background:#34d399"></span>ตารางทำงาน</button>
     </div>
   </div>
@@ -10485,6 +10486,7 @@ async function verifyAdminGrant(user, info) {
       currentAuthUser.isAdmin = true;
       window.__authUser = currentAuthUser;
       syncAdminOnlineTrigger();
+      if (typeof window.__syncAdminHubApps === 'function') window.__syncAdminHubApps();
     }
   } catch {}
 }
@@ -11175,6 +11177,13 @@ void bootFirebaseAuth();
       title: 'อัปเดตแพลน/ติดตามปิดงาน',
       src: './apps/plan-updater/index.html?v=3'
     },
+    'equipment-finder': {
+      id: 'equipment-finder',
+      label: 'เช็กอุปกรณ์ & แพ็กเกจ',
+      title: 'เช็กอุปกรณ์ & แพ็กเกจ — Router & Package Compatibility Finder',
+      src: './apps/equipment-finder/index.html?v=2',
+      adminOnly: true
+    },
     'work-schedule': {
       id: 'work-schedule',
       label: 'ตารางทำงาน',
@@ -11246,12 +11255,50 @@ void bootFirebaseAuth();
 
   applyHubTheme(getSavedDarkMode(), false);
 
+  function isHubAdmin() {
+    return Boolean(window.__authUser && window.__authUser.isAdmin === true);
+  }
+
+  function canAccessHubApp(appId) {
+    const app = HUB_APPS[appId];
+    if (!app) return false;
+    if (app.adminOnly && !isHubAdmin()) return false;
+    return true;
+  }
+
+  function syncAdminHubApps() {
+    const isAdm = isHubAdmin();
+    document.querySelectorAll('#hubBar .hub-btn[data-hub-app]').forEach((btn) => {
+      const app = HUB_APPS[btn.dataset.hubApp];
+      if (app && app.adminOnly) {
+        btn.style.display = isAdm ? '' : 'none';
+        btn.hidden = !isAdm;
+      }
+    });
+    if (!isAdm) {
+      Object.entries(HUB_APPS).forEach(([id, app]) => {
+        if (app.adminOnly && mountedFrames[id]) {
+          try { mountedFrames[id].wrap.remove(); } catch {}
+          delete mountedFrames[id];
+        }
+      });
+      if (HUB_APPS[activeAppId] && HUB_APPS[activeAppId].adminOnly) {
+        switchHubApp('plan', { silent: true });
+      }
+    } else if (window.__authUser) {
+      const requested = getRequestedAppFromUrl();
+      if (requested && requested !== activeAppId && HUB_APPS[requested] && HUB_APPS[requested].adminOnly) {
+        switchHubApp(requested, { silent: true });
+      }
+    }
+  }
+
   function getRequestedAppFromUrl() {
     try {
       const m = String(window.location.hash || '').match(/app=([a-z0-9-]+)/i);
-      if (m && HUB_APPS[m[1]]) return m[1];
+      if (m && canAccessHubApp(m[1])) return m[1];
       const saved = sessionStorage.getItem('afpl_hub_app');
-      if (saved && HUB_APPS[saved]) return saved;
+      if (saved && canAccessHubApp(saved)) return saved;
     } catch {}
     return 'plan';
   }
@@ -11292,7 +11339,7 @@ void bootFirebaseAuth();
 
   function switchHubApp(appId, opts) {
     const options = opts || {};
-    if (!HUB_APPS[appId]) appId = 'plan';
+    if (!canAccessHubApp(appId)) appId = 'plan';
     if (!window.__authUser && appId !== 'plan') return;
 
     const prevAppId = activeAppId;
@@ -11366,6 +11413,7 @@ void bootFirebaseAuth();
       btn.setAttribute('aria-selected', isOn ? 'true' : 'false');
     });
     document.title = HUB_APPS.plan.title;
+    syncAdminHubApps();
   }
 
   document.addEventListener('click', (e) => {
@@ -11400,13 +11448,16 @@ void bootFirebaseAuth();
   window.__hubSwitchApp = switchHubApp;
   window.__hubResetOnLogout = resetFramesOnLogout;
   window.__hubApplyTheme = applyHubTheme;
+  window.__syncAdminHubApps = syncAdminHubApps;
   window.__hubOnAuthUnlocked = function () {
+    syncAdminHubApps();
     Object.values(mountedFrames).forEach((entry) => postAuthToFrame(entry.iframe));
     const requested = getRequestedAppFromUrl();
     if (requested && requested !== 'plan') {
       switchHubApp(requested, { silent: true });
     }
   };
+  syncAdminHubApps();
 })();
 </script>
 
