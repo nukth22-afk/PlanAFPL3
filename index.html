@@ -4926,6 +4926,9 @@ function renderSaved() {
   el.innerHTML = memStore.ok ? 'บันทึกในเบราว์เซอร์นี้แล้ว' + (S.savedAt ? ' ' + fmtTs(S.savedAt).slice(11) : '') : '<b class="bad">⚠ ' + h(memStore.warn || 'ยังไม่ได้บันทึกถาวร') + '</b>';
 }
 window.onSaved = renderSaved;
+function isSettingsAdmin() {
+  return Boolean(window.__authUser && window.__authUser.isAdmin === true);
+}
 function renderTabs(a) {
   const T = [
     ['plan', 'แพลนช่าง'],
@@ -4941,7 +4944,9 @@ function renderTabs(a) {
     const cls = (tab === k ? 'on ' : '') + (isReset ? 'tab-reset ' : '');
     return '<button role="tab" aria-selected="' + (tab === k) + '" class="' + cls.trim() + '" data-act="tab" data-tab="' + k + '">' + h(l) + '</button>';
   }).join('');
-  const settingsBtn = '<button role="tab" aria-selected="' + (tab === 'settings') + '" class="tab-settings ' + (tab === 'settings' ? 'on' : '') + '" data-act="tab" data-tab="settings">ตั้งค่า</button>';
+  const settingsBtn = isSettingsAdmin()
+    ? '<button role="tab" aria-selected="' + (tab === 'settings') + '" class="tab-settings ' + (tab === 'settings' ? 'on' : '') + '" data-act="tab" data-tab="settings">ตั้งค่า</button>'
+    : '';
   $('tabs').innerHTML = btns + settingsBtn;
 }
 
@@ -4949,6 +4954,7 @@ function renderTabs(a) {
 function render() {
   try {
     if (tab === 'travel' || tab === 'unassigned' || tab === 'review') tab = 'plan';
+    if (tab === 'settings' && !isSettingsAdmin()) tab = 'plan';
     const d = curDate(); const a = d ? analyze(d) : null;
     renderHeader(a); renderTabs(a);
     let html = '';
@@ -4958,7 +4964,7 @@ function render() {
     else if (tab === 'review') html = viewList(a, 'review');
     else if (tab === 'map') html = viewMap(a);
     else if (tab === 'autoDispatch') html = viewAutoDispatch(a);
-    else if (tab === 'settings') html = viewSettings();
+    else if (tab === 'settings') html = isSettingsAdmin() ? viewSettings() : viewPlan(a);
     else if (tab === 'reset') html = viewReset();
     else html = viewPlan(a);
     $('main').innerHTML = html;
@@ -4973,6 +4979,7 @@ function render() {
     $('main').innerHTML = '<section class="empty-state"><h2>เกิดข้อผิดพลาดในการแสดงผล</h2><p class="muted">' + h(err.message || String(err)) + '</p><p><button class="btn primary" onclick="location.reload()">โหลดหน้าเว็บใหม่</button></p></section>';
   }
 }
+window.__syncAdminPlannerTabs = () => { try { render(); } catch {} };
 function matchSearch(u) { if (!search) return true; const s = search.toLowerCase(); return u.jobs.some(j => (j.access + ' ' + j.req + ' ' + (effDistrict(j) || '') + ' ' + j.title + ' ' + j.address + jobTypeTags(j.title)).toLowerCase().includes(s)); }
 
 function emptyState() {
@@ -6094,6 +6101,7 @@ function viewAutoDispatch(a) {
 }
 function viewMaster() { return viewSettings(); }
 function viewSettings() {
+  if (!isSettingsAdmin()) return '';
   const s = S.settings;
   const d = curDate();
   const routeCount = Object.keys(S.routes || {}).length;
@@ -7523,26 +7531,108 @@ function _weekdayIdxFromCell(val) {
   if (/^(sat|saturday|ส\.?|เสาร์)$/.test(s)) return 6;
   return -1;
 }
-function _detectDayOffYear(fileName, dateCols, nextRow) {
-  const fn = String(fileName || '');
-  let fromName = null;
-  // 1) Check MMYYYY in filename (e.g., 122026 -> 2026, 122569 -> 2026)
-  const mmYyyy = fn.match(/(?:^|[^0-9])(0[1-9]|1[0-2])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
+const _THAI_MONTH_NAMES = [
+  'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+];
+const _MONTH_TEXT_PATTERNS = [
+  { m: 1, re: [/มกราคม/, /ม\.?\s*ค\.?/, /\bjan(?:uary)?\b/i] },
+  { m: 2, re: [/กุมภาพันธ์/, /ก\.?\s*พ\.?/, /\bfeb(?:ruary)?\b/i] },
+  { m: 3, re: [/มีนาคม/, /มี\.?\s*ค\.?/, /\bmar(?:ch)?\b/i] },
+  { m: 4, re: [/เมษายน/, /เม\.?\s*ย\.?/, /\bapr(?:il)?\b/i] },
+  { m: 5, re: [/พฤษภาคม/, /พ\.?\s*ค\.?/, /\bmay\b/i] },
+  { m: 6, re: [/มิถุนายน/, /มิ\.?\s*ย\.?/, /\bjun(?:e)?\b/i] },
+  { m: 7, re: [/กรกฎาคม/, /ก\.?\s*ค\.?/, /\bjul(?:y)?\b/i] },
+  { m: 8, re: [/สิงหาคม/, /ส\.?\s*ค\.?/, /\baug(?:ust)?\b/i] },
+  { m: 9, re: [/กันยายน/, /ก\.?\s*ย\.?/, /\bsep(?:t|tember)?\b/i] },
+  { m: 10, re: [/ตุลาคม/, /ต\.?\s*ค\.?/, /\boct(?:ober)?\b/i] },
+  { m: 11, re: [/พฤศจิกายน/, /พ\.?\s*ย\.?/, /\bnov(?:ember)?\b/i] },
+  { m: 12, re: [/ธันวาคม/, /ธ\.?\s*ค\.?/, /\bdec(?:ember)?\b/i] }
+];
+function _parsePlainDayCell(val) {
+  if (val == null || val === '') return null;
+  if (typeof val === 'number') {
+    if (Number.isInteger(val) && val >= 1 && val <= 31) return val;
+    return null;
+  }
+  const s = String(val).trim();
+  if (!s) return null;
+  let m = /^0?([1-9]|[12]\d|3[01])$/.exec(s);
+  if (m) return +m[1];
+  m = /^วันที่\s*0?([1-9]|[12]\d|3[01])$/.exec(s);
+  if (m) return +m[1];
+  return null;
+}
+function _monthFromText(text) {
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return null;
+  for (let i = 0; i < _MONTH_TEXT_PATTERNS.length; i++) {
+    const item = _MONTH_TEXT_PATTERNS[i];
+    if (item.re.some(r => r.test(s))) return item.m;
+  }
+  let m = /(?:เดือน|month)\s*[:.\-\/]?\s*0?(1[0-2]|[1-9])(?:\b|[^0-9]|$)/i.exec(s);
+  if (m) return +m[1];
+  m = /(?:^|[^0-9])(20\d{2}|25\d{2}|26\d{2})[-\/](0?[1-9]|1[0-2])(?:[^0-9]|$)/.exec(s);
+  if (m) return +m[2];
+  m = /(?:^|[^0-9])(0?[1-9]|1[0-2])[-\/](20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/.exec(s);
+  if (m) return +m[1];
+  m = /(?:^|[^0-9])(0[1-9]|1[0-2])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/.exec(s);
+  if (m) return +m[1];
+  return null;
+}
+function _yearFromText(text) {
+  const s = String(text == null ? '' : text);
+  if (!s) return null;
+  const mmYyyy = s.match(/(?:^|[^0-9])(0[1-9]|1[0-2])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
   if (mmYyyy) {
     let y = +mmYyyy[2];
     if (y > 2400) y -= 543;
-    if (y >= 2020 && y <= 2099) fromName = y;
+    if (y >= 2020 && y <= 2099) return y;
   }
-  if (!fromName) {
-    const y4 = fn.match(/(?:^|[^0-9])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
-    if (y4) {
-      let y = +y4[1];
-      if (y > 2400) y -= 543;
-      if (y >= 2020 && y <= 2099) fromName = y;
+  const y4 = s.match(/(?:^|[^0-9])(20\d{2}|25\d{2}|26\d{2})(?:[^0-9]|$)/);
+  if (y4) {
+    let y = +y4[1];
+    if (y > 2400) y -= 543;
+    if (y >= 2020 && y <= 2099) return y;
+  }
+  return null;
+}
+function _detectDayOffMonth(rows, hdrIdx, sheetName, fileName) {
+  // 1) Scan cells above or on header row (e.g. "เดือน 12", "ธันวาคม 2026")
+  const topLimit = Math.min(rows.length, Math.max(1, hdrIdx + 1));
+  for (let ri = 0; ri < topLimit; ri++) {
+    const row = rows[ri] || [];
+    for (let ci = 0; ci < Math.min(row.length, 15); ci++) {
+      const mo = _monthFromText(row[ci]);
+      if (mo) return mo;
+    }
+  }
+  // 2) Sheet name, then filename
+  const fromSheet = _monthFromText(sheetName);
+  if (fromSheet) return fromSheet;
+  const fromFile = _monthFromText(fileName);
+  if (fromFile) return fromFile;
+  // 3) Fallback to current plan date or local month
+  if (curDate() && curDate().length >= 7) {
+    const cm = parseInt(curDate().slice(5, 7), 10);
+    if (cm >= 1 && cm <= 12) return cm;
+  }
+  return new Date().getMonth() + 1;
+}
+function _detectDayOffYear(fileName, dateCols, nextRow, sheetName, rows, hdrIdx) {
+  let fromText = _yearFromText(fileName) || _yearFromText(sheetName);
+  if (!fromText && rows && rows.length) {
+    const topLimit = Math.min(rows.length, Math.max(1, (hdrIdx != null ? hdrIdx : 2) + 1));
+    for (let ri = 0; ri < topLimit && !fromText; ri++) {
+      const row = rows[ri] || [];
+      for (let ci = 0; ci < Math.min(row.length, 15); ci++) {
+        const y = _yearFromText(row[ci]);
+        if (y) { fromText = y; break; }
+      }
     }
   }
   // 2) Cross-check weekday row if available (e.g., TUE, WED, THU...)
-  const baseYear = fromName || (curDate() ? +curDate().slice(0, 4) : new Date().getFullYear());
+  const baseYear = fromText || (curDate() ? +curDate().slice(0, 4) : new Date().getFullYear());
   if (nextRow && dateCols.length) {
     const wdPairs = dateCols.map(c => ({ m: c.m, d: c.d, wd: _weekdayIdxFromCell(nextRow[c.ci]) })).filter(x => x.wd >= 0);
     if (wdPairs.length >= 3) {
@@ -7598,10 +7688,10 @@ function _matchDayOffTech(rawName) {
   }
   return null;
 }
-function parseDayOffSheet(rows, fileName, overrideYear) {
+function parseDayOffSheet(rows, fileName, overrideYear, sheetName, overrideMonth) {
   if (!rows || !rows.length) return { err: 'ไม่พบข้อมูลในชีตที่เลือก' };
-  // 1) Find header row with most date columns
-  let hdrIdx = -1, bestDateCols = [];
+  // 1) Find header row with most date columns (full dates, MM-DD, or Excel date serials)
+  let hdrIdx = -1, bestDateCols = [], isDayOnlyHeader = false;
   const scanLimit = Math.min(rows.length, 15);
   for (let ri = 0; ri < scanLimit; ri++) {
     const row = rows[ri] || [];
@@ -7612,16 +7702,47 @@ function parseDayOffSheet(rows, fileName, overrideYear) {
     }
     if (cols.length > bestDateCols.length) { bestDateCols = cols; hdrIdx = ri; }
   }
+  // 1b) Fallback: support plain day-of-month numbers (1, 2, 3, ..., 31) e.g. with "เดือน 12" or Thai month in filename
+  if (hdrIdx < 0 || bestDateCols.length < 3) {
+    let bestPlainIdx = -1, bestPlainCols = [];
+    for (let ri = 0; ri < scanLimit; ri++) {
+      const row = rows[ri] || [];
+      const cols = [];
+      const seenDays = new Set();
+      let maxDay = 0;
+      for (let ci = 0; ci < row.length; ci++) {
+        const d = _parsePlainDayCell(row[ci]);
+        if (d != null && !seenDays.has(d)) {
+          seenDays.add(d);
+          cols.push({ ci, d });
+          if (d > maxDay) maxDay = d;
+        }
+      }
+      // Require >= 7 distinct day numbers with max >= 7 so 1/2 tech status rows can never match
+      if (cols.length >= 7 && maxDay >= 7 && cols.length > bestPlainCols.length) {
+        bestPlainCols = cols;
+        bestPlainIdx = ri;
+      }
+    }
+    if (bestPlainIdx >= 0 && bestPlainCols.length >= 7) {
+      hdrIdx = bestPlainIdx;
+      isDayOnlyHeader = true;
+      const detectedMonth = _detectDayOffMonth(rows, hdrIdx, sheetName, fileName);
+      const useMonth = (overrideMonth && overrideMonth >= 1 && overrideMonth <= 12) ? overrideMonth : detectedMonth;
+      bestDateCols = bestPlainCols.map(c => ({ ci: c.ci, y: null, m: useMonth, d: c.d, hasYear: false }));
+    }
+  }
   if (hdrIdx < 0 || !bestDateCols.length) {
-    return { err: 'ไม่พบแถวหัวคอลัมน์วันที่ (เช่น 12-01, 12-02, ... หรือ YYYY-MM-DD) ในไฟล์นี้' };
+    return { err: 'ไม่พบแถวหัวคอลัมน์วันที่ (เช่น 1..31, 12-01..12-31 หรือ YYYY-MM-DD) ในไฟล์นี้' };
   }
   const hdrRow = rows[hdrIdx] || [];
   const nextRow = rows[hdrIdx + 1] || [];
   const hasExplicitYears = bestDateCols.every(c => c.hasYear);
   const detectedYear = hasExplicitYears
     ? bestDateCols[0].y
-    : _detectDayOffYear(fileName, bestDateCols, nextRow);
+    : _detectDayOffYear(fileName, bestDateCols, nextRow, sheetName, rows, hdrIdx);
   const useYear = (overrideYear && overrideYear >= 2000 && overrideYear <= 2100) ? overrideYear : detectedYear;
+  const useMonth = bestDateCols[0] ? bestDateCols[0].m : null;
 
   const dateCols = bestDateCols.map(c => {
     const yr = (c.hasYear && !overrideYear) ? c.y : useYear;
@@ -7701,6 +7822,8 @@ function parseDayOffSheet(rows, fileName, overrideYear) {
     hdrIdx,
     nameCol,
     year: useYear,
+    month: useMonth,
+    isDayOnlyHeader,
     hasExplicitYears,
     dateFrom: allDatesSorted[0],
     dateTo: allDatesSorted[allDatesSorted.length - 1],
@@ -7718,11 +7841,11 @@ async function handleDayOffFile(file) {
     const sheets = await readAnyFile(file);
     let bestSi = 0, bestScore = -1;
     sheets.forEach((sh, i) => {
-      const r = parseDayOffSheet(sh.rows, file.name, null);
+      const r = parseDayOffSheet(sh.rows, file.name, null, sh.name, null);
       const sc = r.err ? -1 : (r.techList.length * 100 + r.offTotal + r.workTotal);
       if (sc > bestScore) { bestScore = sc; bestSi = i; }
     });
-    dayOffPending = { file: file.name, sheets, si: bestSi, year: null, parsed: null };
+    dayOffPending = { file: file.name, sheets, si: bestSi, year: null, month: null, parsed: null };
     showDayOffImportModal();
   } catch (e) {
     toast('อ่านไฟล์วันหยุดช่างไม่ได้: ' + (e.message || e), 'err');
@@ -7733,16 +7856,21 @@ function showDayOffImportModal() {
   const P = dayOffPending;
   if (!P) return;
   const sh = P.sheets[P.si] || P.sheets[0];
-  const res = parseDayOffSheet(sh.rows, P.file, P.year);
+  const res = parseDayOffSheet(sh.rows, P.file, P.year, sh.name, P.month);
   P.parsed = res;
   const today = todayLocalISO();
   const futureOffTotal = res.err ? 0 : res.entries.filter(e => e.off && e.date >= today).length;
   const pastOffTotal = res.err ? 0 : (res.offTotal - futureOffTotal);
   let o = '<h2>📅 ตรวจสอบไฟล์วันหยุดช่างก่อนนำเข้า</h2><div class="mbody">';
-  o += '<div class="row" style="margin-top:0;gap:10px;justify-content:space-between">';
+  o += '<div class="row" style="margin-top:0;gap:10px;justify-content:space-between;flex-wrap:wrap">';
   o += '<div><b>' + h(P.file) + '</b>' + (P.sheets.length > 1 ? ' · ชีต <select data-chg="dayOffSheet">' + P.sheets.map((s, i) => '<option value="' + i + '"' + (i === P.si ? ' selected' : '') + '>' + h(s.name) + '</option>').join('') + '</select>' : '') + '</div>';
   if (!res.err) {
+    o += '<div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">';
+    if (res.isDayOnlyHeader && res.month) {
+      o += '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px">เดือน: <select data-chg="dayOffMonth" style="min-height:32px;padding:4px 8px">' + _THAI_MONTH_NAMES.map((mn, idx) => '<option value="' + (idx + 1) + '"' + ((idx + 1) === res.month ? ' selected' : '') + '>' + (idx + 1) + ' - ' + mn + '</option>').join('') + '</select></label>';
+    }
     o += '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px">ปี (ค.ศ.): <input type="number" min="2020" max="2099" value="' + res.year + '" data-chg="dayOffYear" style="width:92px;min-height:32px;padding:4px 8px"> <small class="muted">(พ.ศ. ' + (res.year + 543) + ')</small></label>';
+    o += '</div>';
   }
   o += '</div>';
 
@@ -7989,7 +8117,12 @@ async function saveFile(name, blob) {
 const ACT = {
   closeModal: () => closeModal(),
   askBtn: t => { const f = window._askFns[+t.dataset.i]; if (f) f(); },
-  tab: t => { tab = t.dataset.tab; render(); if (tab === 'settings' && !settingsSyncTimer && !settingsSyncInFlight && !settingsSyncQueued) pullSettingsFromGoogleSheet({ silent: true, autoInitPush: false }); },
+  tab: t => {
+    if (t.dataset.tab === 'settings' && !isSettingsAdmin()) return;
+    tab = t.dataset.tab;
+    render();
+    if (tab === 'settings' && !settingsSyncTimer && !settingsSyncInFlight && !settingsSyncQueued) pullSettingsFromGoogleSheet({ silent: true, autoInitPush: false });
+  },
   pickFile: () => $('fileIn').click(),
   gotoDate: t => selectDate(t.dataset.d),
   job: (t, e) => { e.preventDefault(); jobDetail(t.dataset.k); },
@@ -8467,7 +8600,8 @@ document.addEventListener('change', e => {
   else if (c === 'partnerIncludeTech') { partnerIncludeTech = t.checked; render(); }
   else if (c === 'partnerJobCheck') { const k = t.dataset.k; if (!k) return; if (t.checked) partnerExcludedKeys.delete(k); else partnerExcludedKeys.add(k); render(); }
   else if (c === 'partnerSkipProfiles') { S.settings.partnerSkipProfiles = t.value.split('\n').map(x => x.trim()).filter(Boolean); save(); render(); toast('บันทึกรายการโปรไฟล์ที่ไม่ต้องแจ้ง Partner แล้ว', 'ok'); }
-  else if (c === 'dayOffSheet') { if (!dayOffPending) return; dayOffPending.si = +t.value; dayOffPending.year = null; showDayOffImportModal(); }
+  else if (c === 'dayOffSheet') { if (!dayOffPending) return; dayOffPending.si = +t.value; dayOffPending.year = null; dayOffPending.month = null; showDayOffImportModal(); }
+  else if (c === 'dayOffMonth') { if (!dayOffPending) return; const mo = parseInt(t.value, 10); if (mo >= 1 && mo <= 12) { dayOffPending.month = mo; showDayOffImportModal(); } }
   else if (c === 'dayOffYear') { if (!dayOffPending) return; const y = parseInt(t.value, 10); if (y >= 2000 && y <= 2100) { dayOffPending.year = y; showDayOffImportModal(); } }
   else if (c === 'autoFilterTech') { autoFilterTech = t.value || ''; render(); }
   else if (c === 'autoTeam') { const cfg = ensureAutoDispatchCfg(); cfg.team = t.value.trim() || DEFAULT_AUTO_SUBCONTRACTOR_TEAM; save(); render(); scheduleSettingsSheetSync('แก้ไข Subcontractor Team (Auto)', cfg.team); toast('บันทึก Subcontractor Team แล้ว', 'ok'); }
@@ -11064,6 +11198,7 @@ function syncAdminOnlineTrigger() {
     if (existingCaret) existingCaret.remove();
     closeAdminOnlineModal();
   }
+  if (typeof window.__syncAdminPlannerTabs === 'function') window.__syncAdminPlannerTabs();
 }
 
 window.__renderAuthUserSlot = renderAuthUserSlot;
