@@ -2131,16 +2131,24 @@
             const u = getSpUrl(id);
             if (u && u !== SP_DEFAULT_URLS[id]) customPayload[id] = u;
             try {
-              const resp = await fetch('/apps/plan-updater/api/sharepoint/sync', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  date: dateVal,
-                  refresh: !!o.refresh,
-                  teamIds: [id],
-                  customUrls: customPayload
-                })
-              });
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+              let resp;
+              try {
+                resp = await fetch('/apps/plan-updater/api/sharepoint/sync', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  signal: ctrl ? ctrl.signal : undefined,
+                  body: JSON.stringify({
+                    date: dateVal,
+                    refresh: !!o.refresh,
+                    teamIds: [id],
+                    customUrls: customPayload
+                  })
+                });
+              } finally {
+                if (timer) clearTimeout(timer);
+              }
               const data = await resp.json().catch(() => ({}));
               if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
               const r = (data.teams || {})[id];

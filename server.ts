@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import zlib from 'zlib';
 import dotenv from 'dotenv';
 import * as XLSX from 'xlsx';
 
@@ -1115,24 +1116,35 @@ const PLAN_SP_SOURCES: PlanSpSource[] = [
 ];
 
 const PLAN_SP_SOURCE_MAP = new Map<string, PlanSpSource>(PLAN_SP_SOURCES.map((s) => [s.id, s]));
-const PLAN_SP_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
-const PLAN_SP_MAX_BYTES = 120 * 1024 * 1024; // 120 MB safety cap
+const PLAN_SP_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes (lightweight ZIP index cache, ~100 KB)
+const PLAN_SP_MAX_BYTES = 120 * 1024 * 1024; // 120 MB safety cap for fallback full download
 
 interface PlanSpDateSheet {
   sheetName: string;
   isoDate: string;
 }
 
-interface PlanSpCachedFile {
+interface ZipEntryMeta {
+  name: string;
+  method: number;
+  compSize: number;
+  uncompSize: number;
+  localHeaderOff: number;
+}
+
+interface PlanSpCachedIndex {
   fetchedAt: number;
-  buffer: Buffer;
-  sheetNames: string[];
+  finalUrl: string;
+  cookieHeader: string;
+  fullBuffer: Buffer | null; // non-null only if server returned full 200 instead of 206 Range
+  entries: Map<string, ZipEntryMeta>;
+  sheetPathByName: Map<string, string>;
   dateSheets: PlanSpDateSheet[];
   extractedBySheet: Map<string, { nons: string[]; uniqueCount: number; source: 'column' | 'slots' }>;
 }
 
-const planSpCache = new Map<string, PlanSpCachedFile>();
-const planSpInFlight = new Map<string, Promise<PlanSpCachedFile>>();
+const planSpCache = new Map<string, PlanSpCachedIndex>();
+const planSpInFlight = new Map<string, Promise<PlanSpCachedIndex>>();
 
 function isIpLiteral(host: string): boolean {
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true;
@@ -1261,7 +1273,80 @@ async function readResponseWithLimit(resp: globalThis.Response, maxBytes: number
   return Buffer.concat(chunks, total);
 }
 
-async function downloadSharePointXlsx(rawUrl: string): Promise<Buffer> {
+function decodeXmlEntities(s: string): string {
+  return s
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+
+function parseZipCentralDirectory(cdBuf: Buffer): Map<string, ZipEntryMeta> {
+  const entries = new Map<string, ZipEntryMeta>();
+  let off = 0;
+  while (off + 46 <= cdBuf.length && cdBuf.readUInt32LE(off) === 0x02014b50) {
+    const method = cdBuf.readUInt16LE(off + 10);
+    const compSize = cdBuf.readUInt32LE(off + 20);
+    const uncompSize = cdBuf.readUInt32LE(off + 24);
+    const nameLen = cdBuf.readUInt16LE(off + 28);
+    const extraLen = cdBuf.readUInt16LE(off + 30);
+    const commentLen = cdBuf.readUInt16LE(off + 32);
+    const localHeaderOff = cdBuf.readUInt32LE(off + 42);
+    const name = cdBuf.slice(off + 46, off + 46 + nameLen).toString('utf8');
+    entries.set(name, { name, method, compSize, uncompSize, localHeaderOff });
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+
+async function fetchSpRange(finalUrl: string, cookieHeader: string, start: number, end: number): Promise<Buffer> {
+  if (!isAllowedSharePointUrl(finalUrl, true)) {
+    throw new Error('ปฏิเสธปลายทางที่ไม่ใช่ SharePoint');
+  }
+  const resp = await fetch(finalUrl, {
+    method: 'GET',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15_000),
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      Range: `bytes=${start}-${end}`,
+      ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+    },
+  });
+  if (resp.status !== 206 && resp.status !== 200) {
+    throw new Error(`โหลดข้อมูลบางส่วนจาก SharePoint ไม่สำเร็จ (HTTP ${resp.status})`);
+  }
+  return readResponseWithLimit(resp, 25 * 1024 * 1024);
+}
+
+async function readZipEntryFromIndex(index: PlanSpCachedIndex, entryPath: string): Promise<Buffer> {
+  const entry = index.entries.get(entryPath);
+  if (!entry) {
+    throw new Error(`ไม่พบโครงสร้างไฟล์ ${entryPath} ใน Excel`);
+  }
+  let raw: Buffer;
+  if (index.fullBuffer) {
+    raw = index.fullBuffer.subarray(entry.localHeaderOff);
+  } else {
+    const fetchEnd = entry.localHeaderOff + 30 + entry.name.length + 512 + entry.compSize;
+    raw = await fetchSpRange(index.finalUrl, index.cookieHeader, entry.localHeaderOff, fetchEnd);
+  }
+  if (raw.length < 30 || raw.readUInt32LE(0) !== 0x04034b50) {
+    throw new Error(`หัวไฟล์ ZIP ไม่ถูกต้อง (${entryPath})`);
+  }
+  const nameLen = raw.readUInt16LE(26);
+  const extraLen = raw.readUInt16LE(28);
+  const dataStart = 30 + nameLen + extraLen;
+  const compData = raw.subarray(dataStart, dataStart + entry.compSize);
+  if (entry.method === 0) return Buffer.from(compData);
+  if (entry.method === 8) return zlib.inflateRawSync(compData);
+  throw new Error(`ไม่รองรับรูปแบบการบีบอัด ZIP (${entry.method})`);
+}
+
+async function resolveSharePointZipIndex(rawUrl: string): Promise<PlanSpCachedIndex> {
   if (!isAllowedSharePointUrl(rawUrl, false)) {
     throw new Error('ลิงก์ต้องเป็น HTTPS ของ SharePoint หรือ OneDrive เท่านั้น');
   }
@@ -1280,9 +1365,10 @@ async function downloadSharePointXlsx(rawUrl: string): Promise<Buffer> {
     const resp = await fetch(currentUrl, {
       method: 'GET',
       redirect: 'manual',
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(20_000),
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Range: 'bytes=-65536',
         Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream,*/*',
         ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
@@ -1306,16 +1392,77 @@ async function downloadSharePointXlsx(rawUrl: string): Promise<Buffer> {
     if (resp.status === 401 || resp.status === 403) {
       throw new Error('ไม่มีสิทธิ์เข้าถึงไฟล์ SharePoint (กรุณาตรวจสอบว่าเปิดแชร์ลิงก์แบบทุกคนที่มีลิงก์แล้ว)');
     }
-    if (!resp.ok) {
+    if (resp.status !== 206 && resp.status !== 200) {
       throw new Error(`ดาวน์โหลดไฟล์จาก SharePoint ไม่สำเร็จ (HTTP ${resp.status})`);
     }
 
-    const buf = await readResponseWithLimit(resp, PLAN_SP_MAX_BYTES);
-    const isZipMagic = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
-    if (!isZipMagic) {
+    const tailBuf = await readResponseWithLimit(resp, PLAN_SP_MAX_BYTES);
+    const eocdOff = tailBuf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    if (eocdOff < 0 || eocdOff + 22 > tailBuf.length) {
       throw new Error('ไฟล์ที่ได้ไม่ใช่ .xlsx (ลิงก์อาจต้องล็อกอินหรือหมดอายุ)');
     }
-    return buf;
+
+    const cdSize = tailBuf.readUInt32LE(eocdOff + 12);
+    const cdOffset = tailBuf.readUInt32LE(eocdOff + 16);
+    if (cdOffset === 0xffffffff || cdSize === 0xffffffff) {
+      throw new Error('ไฟล์ Excel เป็นรูปแบบ ZIP64 ที่ยังไม่รองรับ');
+    }
+
+    const finalCookie = Array.from(cookieJar.entries())
+      .map(([k, v]) => `${k}=${v}`)
+      .join('; ');
+    const isFullBody = resp.status === 200;
+    const crMatch = (resp.headers.get('content-range') || '').match(/bytes\s+(\d+)-(\d+)\/(\d+)/);
+    const tailStart = isFullBody ? 0 : (crMatch ? Number(crMatch[1]) : 0);
+
+    let cdBuf: Buffer;
+    if (cdOffset >= tailStart && cdOffset + cdSize <= tailStart + tailBuf.length) {
+      cdBuf = tailBuf.subarray(cdOffset - tailStart, cdOffset - tailStart + cdSize);
+    } else {
+      cdBuf = await fetchSpRange(currentUrl, finalCookie, cdOffset, cdOffset + cdSize - 1);
+    }
+
+    const entries = parseZipCentralDirectory(cdBuf);
+    const tempIndex: PlanSpCachedIndex = {
+      fetchedAt: Date.now(),
+      finalUrl: currentUrl,
+      cookieHeader: finalCookie,
+      fullBuffer: isFullBody ? tailBuf : null,
+      entries,
+      sheetPathByName: new Map(),
+      dateSheets: [],
+      extractedBySheet: new Map(),
+    };
+
+    const [wbXmlBuf, relsXmlBuf] = await Promise.all([
+      readZipEntryFromIndex(tempIndex, 'xl/workbook.xml'),
+      readZipEntryFromIndex(tempIndex, 'xl/_rels/workbook.xml.rels'),
+    ]);
+
+    const relMap = new Map<string, string>();
+    for (const m of relsXmlBuf.toString('utf8').matchAll(/<Relationship\b[^>]*>/g)) {
+      const idM = m[0].match(/\bId="([^"]+)"/);
+      const tM = m[0].match(/\bTarget="([^"]+)"/);
+      if (idM && tM) {
+        const cleanTarget = tM[1].replace(/^\//, '').replace(/^xl\//, '');
+        relMap.set(idM[1], `xl/${cleanTarget}`);
+      }
+    }
+
+    for (const m of wbXmlBuf.toString('utf8').matchAll(/<sheet\b[^>]*>/g)) {
+      const nameM = m[0].match(/\bname="([^"]+)"/);
+      const ridM = m[0].match(/\br:id="([^"]+)"/);
+      if (!nameM || !ridM) continue;
+      const sheetName = decodeXmlEntities(nameM[1]);
+      const targetPath = relMap.get(ridM[1]);
+      if (!targetPath) continue;
+      tempIndex.sheetPathByName.set(sheetName, targetPath);
+      const isoDate = parseSheetDateToIso(sheetName);
+      if (isoDate) tempIndex.dateSheets.push({ sheetName, isoDate });
+    }
+    tempIndex.dateSheets.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+
+    return tempIndex;
   }
 
   throw new Error('SharePoint เปลี่ยนเส้นทางหลายครั้งเกินไป');
@@ -1330,45 +1477,30 @@ function pruneExpiredPlanSpCache() {
   }
 }
 
-async function loadSharePointWorkbook(sourceId: string, url: string, forceRefresh: boolean): Promise<{ file: PlanSpCachedFile; cached: boolean }> {
+async function loadSharePointIndex(sourceId: string, url: string, forceRefresh: boolean): Promise<{ index: PlanSpCachedIndex; cached: boolean }> {
   pruneExpiredPlanSpCache();
   const cacheKey = `${sourceId}|${url}`;
   const existing = planSpCache.get(cacheKey);
   if (!forceRefresh && existing && Date.now() - existing.fetchedAt < PLAN_SP_CACHE_TTL_MS) {
-    return { file: existing, cached: true };
+    return { index: existing, cached: true };
   }
 
   const inflight = planSpInFlight.get(cacheKey);
   if (inflight && !forceRefresh) {
-    const file = await inflight;
-    return { file, cached: false };
+    const index = await inflight;
+    return { index, cached: false };
   }
 
-  const job = (async (): Promise<PlanSpCachedFile> => {
-    const buffer = await downloadSharePointXlsx(url);
-    const meta = XLSX.read(buffer, { type: 'buffer', bookSheets: true });
-    const sheetNames = meta.SheetNames || [];
-    const dateSheets: PlanSpDateSheet[] = [];
-    for (const sheetName of sheetNames) {
-      const isoDate = parseSheetDateToIso(sheetName);
-      if (isoDate) dateSheets.push({ sheetName, isoDate });
-    }
-    dateSheets.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
-    const entry: PlanSpCachedFile = {
-      fetchedAt: Date.now(),
-      buffer,
-      sheetNames,
-      dateSheets,
-      extractedBySheet: new Map(),
-    };
-    planSpCache.set(cacheKey, entry);
-    return entry;
+  const job = (async (): Promise<PlanSpCachedIndex> => {
+    const index = await resolveSharePointZipIndex(url);
+    planSpCache.set(cacheKey, index);
+    return index;
   })();
 
   planSpInFlight.set(cacheKey, job);
   try {
-    const file = await job;
-    return { file, cached: false };
+    const index = await job;
+    return { index, cached: false };
   } finally {
     if (planSpInFlight.get(cacheKey) === job) {
       planSpInFlight.delete(cacheKey);
@@ -1376,93 +1508,94 @@ async function loadSharePointWorkbook(sourceId: string, url: string, forceRefres
   }
 }
 
-function extractPlanSheetNons(buffer: Buffer, sheetName: string): { nons: string[]; uniqueCount: number; source: 'column' | 'slots' } {
-  const wb = XLSX.read(buffer, {
-    type: 'buffer',
-    sheets: [sheetName],
-    cellStyles: false,
-    cellHTML: false,
-    cellFormula: false,
-  });
-  const ws = wb.Sheets[sheetName];
-  if (!ws) {
+function parseSharedStringsXml(xml: string): string[] {
+  const out: string[] = [];
+  const siRe = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+  let m: RegExpExecArray | null;
+  while ((m = siRe.exec(xml)) !== null) {
+    let text = '';
+    const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+    let tm: RegExpExecArray | null;
+    while ((tm = tRe.exec(m[1])) !== null) text += tm[1];
+    out.push(decodeXmlEntities(text));
+  }
+  return out;
+}
+
+async function extractPlanSheetNonsFast(
+  index: PlanSpCachedIndex,
+  sheetName: string
+): Promise<{ nons: string[]; uniqueCount: number; source: 'column' | 'slots' }> {
+  const targetPath = index.sheetPathByName.get(sheetName);
+  if (!targetPath) {
     return { nons: [], uniqueCount: 0, source: 'column' };
   }
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: '' });
+  const sheetXml = (await readZipEntryFromIndex(index, targetPath)).toString('utf8');
 
-  // 1. Locate "เลข NON ไว้อัปงาน" column header(s)
-  let nonHdrRow = -1;
-  let nonHdrCol = -1;
-  for (let r = 0; r < rows.length; r++) {
-    const row = rows[r];
-    if (!Array.isArray(row)) continue;
-    const limit = Math.min(row.length, 15);
-    for (let c = 0; c < limit; c++) {
-      const val = String(row[c] ?? '').trim();
-      if (/เลข\s*non\s*ไว้อัปงาน|เลข\s*non$/i.test(val)) {
-        nonHdrRow = r;
-        nonHdrCol = c;
-        break;
-      }
-    }
-    if (nonHdrRow >= 0) break;
-  }
-
-  const colNons: string[] = [];
-  if (nonHdrRow >= 0 && nonHdrCol >= 0) {
-    for (let r = nonHdrRow + 1; r < rows.length; r++) {
-      const row = rows[r];
-      if (!Array.isArray(row)) continue;
-      const cell = String(row[nonHdrCol] ?? '').trim();
-      if (/^[1-9]\d{7,11}$/.test(cell)) {
-        colNons.push(cell);
-      }
+  // Fast Path: read Column A direct/cached formula values (no need to download multi-MB sharedStrings.xml!)
+  const colANons: string[] = [];
+  const cRe = /<c\b([^>]*[^/])>([\s\S]*?)<\/c>/g;
+  let m: RegExpExecArray | null;
+  while ((m = cRe.exec(sheetXml)) !== null) {
+    const attrs = m[1];
+    const refM = attrs.match(/\br="([A-Z]+)(\d+)"/);
+    if (!refM || refM[1] !== 'A') continue;
+    const tM = attrs.match(/\bt="([^"]+)"/);
+    const type = tM ? tM[1] : '';
+    if (type === 's') continue;
+    const vM = m[2].match(/<v>([\s\S]*?)<\/v>/);
+    if (!vM) continue;
+    const val = decodeXmlEntities(vM[1]).trim();
+    if (/^[1-9]\d{7,11}$/.test(val)) {
+      colANons.push(val);
     }
   }
 
-  // 2. Scan slot grid cells (e.g. s1/8802713560/เมืองสมุทรปราการ/09:00:00 PB) above the summary header
+  if (colANons.length > 0) {
+    return {
+      nons: colANons,
+      uniqueCount: new Set(colANons).size,
+      source: 'column',
+    };
+  }
+
+  // Fallback Path (only if Column A has 0 values): read sharedStrings.xml and scan slot cells (s1/880...)
+  const sstBuf = index.entries.has('xl/sharedStrings.xml')
+    ? await readZipEntryFromIndex(index, 'xl/sharedStrings.xml')
+    : null;
+  const sst = sstBuf ? parseSharedStringsXml(sstBuf.toString('utf8')) : [];
   const slotNons: string[] = [];
-  const slotRowLimit = nonHdrRow >= 0 ? nonHdrRow : rows.length;
-  for (let r = 0; r < slotRowLimit; r++) {
-    const row = rows[r];
-    if (!Array.isArray(row)) continue;
-    for (let c = 0; c < row.length; c++) {
-      const text = String(row[c] ?? '').trim();
-      if (!text || !text.includes('/')) continue;
-      const segs = text.split('/');
-      const second = (segs[1] || '').trim();
-      if (/^[1-9]\d{7,11}$/.test(second)) {
-        slotNons.push(second);
-        continue;
-      }
-      const matches = text.match(/\b(?:88\d{8}|89\d{8}|9\d{9})\b/g);
-      if (matches) {
-        for (const m of matches) slotNons.push(m);
-      }
+  const cRe2 = /<c\b([^>]*[^/])>([\s\S]*?)<\/c>/g;
+  while ((m = cRe2.exec(sheetXml)) !== null) {
+    const attrs = m[1];
+    const inner = m[2];
+    const tM = attrs.match(/\bt="([^"]+)"/);
+    const type = tM ? tM[1] : '';
+    let text = '';
+    if (type === 'inlineStr') {
+      const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+      let tm: RegExpExecArray | null;
+      while ((tm = tRe.exec(inner)) !== null) text += tm[1];
+      text = decodeXmlEntities(text).trim();
+    } else {
+      const vM = inner.match(/<v>([\s\S]*?)<\/v>/);
+      if (!vM) continue;
+      text = type === 's' ? (sst[Number(vM[1])] || '').trim() : decodeXmlEntities(vM[1]).trim();
     }
-  }
-
-  let finalNons: string[];
-  let source: 'column' | 'slots';
-  if (colNons.length > 0) {
-    source = 'column';
-    const seen = new Set(colNons);
-    finalNons = [...colNons];
-    for (const sn of slotNons) {
-      if (!seen.has(sn)) {
-        finalNons.push(sn);
-        seen.add(sn);
-      }
+    if (!text || !text.includes('/')) continue;
+    const seg = (text.split('/')[1] || '').trim();
+    if (/^[1-9]\d{7,11}$/.test(seg)) {
+      slotNons.push(seg);
+    } else {
+      const hits = text.match(/\b(?:88\d{8}|89\d{8}|9\d{9})\b/g);
+      if (hits) slotNons.push(...hits);
     }
-  } else {
-    source = 'slots';
-    finalNons = slotNons;
   }
 
   return {
-    nons: finalNons,
-    uniqueCount: new Set(finalNons).size,
-    source,
+    nons: slotNons,
+    uniqueCount: new Set(slotNons).size,
+    source: 'slots',
   };
 }
 
@@ -1512,34 +1645,34 @@ async function handlePlanSpSync(req: Request, res: Response) {
         }
 
         try {
-          const { file, cached } = await loadSharePointWorkbook(id, targetUrl, forceRefresh);
-          const recentDates = file.dateSheets.slice(-30).map((d) => d.isoDate).reverse();
+          const { index, cached } = await loadSharePointIndex(id, targetUrl, forceRefresh);
+          const recentDates = index.dateSheets.slice(-30).map((d) => d.isoDate).reverse();
           recentDates.forEach((d) => allDatesSet.add(d));
 
-          let matched = file.dateSheets.find((d) => d.isoDate === requestedIso);
+          let matched = index.dateSheets.find((d) => d.isoDate === requestedIso);
           let fallbackUsed = false;
-          if (!matched && !rawDate && file.dateSheets.length > 0) {
-            matched = file.dateSheets[file.dateSheets.length - 1];
+          if (!matched && !rawDate && index.dateSheets.length > 0) {
+            matched = index.dateSheets[index.dateSheets.length - 1];
             fallbackUsed = true;
           }
 
           if (!matched) {
-            const latestIso = file.dateSheets.length > 0 ? file.dateSheets[file.dateSheets.length - 1].isoDate : null;
+            const latestIso = index.dateSheets.length > 0 ? index.dateSheets[index.dateSheets.length - 1].isoDate : null;
             teamResults[id] = {
               ok: false,
               label: preset.label,
               cached,
-              fetchedAt: file.fetchedAt,
+              fetchedAt: index.fetchedAt,
               availableDates: recentDates,
               error: `ไม่พบชีทของวันที่ ${requestedIso}` + (latestIso ? ` (ชีทล่าสุดในไฟล์คือ ${latestIso})` : ''),
             };
             return;
           }
 
-          let extracted = file.extractedBySheet.get(matched.sheetName);
+          let extracted = index.extractedBySheet.get(matched.sheetName);
           if (!extracted) {
-            extracted = extractPlanSheetNons(file.buffer, matched.sheetName);
-            file.extractedBySheet.set(matched.sheetName, extracted);
+            extracted = await extractPlanSheetNonsFast(index, matched.sheetName);
+            index.extractedBySheet.set(matched.sheetName, extracted);
           }
           teamResults[id] = {
             ok: true,
@@ -1552,7 +1685,7 @@ async function handlePlanSpSync(req: Request, res: Response) {
             uniqueCount: extracted.uniqueCount,
             source: extracted.source,
             cached,
-            fetchedAt: file.fetchedAt,
+            fetchedAt: index.fetchedAt,
             availableDates: recentDates,
           };
         } catch (err: any) {
