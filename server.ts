@@ -1083,6 +1083,505 @@ app.get('/api/gas/config', handleGetWorkGasConfig);
 app.post('/api/gas/config', handlePostWorkGasConfig);
 app.post('/api/gas/upload', handleWorkGasUpload);
 
+/* ==================== Plan Updater SharePoint Auto-Sync ==================== */
+
+interface PlanSpSource {
+  id: 'wnp' | 'ict' | 'origin' | 'kt';
+  label: string;
+  defaultUrl: string;
+}
+
+const PLAN_SP_SOURCES: PlanSpSource[] = [
+  {
+    id: 'wnp',
+    label: 'WNP (BKK)',
+    defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQBVJLbdx2C9Rry6Qn8G6d1kAZxADGPGquSNep44ZEiS3ro?e=apq6jw',
+  },
+  {
+    id: 'ict',
+    label: 'ICT (BKK)',
+    defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAY_jxGRoJTTaB9rm31URioAexzgJBkXO8sJ4606XB3AGM?e=IvidVO',
+  },
+  {
+    id: 'origin',
+    label: 'Origin Fiber (BKK)',
+    defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAUiSPyPnFIRLpC6g9_8zd7AdDF6q4PgYdrWG6kuIu5wrA?e=zsDkPh',
+  },
+  {
+    id: 'kt',
+    label: 'KT (รวม BKK / Phra Pradaeng / Samut Prakan)',
+    defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQCg99_RPTS1T5X0ptZSFSUjAeXHiH8XTtjc7gYQBm1-Au0?e=pbqUfE',
+  },
+];
+
+const PLAN_SP_SOURCE_MAP = new Map<string, PlanSpSource>(PLAN_SP_SOURCES.map((s) => [s.id, s]));
+const PLAN_SP_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
+const PLAN_SP_MAX_BYTES = 120 * 1024 * 1024; // 120 MB safety cap
+
+interface PlanSpDateSheet {
+  sheetName: string;
+  isoDate: string;
+}
+
+interface PlanSpCachedFile {
+  fetchedAt: number;
+  buffer: Buffer;
+  sheetNames: string[];
+  dateSheets: PlanSpDateSheet[];
+  extractedBySheet: Map<string, { nons: string[]; uniqueCount: number; source: 'column' | 'slots' }>;
+}
+
+const planSpCache = new Map<string, PlanSpCachedFile>();
+const planSpInFlight = new Map<string, Promise<PlanSpCachedFile>>();
+
+function isIpLiteral(host: string): boolean {
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true;
+  if (host.includes(':') || host.startsWith('[')) return true;
+  return false;
+}
+
+function isAllowedSharePointUrl(rawUrl: string, allowRedirectHost = false): boolean {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:') return false;
+    if (u.username || u.password) return false;
+    if (u.port && u.port !== '443') return false;
+    const host = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (!host || host === 'localhost' || isIpLiteral(host)) return false;
+    if (!/^[a-z0-9.-]+$/.test(host)) return false;
+
+    const isBaseAllowed =
+      (host.endsWith('.sharepoint.com') && host.length > '.sharepoint.com'.length) ||
+      host === 'onedrive.live.com' ||
+      host === '1drv.ms';
+    if (isBaseAllowed) return true;
+
+    if (allowRedirectHost) {
+      return (
+        (host.endsWith('.sharepointonline.com') && host.length > '.sharepointonline.com'.length) ||
+        (host.endsWith('.svc.ms') && host.length > '.svc.ms'.length) ||
+        (host.endsWith('.onedrive.com') && host.length > '.onedrive.com'.length) ||
+        (host.endsWith('.officeapps.live.com') && host.length > '.officeapps.live.com'.length)
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function getBangkokTodayIso(): string {
+  const now = new Date();
+  const bkk = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const y = bkk.getUTCFullYear();
+  const m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(bkk.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseSheetDateToIso(sheetName: string): string | null {
+  const s = String(sheetName || '').trim();
+  let m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (m) {
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    let year = Number(m[3]);
+    if (year > 2400) year -= 543;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year >= 2000 && year <= 2100) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (m) {
+    let year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    if (year > 2400) year -= 543;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year >= 2000 && year <= 2100) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  return null;
+}
+
+function normalizeRequestedDateToIso(rawDate: string): string | null {
+  const s = String(rawDate || '').trim();
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  return parseSheetDateToIso(s);
+}
+
+function collectResponseCookies(headers: Headers, jar: Map<string, string>) {
+  const anyHeaders = headers as unknown as { getSetCookie?: () => string[] };
+  let setCookies: string[] = [];
+  if (typeof anyHeaders.getSetCookie === 'function') {
+    setCookies = anyHeaders.getSetCookie();
+  } else {
+    const single = headers.get('set-cookie');
+    if (single) setCookies = single.split(/,(?=\s*[!#$%&'*+\-.^_`|~0-9A-Za-z]+=)/);
+  }
+  for (const raw of setCookies) {
+    const firstPart = raw.split(';')[0]?.trim();
+    if (!firstPart) continue;
+    const eqIdx = firstPart.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const name = firstPart.slice(0, eqIdx).trim();
+    const val = firstPart.slice(eqIdx + 1).trim();
+    if (name) jar.set(name, val);
+  }
+}
+
+async function readResponseWithLimit(resp: globalThis.Response, maxBytes: number): Promise<Buffer> {
+  const contentLen = Number(resp.headers.get('content-length') || '0');
+  if (contentLen > maxBytes) {
+    throw new Error('ไฟล์ Excel จาก SharePoint มีขนาดใหญ่เกินขีดจำกัดที่กำหนด');
+  }
+  if (!resp.body) {
+    const ab = await resp.arrayBuffer();
+    if (ab.byteLength > maxBytes) {
+      throw new Error('ไฟล์ Excel จาก SharePoint มีขนาดใหญ่เกินขีดจำกัดที่กำหนด');
+    }
+    return Buffer.from(ab);
+  }
+  const reader = resp.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error('ไฟล์ Excel จาก SharePoint มีขนาดใหญ่เกินขีดจำกัดที่กำหนด');
+      }
+      chunks.push(Buffer.from(value));
+    }
+  }
+  return Buffer.concat(chunks, total);
+}
+
+async function downloadSharePointXlsx(rawUrl: string): Promise<Buffer> {
+  if (!isAllowedSharePointUrl(rawUrl, false)) {
+    throw new Error('ลิงก์ต้องเป็น HTTPS ของ SharePoint หรือ OneDrive เท่านั้น');
+  }
+  const initialUrl = new URL(rawUrl);
+  initialUrl.searchParams.set('download', '1');
+
+  let currentUrl = initialUrl.toString();
+  const cookieJar = new Map<string, string>();
+  const maxRedirects = 8;
+
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const cookieHeader = Array.from(cookieJar.entries())
+      .map(([k, v]) => `${k}=${v}`)
+      .join('; ');
+
+    const resp = await fetch(currentUrl, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(45_000),
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream,*/*',
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+      },
+    });
+
+    collectResponseCookies(resp.headers, cookieJar);
+
+    if (resp.status >= 300 && resp.status < 400) {
+      const location = resp.headers.get('location');
+      if (!location) {
+        throw new Error(`SharePoint ส่งการเปลี่ยนเส้นทางที่ไม่สมบูรณ์ (HTTP ${resp.status})`);
+      }
+      const nextUrl = new URL(location, currentUrl).toString();
+      if (!isAllowedSharePointUrl(nextUrl, true)) {
+        throw new Error('ปฏิเสธการเปลี่ยนเส้นทางไปยังโดเมนที่ไม่ใช่ SharePoint');
+      }
+      currentUrl = nextUrl;
+      continue;
+    }
+
+    if (resp.status === 401 || resp.status === 403) {
+      throw new Error('ไม่มีสิทธิ์เข้าถึงไฟล์ SharePoint (กรุณาตรวจสอบว่าเปิดแชร์ลิงก์แบบทุกคนที่มีลิงก์แล้ว)');
+    }
+    if (!resp.ok) {
+      throw new Error(`ดาวน์โหลดไฟล์จาก SharePoint ไม่สำเร็จ (HTTP ${resp.status})`);
+    }
+
+    const buf = await readResponseWithLimit(resp, PLAN_SP_MAX_BYTES);
+    const isZipMagic = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+    if (!isZipMagic) {
+      throw new Error('ไฟล์ที่ได้ไม่ใช่ .xlsx (ลิงก์อาจต้องล็อกอินหรือหมดอายุ)');
+    }
+    return buf;
+  }
+
+  throw new Error('SharePoint เปลี่ยนเส้นทางหลายครั้งเกินไป');
+}
+
+function pruneExpiredPlanSpCache() {
+  const now = Date.now();
+  for (const [k, v] of planSpCache.entries()) {
+    if (now - v.fetchedAt > PLAN_SP_CACHE_TTL_MS) {
+      planSpCache.delete(k);
+    }
+  }
+}
+
+async function loadSharePointWorkbook(sourceId: string, url: string, forceRefresh: boolean): Promise<{ file: PlanSpCachedFile; cached: boolean }> {
+  pruneExpiredPlanSpCache();
+  const cacheKey = `${sourceId}|${url}`;
+  const existing = planSpCache.get(cacheKey);
+  if (!forceRefresh && existing && Date.now() - existing.fetchedAt < PLAN_SP_CACHE_TTL_MS) {
+    return { file: existing, cached: true };
+  }
+
+  const inflight = planSpInFlight.get(cacheKey);
+  if (inflight && !forceRefresh) {
+    const file = await inflight;
+    return { file, cached: false };
+  }
+
+  const job = (async (): Promise<PlanSpCachedFile> => {
+    const buffer = await downloadSharePointXlsx(url);
+    const meta = XLSX.read(buffer, { type: 'buffer', bookSheets: true });
+    const sheetNames = meta.SheetNames || [];
+    const dateSheets: PlanSpDateSheet[] = [];
+    for (const sheetName of sheetNames) {
+      const isoDate = parseSheetDateToIso(sheetName);
+      if (isoDate) dateSheets.push({ sheetName, isoDate });
+    }
+    dateSheets.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+    const entry: PlanSpCachedFile = {
+      fetchedAt: Date.now(),
+      buffer,
+      sheetNames,
+      dateSheets,
+      extractedBySheet: new Map(),
+    };
+    planSpCache.set(cacheKey, entry);
+    return entry;
+  })();
+
+  planSpInFlight.set(cacheKey, job);
+  try {
+    const file = await job;
+    return { file, cached: false };
+  } finally {
+    if (planSpInFlight.get(cacheKey) === job) {
+      planSpInFlight.delete(cacheKey);
+    }
+  }
+}
+
+function extractPlanSheetNons(buffer: Buffer, sheetName: string): { nons: string[]; uniqueCount: number; source: 'column' | 'slots' } {
+  const wb = XLSX.read(buffer, {
+    type: 'buffer',
+    sheets: [sheetName],
+    cellStyles: false,
+    cellHTML: false,
+    cellFormula: false,
+  });
+  const ws = wb.Sheets[sheetName];
+  if (!ws) {
+    return { nons: [], uniqueCount: 0, source: 'column' };
+  }
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: '' });
+
+  // 1. Locate "เลข NON ไว้อัปงาน" column header(s)
+  let nonHdrRow = -1;
+  let nonHdrCol = -1;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    if (!Array.isArray(row)) continue;
+    const limit = Math.min(row.length, 15);
+    for (let c = 0; c < limit; c++) {
+      const val = String(row[c] ?? '').trim();
+      if (/เลข\s*non\s*ไว้อัปงาน|เลข\s*non$/i.test(val)) {
+        nonHdrRow = r;
+        nonHdrCol = c;
+        break;
+      }
+    }
+    if (nonHdrRow >= 0) break;
+  }
+
+  const colNons: string[] = [];
+  if (nonHdrRow >= 0 && nonHdrCol >= 0) {
+    for (let r = nonHdrRow + 1; r < rows.length; r++) {
+      const row = rows[r];
+      if (!Array.isArray(row)) continue;
+      const cell = String(row[nonHdrCol] ?? '').trim();
+      if (/^[1-9]\d{7,11}$/.test(cell)) {
+        colNons.push(cell);
+      }
+    }
+  }
+
+  // 2. Scan slot grid cells (e.g. s1/8802713560/เมืองสมุทรปราการ/09:00:00 PB) above the summary header
+  const slotNons: string[] = [];
+  const slotRowLimit = nonHdrRow >= 0 ? nonHdrRow : rows.length;
+  for (let r = 0; r < slotRowLimit; r++) {
+    const row = rows[r];
+    if (!Array.isArray(row)) continue;
+    for (let c = 0; c < row.length; c++) {
+      const text = String(row[c] ?? '').trim();
+      if (!text || !text.includes('/')) continue;
+      const segs = text.split('/');
+      const second = (segs[1] || '').trim();
+      if (/^[1-9]\d{7,11}$/.test(second)) {
+        slotNons.push(second);
+        continue;
+      }
+      const matches = text.match(/\b(?:88\d{8}|89\d{8}|9\d{9})\b/g);
+      if (matches) {
+        for (const m of matches) slotNons.push(m);
+      }
+    }
+  }
+
+  let finalNons: string[];
+  let source: 'column' | 'slots';
+  if (colNons.length > 0) {
+    source = 'column';
+    const seen = new Set(colNons);
+    finalNons = [...colNons];
+    for (const sn of slotNons) {
+      if (!seen.has(sn)) {
+        finalNons.push(sn);
+        seen.add(sn);
+      }
+    }
+  } else {
+    source = 'slots';
+    finalNons = slotNons;
+  }
+
+  return {
+    nons: finalNons,
+    uniqueCount: new Set(finalNons).size,
+    source,
+  };
+}
+
+function handlePlanSpConfig(_req: Request, res: Response) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    todayIso: getBangkokTodayIso(),
+    sources: PLAN_SP_SOURCES,
+  });
+}
+
+async function handlePlanSpSync(req: Request, res: Response) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const body = (req.body && typeof req.body === 'object') ? req.body as Record<string, unknown> : {};
+    const rawDate = typeof body.date === 'string' ? body.date.trim() : '';
+    const requestedIso = normalizeRequestedDateToIso(rawDate) || getBangkokTodayIso();
+    const forceRefresh = body.refresh === true || body.refresh === '1' || body.refresh === 'true';
+    const customUrls = (body.customUrls && typeof body.customUrls === 'object' && !Array.isArray(body.customUrls))
+      ? (body.customUrls as Record<string, unknown>)
+      : {};
+
+    const requestedIds = Array.isArray(body.teamIds) && body.teamIds.length > 0
+      ? body.teamIds.map((x) => String(x)).filter((id) => PLAN_SP_SOURCE_MAP.has(id))
+      : PLAN_SP_SOURCES.map((s) => s.id);
+
+    if (requestedIds.length === 0) {
+      return res.status(400).json({ error: 'ไม่พบรหัสทีมที่รองรับ' });
+    }
+
+    const allDatesSet = new Set<string>();
+    const teamResults: Record<string, unknown> = {};
+
+    await Promise.all(
+      requestedIds.map(async (id) => {
+        const preset = PLAN_SP_SOURCE_MAP.get(id)!;
+        const customRaw = typeof customUrls[id] === 'string' ? (customUrls[id] as string).trim() : '';
+        const targetUrl = customRaw || preset.defaultUrl;
+
+        if (!isAllowedSharePointUrl(targetUrl, false)) {
+          teamResults[id] = {
+            ok: false,
+            label: preset.label,
+            error: 'ลิงก์ไม่ถูกต้อง (ต้องเป็น https://*.sharepoint.com หรือ OneDrive)',
+          };
+          return;
+        }
+
+        try {
+          const { file, cached } = await loadSharePointWorkbook(id, targetUrl, forceRefresh);
+          const recentDates = file.dateSheets.slice(-30).map((d) => d.isoDate).reverse();
+          recentDates.forEach((d) => allDatesSet.add(d));
+
+          let matched = file.dateSheets.find((d) => d.isoDate === requestedIso);
+          let fallbackUsed = false;
+          if (!matched && !rawDate && file.dateSheets.length > 0) {
+            matched = file.dateSheets[file.dateSheets.length - 1];
+            fallbackUsed = true;
+          }
+
+          if (!matched) {
+            const latestIso = file.dateSheets.length > 0 ? file.dateSheets[file.dateSheets.length - 1].isoDate : null;
+            teamResults[id] = {
+              ok: false,
+              label: preset.label,
+              cached,
+              fetchedAt: file.fetchedAt,
+              availableDates: recentDates,
+              error: `ไม่พบชีทของวันที่ ${requestedIso}` + (latestIso ? ` (ชีทล่าสุดในไฟล์คือ ${latestIso})` : ''),
+            };
+            return;
+          }
+
+          let extracted = file.extractedBySheet.get(matched.sheetName);
+          if (!extracted) {
+            extracted = extractPlanSheetNons(file.buffer, matched.sheetName);
+            file.extractedBySheet.set(matched.sheetName, extracted);
+          }
+          teamResults[id] = {
+            ok: true,
+            label: preset.label,
+            sheetName: matched.sheetName,
+            isoDate: matched.isoDate,
+            fallbackUsed,
+            nons: extracted.nons,
+            count: extracted.nons.length,
+            uniqueCount: extracted.uniqueCount,
+            source: extracted.source,
+            cached,
+            fetchedAt: file.fetchedAt,
+            availableDates: recentDates,
+          };
+        } catch (err: any) {
+          teamResults[id] = {
+            ok: false,
+            label: preset.label,
+            error: err?.message || 'ดึงข้อมูลจาก SharePoint ไม่สำเร็จ',
+          };
+        }
+      })
+    );
+
+    const availableDates = Array.from(allDatesSet).sort((a, b) => b.localeCompare(a));
+    res.json({
+      requestedDate: requestedIso,
+      availableDates,
+      syncedAt: Date.now(),
+      teams: teamResults,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'เกิดข้อผิดพลาดระหว่างดึงข้อมูล SharePoint' });
+  }
+}
+
+app.get('/api/plan-updater/sharepoint/config', handlePlanSpConfig);
+app.post('/api/plan-updater/sharepoint/sync', handlePlanSpSync);
+app.get('/apps/plan-updater/api/sharepoint/config', handlePlanSpConfig);
+app.post('/apps/plan-updater/api/sharepoint/sync', handlePlanSpSync);
+
 async function startServer() {
   app.get('/firebase-applet-config.json', (_req: Request, res: Response) => {
     res.sendFile(path.resolve(__dirname, 'firebase-applet-config.json'));

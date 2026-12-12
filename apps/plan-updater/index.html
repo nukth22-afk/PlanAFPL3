@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>อัปเดตแพลน/ติดตามปิดงาน</title>
-  <meta name="description" content="อัปเดตแพลนงานช่าง เทียบเลข non กับไฟล์ Excel MA / OM ดึงงานใหม่ ตรวจสอบงานหาย และติดตามปิดใบงานตาม Task Status">
+  <meta name="description" content="อัปเดตแพลนงานช่างหลายทีมพร้อมกัน รองรับนำเข้าไฟล์ Excel MA / OM หลายไฟล์ เทียบเลข non แยกตามทีม และติดตามปิดใบงานตาม Task Status">
   <meta property="og:title" content="อัปเดตแพลน/ติดตามปิดงาน">
-  <meta property="og:description" content="อัปเดตแพลนงานช่าง เทียบเลข non กับไฟล์ Excel MA / OM ดึงงานใหม่ ตรวจสอบงานหาย และติดตามปิดใบงานตาม Task Status">
+  <meta property="og:description" content="อัปเดตแพลนงานช่างหลายทีมพร้อมกัน รองรับนำเข้าไฟล์ Excel MA / OM หลายไฟล์ เทียบเลข non แยกตามทีม และติดตามปิดใบงานตาม Task Status">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/><path d='M3 3v5h5'/><path d='M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16'/><path d='M16 16h5v5'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
       --accent-hover: #6d28d9;
       --accent-fg: #ffffff;
       --accent-soft: rgba(124, 58, 237, 0.08);
-      --accent-border: rgba(124, 58, 237, 0.28);
+      --accent-border: rgba(124, 58, 237, 0.30);
       --ma-border: rgba(37, 99, 235, 0.35);
       --ma-bg: rgba(37, 99, 235, 0.04);
       --ma-hover: rgba(37, 99, 235, 0.08);
@@ -77,7 +77,7 @@
       --accent-hover: #8b5cf6;
       --accent-fg: #ffffff;
       --accent-soft: rgba(167, 139, 250, 0.14);
-      --accent-border: rgba(167, 139, 250, 0.35);
+      --accent-border: rgba(167, 139, 250, 0.38);
       --ma-border: rgba(96, 165, 250, 0.4);
       --ma-bg: rgba(37, 99, 235, 0.1);
       --ma-hover: rgba(37, 99, 235, 0.18);
@@ -96,8 +96,8 @@
       --info-bg: rgba(59, 130, 246, 0.14);
       --info-border: rgba(96, 165, 250, 0.35);
       --info-text: #93c5fd;
-      --new-bg: rgba(249, 115, 22, 0.12);
-      --new-border: rgba(251, 146, 60, 0.45);
+      --new-bg: rgba(249, 115, 22, 0.10);
+      --new-border: rgba(251, 146, 60, 0.42);
       --new-title: #fdba74;
       --copied-bg: rgba(234, 179, 8, 0.18);
       --copied-border: #eab308;
@@ -153,7 +153,7 @@
       max-width: 1440px;
       margin: 0 auto;
       padding: 0 24px;
-      height: 60px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -181,7 +181,7 @@
 
     .pu-brand-title {
       margin: 0;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text);
@@ -199,7 +199,7 @@
     .pu-main {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 20px 24px 48px;
+      padding: 18px 24px 48px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -213,11 +213,24 @@
       padding: 18px 20px;
     }
 
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+
     .panel h2 {
       margin: 0 0 12px;
       font-size: 15px;
       font-weight: 600;
       color: var(--text);
+    }
+
+    .panel-head h2 {
+      margin: 0;
     }
 
     .muted { color: var(--text-muted); }
@@ -233,9 +246,16 @@
       .grid2 { grid-template-columns: minmax(0, 1fr); }
     }
 
+    .drop-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .drop {
       width: 100%;
-      padding: 20px 16px;
+      padding: 18px 16px;
       border: 1.5px dashed var(--ma-border);
       border-radius: var(--radius-md);
       background-color: var(--ma-bg);
@@ -271,10 +291,87 @@
       font-weight: 600;
     }
 
-    .fstat {
-      margin-top: 8px;
+    .fstat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.45;
+      min-height: 22px;
+    }
+
+    /* Multi-file List */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+
+    .file-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .file-name {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-team-sel {
+      max-width: 200px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .file-rm {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .file-rm:hover {
+      background-color: var(--risk-bg);
+      border-color: var(--risk-border);
+      color: var(--risk-text);
     }
 
     /* Details / Expanders */
@@ -296,7 +393,9 @@
     /* Inputs, Selects, Textareas */
     textarea,
     select,
-    input[type="text"] {
+    input[type="text"],
+    input[type="date"],
+    input[type="url"] {
       font-family: inherit;
       font-size: 13px;
       color: var(--text);
@@ -318,7 +417,9 @@
 
     textarea:focus,
     select:focus,
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    input[type="url"]:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
@@ -349,7 +450,7 @@
     .tools {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px 10px;
       align-items: center;
       margin-bottom: 10px;
     }
@@ -386,9 +487,15 @@
     }
 
     .btn.small {
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12.5px;
       border-radius: 7px;
+    }
+
+    .btn.tiny {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
     }
 
     .btn.primary {
@@ -404,6 +511,18 @@
       color: var(--accent-fg);
     }
 
+    .btn.ghost-danger {
+      color: var(--danger);
+      border-color: var(--risk-border);
+      background-color: transparent;
+    }
+
+    .btn.ghost-danger:hover:not(:disabled) {
+      background-color: var(--risk-bg);
+      color: var(--risk-text);
+      border-color: var(--risk-border);
+    }
+
     #p3clear {
       background-color: var(--danger);
       border-color: var(--danger);
@@ -415,6 +534,38 @@
       background-color: var(--danger-hover);
       border-color: var(--danger-hover);
       color: #ffffff;
+    }
+
+    /* Segmented Controls */
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 5px 11px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.on {
+      background-color: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     /* Segmented 2-Tab Bar */
@@ -448,12 +599,299 @@
       border-color: transparent;
     }
 
+    /* 4-Card SharePoint Auto-Sync Grid */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .plan-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .plan-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .plan-card.has-data {
+      border-color: var(--ok-border);
+      background-color: var(--surface);
+    }
+
+    .plan-card.is-err {
+      border-color: var(--risk-border);
+      background-color: var(--risk-bg);
+    }
+
+    .plan-card.is-loading {
+      border-color: var(--accent-border);
+    }
+
+    .plan-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-card-title {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .plan-card-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .plan-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .plan-card-cnt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .plan-card.has-data .plan-card-cnt {
+      color: var(--ok-text);
+    }
+
+    .plan-card.is-err .plan-card-cnt {
+      color: var(--risk-text);
+    }
+
+    .sp-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .sp-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sp-link-a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sp-link-a:hover {
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .sp-non-list {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-height: 120px;
+      overflow-y: auto;
+      word-break: break-all;
+    }
+
+    .sp-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 820px) {
+      .sp-links-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .sp-link-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .sp-link-field input[type="url"] {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+
+    @keyframes puSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .is-spinning svg,
+    .is-spinning i {
+      animation: puSpin 0.9s linear infinite;
+    }
+
+    /* Interactive Team Filter Bar in Step 03 */
+    .team-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .team-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .team-btn:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-hover);
+    }
+
+    .team-btn.on {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .team-btn-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .team-btn-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .team-btn-stat.has-new {
+      color: var(--new-title);
+      font-weight: 600;
+    }
+
+    .team-btn-stat.all-ok {
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    /* Team-Grouped Result Cards */
+    .team-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .team-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      overflow: hidden;
+    }
+
+    .team-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 14px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-group-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .team-group-name {
+      font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .team-group-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .team-group-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-group .tscroll {
+      border: 0;
+      border-radius: 0;
+    }
+
     /* Summary Stat Grid */
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 2px;
     }
 
     .stat {
@@ -510,6 +948,8 @@
       margin-bottom: 10px;
     }
 
+    .banner:last-child { margin-bottom: 0; }
+
     .banner.ok {
       background-color: var(--ok-bg);
       border-color: var(--ok-border);
@@ -547,7 +987,8 @@
       border-color: var(--new-border);
     }
 
-    #p3newPanel.hasnew h2 {
+    #p3newPanel.hasnew > .panel-head h2,
+    #p3newPanel.hasnew > h2 {
       color: var(--new-title);
     }
 
@@ -606,7 +1047,7 @@
     table.data tbody tr:last-child td { border-bottom: 0; }
     table.data tbody tr:hover td { background-color: var(--surface-hover); }
 
-    #p3tbl .cpcol {
+    table.nw-table .cpcol {
       position: sticky;
       left: 0;
       z-index: 2;
@@ -614,22 +1055,22 @@
       border-right: 1px solid var(--border);
     }
 
-    #p3tbl thead .cpcol {
+    table.nw-table thead .cpcol {
       z-index: 3;
       background-color: var(--surface-muted);
     }
 
-    #p3tbl tbody tr:hover .cpcol {
+    table.nw-table tbody tr:hover .cpcol {
       background-color: var(--surface-hover);
     }
 
-    #p3tbl tr.copied td,
-    #p3tbl tr.copied .cpcol {
+    table.nw-table tr.copied td,
+    table.nw-table tr.copied .cpcol {
       background-color: var(--copied-bg);
       color: var(--copied-text);
     }
 
-    #p3tbl tr.copied [data-p3cp] { font-weight: 700; }
+    table.nw-table tr.copied [data-p3cp] { font-weight: 700; }
 
     .flash {
       animation: p3flash 1.2s ease-out;
@@ -645,7 +1086,8 @@
     #p3foaBox,
     #p3newPanel,
     #p3matchDet,
-    #p3warn {
+    #p3warn,
+    #p3nfPanel {
       scroll-margin-top: 72px;
     }
 
@@ -657,14 +1099,23 @@
       gap: 14px;
     }
 
-    #p3vUpdate[hidden],
-    #p3vTrack[hidden],
-    #p3out[hidden],
-    #p3trk[hidden],
-    #p3trkEmpty[hidden],
-    #p3nfPanel[hidden],
-    #p3mapDet[hidden] {
+    [hidden] {
       display: none !important;
+    }
+
+    /* Matched Team Groups */
+    .match-group {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .match-group:last-child { border-bottom: 0; }
+
+    .match-group-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
     }
 
     /* Toast */
@@ -700,6 +1151,8 @@
       .pu-main { padding: 14px 14px 36px; }
       .pu-count { display: none; }
       .panel { padding: 14px; }
+      .file-item { flex-wrap: wrap; }
+      .file-team-sel { max-width: 100%; width: 100%; }
     }
   </style>
   <script>
@@ -758,37 +1211,65 @@
   </header>
 
   <main class="pu-main" id="p3">
+    <!-- 01. Multi-File OSS Upload -->
     <section class="panel">
-      <h2>01. นำเข้าไฟล์ข้อมูลดิบลูกค้า (เลือกได้ทั้ง 2 ไฟล์)</h2>
+      <div class="panel-head">
+        <h2>01. นำเข้าไฟล์ข้อมูลดิบจากระบบ OSS (เลือกได้หลายไฟล์พร้อมกันทั้ง MA และ OM)</h2>
+        <span class="muted" style="font-size:12.5px">ลากวางหรือเลือกเพิ่มทีละหลายไฟล์ของแต่ละทีม ระบบรวมและแยกทีมให้อัตโนมัติ</span>
+      </div>
       <div class="grid2">
-        <div>
+        <div class="drop-col">
           <button class="drop" id="p3dropMA" type="button">
-            <b>Excel MA</b><br>
-            <span class="muted">คลิกหรือลากไฟล์มาวาง (.xlsx .xls .csv)</span>
+            <b>Excel MA (รองรับหลายไฟล์)</b><br>
+            <span class="muted">คลิกหรือลากไฟล์ทั้งหมดของทีม MA มาวางพร้อมกัน (.xlsx .xls .csv)</span>
           </button>
-          <input type="file" id="p3fileMA" hidden accept=".xlsx,.xls,.csv">
-          <div class="fstat muted" id="p3statMA">ยังไม่ได้เลือกไฟล์</div>
+          <input type="file" id="p3fileMA" hidden multiple accept=".xlsx,.xls,.csv">
+          <div class="fstat-bar">
+            <span class="muted" id="p3statMA">ยังไม่ได้เลือกไฟล์</span>
+            <button type="button" class="btn tiny ghost-danger" id="p3clrMA" hidden>ล้างไฟล์ MA</button>
+          </div>
+          <div class="file-list" id="p3listMA"></div>
         </div>
-        <div>
+        <div class="drop-col">
           <button class="drop om" id="p3dropOM" type="button">
-            <b>Excel OM</b><br>
-            <span class="muted">หัวข้อ Product Name ในไฟล์นี้ใช้แทน Title</span>
+            <b>Excel OM (รองรับหลายไฟล์)</b><br>
+            <span class="muted">เลือกหรือลากไฟล์ OM ได้หลายไฟล์ · ใช้คอลัมน์ Product Name แทน Title</span>
           </button>
-          <input type="file" id="p3fileOM" hidden accept=".xlsx,.xls,.csv">
-          <input type="hidden">
-          <div class="fstat muted" id="p3statOM">ยังไม่ได้เลือกไฟล์</div>
+          <input type="file" id="p3fileOM" hidden multiple accept=".xlsx,.xls,.csv">
+          <div class="fstat-bar">
+            <span class="muted" id="p3statOM">ยังไม่ได้เลือกไฟล์</span>
+            <button type="button" class="btn tiny ghost-danger" id="p3clrOM" hidden>ล้างไฟล์ OM</button>
+          </div>
+          <div class="file-list" id="p3listOM"></div>
         </div>
       </div>
+
       <div id="p3dropInfo"></div>
+
       <details style="margin-top:12px">
-        <summary>ทีม (Contract Team) ที่ไม่เอา — แถวของทีมเหล่านี้จะถูกลบออกก่อนเทียบ</summary>
+        <summary>ฟิกเฉพาะ 6 ทีมหลัก (อัปทีมอื่นมาจะคัดออกอัตโนมัติ)</summary>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-secondary)">
+          <div>1. AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++</div>
+          <div>2. AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB</div>
+          <div>3. AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB</div>
+          <div>4. AFPL_MA_KT (BKK)_4T_87325_FTH,PLB</div>
+          <div>5. AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB</div>
+          <div>6. AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB</div>
+        </div>
+        <p class="muted" style="margin:6px 0 0;font-size:12px">แถวที่เป็นทีมอื่นนอกเหนือจาก 6 ทีมนี้จะถูกคัดออกโดยอัตโนมัติก่อนนำไปเทียบแพลนและติดตามปิดงาน</p>
+      </details>
+
+      <details style="margin-top:10px">
+        <summary>ทีมย่อย (Contract Team) ที่ตัดออกเพิ่มเติม — แถวของทีมเหล่านี้จะถูกลบออกก่อนเทียบ</summary>
         <textarea id="p3dropTxt" style="margin-top:8px;min-height:80px" aria-label="รายชื่อทีมที่ไม่เอา"></textarea>
         <p class="muted" style="margin:6px 0 0;font-size:12px">1 บรรทัด = 1 ทีม · แก้แล้วกดออกจากช่องเพื่อบันทึก · จำไว้ในเครื่องนี้</p>
       </details>
+
       <details style="margin-top:10px" id="p3mapDet" hidden>
         <summary>ตรวจ / ปรับคอลัมน์ที่อ่านได้</summary>
         <div id="p3maps"></div>
       </details>
+
       <div class="tools" style="margin-top:12px;margin-bottom:0">
         <span class="muted" style="font-size:13px">ใช้ไฟล์ที่อัปโหลดร่วมกันทั้งสองเมนู</span>
         <span style="flex:1"></span>
@@ -805,32 +1286,62 @@
       <button type="button" class="p3tab" data-p3tab="track">ติดตามปิดงาน</button>
     </div>
 
+    <!-- TAB 1: Plan Update -->
     <div id="p3vUpdate">
-      <section class="panel">
-        <h2>02. วางเลข non จากแพลนงานที่มีอยู่แล้ว</h2>
-        <textarea id="p3paste" placeholder="วางเลข non หรือบรรทัดแพลนทั้งหมด เช่น s1/8880855038/วังทองหลาง/09:00:00 (1 บรรทัดต่อ 1 งาน หรือคั่นด้วยช่องว่าง/คอมมา) ระบบดึงเลข non ให้เอง"></textarea>
-        <div class="tools" style="margin-top:8px;margin-bottom:0">
-          <span class="muted" id="p3pinfo">ยังไม่ได้วางข้อมูล</span>
+      <section class="panel" id="p3spPanel">
+        <div class="panel-head">
+          <div>
+            <h2>02. แพลนงานจาก SharePoint (ดึงเลข NON อัตโนมัติ)</h2>
+            <span class="muted" style="font-size:12.5px" id="p3pinfo">กำลังเตรียมดึงเลข NON จาก SharePoint ทั้ง 4 ไฟล์...</span>
+          </div>
+          <div class="tools" style="margin:0">
+            <label class="muted" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">
+              <span>วันที่แพลน</span>
+              <input type="date" id="p3spDate" aria-label="วันที่แพลน SharePoint">
+            </label>
+            <button type="button" class="btn small primary" id="p3spSyncBtn">
+              <i data-lucide="refresh-cw" width="14" height="14"></i>
+              <span>ดึงข้อมูลใหม่</span>
+            </button>
+          </div>
         </div>
+
+        <div class="plan-grid" id="p3spGrid"></div>
+
+        <details style="margin-top:12px" id="p3spLinksDet">
+          <summary>ตั้งค่าลิงก์ SharePoint ทั้ง 4 ไฟล์</summary>
+          <div class="sp-links-grid" id="p3spLinksForm" style="margin-top:10px"></div>
+          <div class="tools" style="margin-top:10px;margin-bottom:0">
+            <button type="button" class="btn small primary" id="p3spSaveLinks">บันทึกลิงก์และดึงใหม่</button>
+            <button type="button" class="btn small" id="p3spResetLinks">คืนค่าลิงก์เริ่มต้น</button>
+            <span class="muted" style="font-size:12px">ไฟล์ต้องเปิดแชร์แบบทุกคนที่มีลิงก์ · ระบบจำลิงก์ที่แก้ไว้ในเครื่องนี้</span>
+          </div>
+        </details>
       </section>
 
       <section id="p3out" hidden>
-        <h2 style="margin:4px 0 0;font-size:16px">03. ผลการเทียบ</h2>
+        <h2 style="margin:4px 0 0;font-size:16px">03. ผลการเทียบ (แยกตามทีม)</h2>
         <div class="summary" id="p3sum"></div>
+        <div class="team-bar" id="p3teamBar"></div>
         <div id="p3warn"></div>
+
         <section class="panel" id="p3newPanel">
-          <h2>งานใหม่ที่ไม่มีในแพลน <span class="muted" style="font-weight:400" id="p3newn"></span></h2>
-          <div class="tools">
-            <label class="muted" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">
-              <span>ทีม</span>
-              <select id="p3nwTeam"></select>
-            </label>
-            <button class="btn small" id="p3nwSort" type="button">เรียงตามชื่อทีม</button>
-            <button class="btn small" id="p3cpTable" type="button">คัดลอกตาราง (บรรทัดแพลน / ช่าง / ทีม)</button>
+          <div class="panel-head" style="margin-bottom:10px">
+            <h2>งานใหม่ที่ไม่มีในแพลน <span class="muted" style="font-weight:400" id="p3newn"></span></h2>
+            <div class="tools" style="margin:0">
+              <div class="seg" id="p3nwMode">
+                <button type="button" class="seg-btn on" data-nwmode="grouped">แยกกลุ่มตามทีม</button>
+                <button type="button" class="seg-btn" data-nwmode="flat">ตารางรวม</button>
+              </div>
+              <button class="btn small primary" id="p3cpAllLines" type="button">คัดลอกบรรทัดแพลนทั้งหมด</button>
+              <button class="btn small" id="p3cpTable" type="button">คัดลอกตาราง (บรรทัดแพลน / ช่าง / ทีม)</button>
+            </div>
           </div>
-          <div class="tscroll"><table class="data" id="p3tbl"></table></div>
+          <div id="p3nwBody"></div>
         </section>
+
         <section class="panel" id="p3nfPanel" hidden></section>
+
         <section class="panel">
           <details id="p3matchDet">
             <summary id="p3matchSum">ตรงกับแพลนแล้ว</summary>
@@ -840,9 +1351,19 @@
       </section>
     </div>
 
+    <!-- TAB 2: Close-Job Tracking -->
     <div id="p3vTrack" hidden>
       <div id="p3trkEmpty" class="banner warn">ยังไม่มีข้อมูล — อัปโหลดไฟล์ Excel MA / OM ด้านบนก่อน</div>
       <div id="p3trk" hidden>
+        <div class="panel" style="padding:12px 16px">
+          <div class="tools" style="margin:0">
+            <label class="muted" style="font-size:13px;display:inline-flex;align-items:center;gap:8px">
+              <span>กรองตามทีม</span>
+              <select id="p3trkTeam"><option value="">ทุกทีม</option></select>
+            </label>
+            <span class="muted" style="font-size:12.5px" id="p3trkMeta"></span>
+          </div>
+        </div>
         <div class="summary" id="p3dash"></div>
         <section class="panel">
           <h2>04. สรุปสถานะงานตาม Task Status</h2>
@@ -869,7 +1390,7 @@
       el.textContent = msg;
       el.className = 'pu-toast show' + (kind === 'err' ? ' err' : '');
       clearTimeout(_toastTimer);
-      _toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2400);
+      _toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2600);
     }
 
     /* ===== District Reference & Parser ===== */
@@ -1105,11 +1626,177 @@
       return [{ name: 'CSV', rows: parseCSV(decodeText(buf)) }];
     }
 
-    /* ===== โปรแกรมอัปเดตแพลนงานช่าง / ติดตามปิดงาน ===== */
+    /* ===== โปรแกรมอัปเดตแพลนงานช่าง / ติดตามปิดงาน (Multi-File & 6-Team Edition) ===== */
     const P3 = (() => {
       const $$ = id => document.getElementById(id);
       const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]+/g, '');
+
+      /* Canonical 6 Teams (strict exact match only) */
+      const PRESET_TEAMS = [
+        {
+          id: 'wnp',
+          short: 'WNP (BKK)',
+          full: 'AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++',
+          exact: ['AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++'],
+          order: 1
+        },
+        {
+          id: 'ict',
+          short: 'ICT (BKK)',
+          full: 'AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB',
+          exact: [
+            'AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB',
+            'AFPL_MA_ICT_ICT Corporation (BKK)_4T_16054_82841_FTH,PLB'
+          ],
+          order: 2
+        },
+        {
+          id: 'origin',
+          short: 'Origin Fiber (BKK)',
+          full: 'AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB',
+          exact: ['AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB'],
+          order: 3
+        },
+        {
+          id: 'kt_bkk',
+          short: 'KT (BKK)',
+          full: 'AFPL_MA_KT (BKK)_4T_87325_FTH,PLB',
+          exact: ['AFPL_MA_KT (BKK)_4T_87325_FTH,PLB'],
+          order: 4
+        },
+        {
+          id: 'kt_ppd',
+          short: 'KT (Phra Pradaeng)',
+          full: 'AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB',
+          exact: ['AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB'],
+          order: 5
+        },
+        {
+          id: 'kt_spk',
+          short: 'KT (Samut Prakan)',
+          full: 'AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB',
+          exact: ['AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB'],
+          order: 6
+        }
+      ];
+      const PRESET_MAP = Object.fromEntries(PRESET_TEAMS.map(t => [t.id, t]));
+      const KT_IDS = new Set(['kt_bkk', 'kt_ppd', 'kt_spk']);
+
+      /* 4 Plan Input Boxes (KT 3 sub-teams combined in 1 box matching Plan 4T KT.xlsx) */
+      const PLAN_BOXES = [
+        {
+          id: 'wnp',
+          short: 'WNP (BKK)',
+          full: 'AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++',
+          teamIds: ['wnp']
+        },
+        {
+          id: 'ict',
+          short: 'ICT (BKK)',
+          full: 'AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB',
+          teamIds: ['ict'],
+          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAY_jxGRoJTTaB9rm31URioAexzgJBkXO8sJ4606XB3AGM?e=IvidVO'
+        },
+        {
+          id: 'origin',
+          short: 'Origin Fiber (BKK)',
+          full: 'AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB',
+          teamIds: ['origin'],
+          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAUiSPyPnFIRLpC6g9_8zd7AdDF6q4PgYdrWG6kuIu5wrA?e=zsDkPh'
+        },
+        {
+          id: 'kt',
+          short: 'KT (รวม BKK / Phra Pradaeng / Samut Prakan)',
+          full: 'AFPL_MA_KT (BKK / Phra Pradaeng / Samut Prakan)_4T_87325_FTH,PLB',
+          teamIds: ['kt_bkk', 'kt_ppd', 'kt_spk'],
+          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQCg99_RPTS1T5X0ptZSFSUjAeXHiH8XTtjc7gYQBm1-Au0?e=pbqUfE'
+        }
+      ];
+      const SP_DEFAULT_URLS = {
+        wnp: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQBVJLbdx2C9Rry6Qn8G6d1kAZxADGPGquSNep44ZEiS3ro?e=apq6jw',
+        ict: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAY_jxGRoJTTaB9rm31URioAexzgJBkXO8sJ4606XB3AGM?e=IvidVO',
+        origin: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAUiSPyPnFIRLpC6g9_8zd7AdDF6q4PgYdrWG6kuIu5wrA?e=zsDkPh',
+        kt: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQCg99_RPTS1T5X0ptZSFSUjAeXHiH8XTtjc7gYQBm1-Au0?e=pbqUfE'
+      };
+      const planTeamLabel = id => id === 'kt' ? 'KT (รวม 3 พื้นที่)' : teamInfo(id).short;
+      const planTeamMatchesFilter = (planTeams, filterId) =>
+        planTeams.includes(filterId) || (planTeams.includes('kt') && KT_IDS.has(filterId));
+
+      const KT_SPK_DISTRICTS = new Set(['บางนา', 'เมืองสมุทรปราการ', 'บางพลี', 'บางเสาธง', 'บางบ่อ', 'พระสมุทรเจดีย์']);
+      const KT_PPD_DISTRICTS = new Set(['พระประแดง', 'จอมทอง', 'บางบอน', 'บางขุนเทียน', 'ทุ่งครุ', 'ราษฎร์บูรณะ']);
+      const KT_SPK_SUBDIST_RE = /บางหัวเสือ|บางหญ้าแพรก|สำโรงใต้|สำโรงกลาง|สำโรง/;
+
+      /* Strict exact matcher for OSS Contract Team column (ONLY the 6 exact team names pass) */
+      const normExactTeam = s => String(s || '').normalize('NFKC').trim().replace(/\s*,\s*/g, ',').replace(/\s+/g, ' ').toLowerCase();
+      const EXACT_RULES = PRESET_TEAMS.flatMap(t => t.exact.map(ex => ({ id: t.id, target: normExactTeam(ex) })));
+
+      function matchExactAllowedTeam(rawTeam) {
+        const s = normExactTeam(rawTeam);
+        if (!s) return null;
+        // AIS FBSS OSS format: "<Company Thai>#<Company En> - <Exact Team Name>" or just "<Exact Team Name>"
+        const dashIdx = s.lastIndexOf(' - ');
+        const tail = dashIdx >= 0 ? s.slice(dashIdx + 3).trim() : s;
+        for (const rule of EXACT_RULES) {
+          if (s === rule.target || tail === rule.target) return rule.id;
+          if (s.endsWith(rule.target)) {
+            const before = s[s.length - rule.target.length - 1];
+            if (before === '-' || before === '#' || before === ' ' || before === ':' || before === '/') {
+              return rule.id;
+            }
+          }
+        }
+        return null;
+      }
+
+      /* Used ONLY for identifying Excel Plan workbook headers/sheet names (Step 02) */
+      function detectPresetFromText(text) {
+        const exactHit = matchExactAllowedTeam(text);
+        if (exactHit) return exactHit;
+        const s = String(text || '').toLowerCase();
+        if (!s.trim()) return null;
+        if (/\bwnp\b|afpl_ma_.*wnp|ดับเบิ้ลยู\s*เอ็นพี|w\.?\s*n\.?\s*p\.?\s*worldwide|afp[\s_]*ma[\s_]*monthly/.test(s)) return 'wnp';
+        if (/\bict\b|afpl_ma_ict|16054|82841|ict\s*corp|corperation|ไอซีที/.test(s)) return 'ict';
+        if (/origin\s*fiber|afpl_ma_origin|1012905|ออริจิ้น|\borigin\b/.test(s)) return 'origin';
+        const isKt = /afpl_ma_kt|k\.?\s*t\.?\s*wireless|เค\.?ที\.?ไวร์เลส|87325|\bkt[\s_(-]|\bkt[23]\b/.test(s);
+        if (isKt) {
+          if (/phra[\s_-]*pradaeng|พระประแดง|\bkt3\b/.test(s)) return 'kt_ppd';
+          if (/samut[\s_-]*prakan|สมุทรปราการ|\bkt2\b/.test(s)) return 'kt_spk';
+          if (/\(bkk\)|_bkk\b|\bbkk\b/.test(s)) return 'kt_bkk';
+          return 'kt_generic';
+        }
+        return null;
+      }
+
+      function resolveRowTeam(r, fileObj) {
+        // Explicit manual override by user on a specific file (only when user manually picks a team)
+        if (fileObj && fileObj.fileTeam && fileObj.fileTeam !== 'auto') {
+          return fileObj.fileTeam;
+        }
+        // Strict exact match ONLY against the 6 allowed team names in Contract Team
+        const exactHit = matchExactAllowedTeam(r.team);
+        if (exactHit) return exactHit;
+
+        if (r.team) return 'raw:' + r.team;
+        return 'other';
+      }
+
+      function teamInfo(tid) {
+        if (PRESET_MAP[tid]) return PRESET_MAP[tid];
+        if (String(tid || '').startsWith('raw:')) {
+          const raw = String(tid).slice(4);
+          return { id: tid, short: raw, full: raw, order: 50 };
+        }
+        return { id: 'other', short: 'ทีมอื่น / ไม่ระบุทีม', full: 'ไม่พบชื่อทีมในไฟล์', order: 99 };
+      }
+
+      function sortTeamIds(ids) {
+        return [...ids].sort((a, b) => {
+          const ta = teamInfo(a), tb = teamInfo(b);
+          return (ta.order - tb.order) || ta.short.localeCompare(tb.short, 'th');
+        });
+      }
+
       const FIELDS = [
         { k: 'title', th: 'Title / Product Name', req: true, syn: ['title', 'productname', 'product', 'ชื่อและประเภทงาน'] },
         { k: 'access', th: 'Access Number (non)', req: true, syn: ['accessnumber', 'accessno', 'internetno', 'internetnumber', 'non', 'access'] },
@@ -1117,24 +1804,82 @@
         { k: 'addr', th: 'Address', req: true, syn: ['address', 'ที่อยู่', 'ที่อยู่ลูกค้า'] },
         { k: 'eng', th: 'ชื่อช่าง (Field Engineer)', syn: ['fieldengineer', 'fieldengineername', 'engineer', 'ชื่อช่าง', 'ช่าง'] },
         { k: 'team', th: 'ชื่อทีม (Contract Team)', syn: ['contractteam', 'team', 'ทีม', 'ชื่อทีม'] },
+        { k: 'area', th: 'พื้นที่ (Area Name)', syn: ['areaname', 'area', 'พื้นที่'] },
         { k: 'status', th: 'Task Status (สถานะงาน)', syn: ['taskstatus', 'สถานะงาน'] },
         { k: 'ordst', th: 'สถานะใบงาน (เช่น FOA Reject)', syn: ['requeststatus', 'foastatus', 'orderstatus', 'workorderstatus', 'ticketstatus', 'สถานะใบงาน'] },
         { k: 'reject', th: 'Reject Reason', syn: ['rejectreason', 'สาเหตุreject', 'เหตุผลreject'] },
         { k: 'req', th: 'Request No. (ถ้ามี)', syn: ['requestno', 'siebelrequestno', 'request'] }
       ];
-      const SRC = { ma: { name: 'Excel MA', rows: [], map: {}, file: '' }, om: { name: 'Excel OM', rows: [], map: {}, file: '' } };
+
+      /* Multi-file sources */
+      const SRC = {
+        ma: { name: 'Excel MA', files: [] },
+        om: { name: 'Excel OM', files: [] }
+      };
+      let _fileSeq = 1;
+
       const DROP_DEF = [
         'หจก.เค.ที.ไวร์เลสแอนด์คอมมูนิเคชั่น (BKK)#K.T. Wireless & Communication (BKK) - Dealer_InstallAndMA_K.T. Wireless_K.T. Wireless (BKK)_(1G_ER)_87325_FTH',
         'หจก.เค.ที.ไวร์เลสแอนด์คอมมูนิเคชั่น (BKK)#K.T. Wireless & Communication (BKK) - Dealer_InstallAndMA_K.T. Wireless_K.T. Wireless (BKK)_87325_FTB'
       ];
       let dropTeams = DROP_DEF.slice();
       try { const x = JSON.parse(localStorage.getItem('p3drop') || 'null'); if (Array.isArray(x)) dropTeams = x.map(String); } catch (e) {}
+
       const lk = x => String(x || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
       const teamDropped = t => {
         const k = lk(t); if (!k) return false;
         return dropTeams.some(d => { const dk = lk(d); return dk && (dk === k || (dk.length >= 25 && k.length >= 25 && (k.startsWith(dk) || dk.startsWith(k)))); });
       };
-      let chkAt = null, planTokens = [], planCount = {}, res = null, droppedN = { ma: 0, om: 0 };
+
+      /* UI State */
+      let chkAt = null;
+      let nwMode = 'grouped'; // 'grouped' | 'flat'
+      let activeTeamFilter = ''; // '' = all teams
+      let trkTeamFilter = '';
+      let planEntries = [];
+      let planCount = {};
+      let planTeamMap = {}; // access -> Set<teamId>
+      let res = null;
+      let droppedN = { ma: 0, om: 0 };
+      let otherTeamDroppedN = { ma: 0, om: 0 };
+      let dupSkippedN = 0;
+      const copiedKeys = new Set();
+
+      /* SharePoint Auto-Sync State */
+      let spCustomUrls = {};
+      try {
+        const saved = JSON.parse(localStorage.getItem('p3sp_urls') || '{}');
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) spCustomUrls = saved;
+      } catch (e) {}
+      const spState = {};
+      PLAN_BOXES.forEach(b => {
+        spState[b.id] = { status: 'idle', nons: [], sheetName: '', isoDate: '', source: '', cached: false, fetchedAt: 0, error: '', showNons: false };
+      });
+      let spSyncingCount = 0;
+      let spLastSyncAt = 0;
+
+      function getBangkokTodayIso() {
+        const now = new Date();
+        const bkk = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+        const y = bkk.getUTCFullYear();
+        const m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(bkk.getUTCDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function getSpUrl(id) {
+        const custom = typeof spCustomUrls[id] === 'string' ? spCustomUrls[id].trim() : '';
+        return custom || SP_DEFAULT_URLS[id] || '';
+      }
+
+      function safeExternalUrl(url) {
+        try {
+          const u = new URL(String(url || '').trim());
+          return u.protocol === 'https:' ? u.toString() : '#';
+        } catch (e) {
+          return '#';
+        }
+      }
 
       function autoMap(hdr) {
         const h = hdr.map(norm), m = {};
@@ -1173,61 +1918,346 @@
       const FOA_RE = /foa[\s_-]*reject/i;
       const cellStr = v => v == null ? '' : (typeof v === 'number' ? String(v) : String(v).replace(/\s*[\r\n]+\s*/g, ' ').trim());
 
-      function parseRows(key) {
-        const S = SRC[key]; const out = []; if (!S.raw) return out;
-        S.raw.slice(1).forEach((row, i) => {
+      function parseFileRows(key, fileObj) {
+        const out = [];
+        if (!fileObj || !fileObj.raw || fileObj.raw.length <= 1) return out;
+        const map = fileObj.map;
+        fileObj.raw.slice(1).forEach((row, i) => {
           if (!row || !row.some(x => x !== '' && x != null)) return;
-          const g = k => { const c = S.map[k]; return c != null && c >= 0 ? row[c] : ''; };
-          const access = cellStr(g('access')).replace(/\D/g, '') ? cellStr(g('access')).trim() : cellStr(g('access'));
-          out.push({
-            src: key, rowNo: i + 2, access,
-            title: cellStr(g('title')), plan: g('plan'), addr: cellStr(g('addr')),
-            eng: cellStr(g('eng')), team: cellStr(g('team')), status: cellStr(g('status')),
-            ordst: cellStr(g('ordst')), reject: cellStr(g('reject')), req: cellStr(g('req')),
-            foa: FOA_RE.test(cellStr(g('ordst')) + ' ' + cellStr(g('status'))) || (!(S.map.ordst >= 0) && row.some(c => typeof c === 'string' && FOA_RE.test(c)))
+          const g = k => { const c = map[k]; return c != null && c >= 0 ? row[c] : ''; };
+          const rawAccess = cellStr(g('access'));
+          const access = rawAccess.replace(/\D/g, '') ? rawAccess.trim() : rawAccess;
+          const addr = cellStr(g('addr'));
+          const area = cellStr(g('area'));
+          const team = cellStr(g('team'));
+          const eng = cellStr(g('eng'));
+          let district = null;
+          try { district = parseDistrict(addr, []).name; } catch (e) {}
+          const r = {
+            src: key,
+            fileId: fileObj.id,
+            fileName: fileObj.name,
+            rowNo: i + 2,
+            access,
+            title: cellStr(g('title')),
+            plan: g('plan'),
+            addr,
+            area,
+            district,
+            eng,
+            team,
+            status: cellStr(g('status')),
+            ordst: cellStr(g('ordst')),
+            reject: cellStr(g('reject')),
+            req: cellStr(g('req')),
+            foa: FOA_RE.test(cellStr(g('ordst')) + ' ' + cellStr(g('status'))) || (!(map.ordst >= 0) && row.some(c => typeof c === 'string' && FOA_RE.test(c)))
+          };
+          r.teamId = resolveRowTeam(r, fileObj, district);
+          out.push(r);
+        });
+        return out;
+      }
+
+      function parseAllRows(key) {
+        const out = [];
+        SRC[key].files.forEach(f => {
+          parseFileRows(key, f).forEach(r => out.push(r));
+        });
+        return out;
+      }
+
+      /* Extract non tokens from pasted text (supports plan lines, bare numbers, and AFPL_MA_ headers) */
+      function extractNonRef(text, fixedTeamId) {
+        const out = [];
+        const allowHdrSwitch = !fixedTeamId || fixedTeamId === 'kt';
+        let curTeam = fixedTeamId || '';
+        String(text || '').replace(/\r/g, '').split('\n').forEach(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          if (allowHdrSwitch) {
+            const hdrTeam = detectPresetFromText(trimmed);
+            if (hdrTeam && PRESET_MAP[hdrTeam] && !/\d{8,}/.test(trimmed.replace(/16054|82841|1012905|87325/g, ''))) {
+              if (!fixedTeamId || KT_IDS.has(hdrTeam)) curTeam = hdrTeam;
+            }
+          }
+          if (trimmed.includes('/')) {
+            trimmed.split(/\s{2,}|\t/).forEach(chunk => {
+              const c = chunk.trim();
+              if (!c) return;
+              if (c.includes('/')) {
+                const seg = c.split('/');
+                const a = (seg[1] || '').trim();
+                if (/^\d{6,}$/.test(a)) { out.push({ a, t: c, teamId: curTeam }); return; }
+                const m = c.match(/\b(\d{8,12})\b/);
+                if (m) out.push({ a: m[1], t: c, teamId: curTeam });
+              } else if (/^\d{6,}$/.test(c)) {
+                out.push({ a: c, t: c, teamId: curTeam });
+              }
+            });
+            return;
+          }
+          trimmed.split(/[\s,;\t]+/).forEach(tok => {
+            const d = tok.trim();
+            if (/^\d{6,}$/.test(d)) out.push({ a: d, t: d, teamId: curTeam });
           });
         });
         return out;
       }
 
-      function extractNonRef(text) {
-        const out = [];
-        String(text || '').replace(/\r/g, '').split('\n').forEach(line => {
-          if (!line.trim()) return;
-          if (line.includes('/')) {
-            line.split(/\s{2,}|\t/).forEach(chunk => {
-              const seg = chunk.trim().split('/');
-              const a = (seg[1] || '').trim();
-              if (/^\d{6,}$/.test(a)) out.push({ a, t: chunk.trim() });
-              else if (!chunk.includes('/')) { /\d{6,}/.test(chunk) && out.push({ a: chunk.trim(), t: chunk.trim() }); }
-            });
-            return;
-          }
-          line.split(/[\s,;\t]+/).forEach(t => { const d = t.trim(); if (/^\d{6,}$/.test(d)) out.push({ a: d, t: d }); });
+      function collectPlanEntries() {
+        const entries = [];
+        PLAN_BOXES.forEach(b => {
+          const st = spState[b.id];
+          if (!st || !Array.isArray(st.nons)) return;
+          st.nons.forEach(non => {
+            entries.push({ a: non, t: non, teamId: b.id });
+          });
         });
-        return out;
+        return entries;
       }
 
-      const extractNon = text => extractNonRef(text).map(o => o.a);
+      function updateSpHeaderInfo() {
+        const el = $$('p3pinfo');
+        if (!el) return;
+        const okCount = PLAN_BOXES.filter(b => spState[b.id].status === 'ok').length;
+        const errCount = PLAN_BOXES.filter(b => spState[b.id].status === 'err').length;
+        const loadCount = PLAN_BOXES.filter(b => spState[b.id].status === 'loading').length;
+        if (loadCount > 0) {
+          el.textContent = 'กำลังดึงเลข NON จาก SharePoint (' + (PLAN_BOXES.length - loadCount) + '/' + PLAN_BOXES.length + ' ไฟล์)...';
+          return;
+        }
+        const total = planEntries.length;
+        const uniq = Object.keys(planCount).length;
+        const sheets = [...new Set(PLAN_BOXES.map(b => spState[b.id].sheetName).filter(Boolean))];
+        const timeStr = spLastSyncAt ? new Date(spLastSyncAt).toTimeString().slice(0, 8) : '';
+        if (okCount === 0 && errCount === 0) {
+          el.textContent = 'ยังไม่ได้ดึงข้อมูลแพลนจาก SharePoint';
+        } else {
+          el.textContent =
+            'ดึงสำเร็จ ' + okCount + '/' + PLAN_BOXES.length + ' ไฟล์ · รวม ' + total + ' รายการ' +
+            (total !== uniq ? ' (ไม่ซ้ำ ' + uniq + ' non)' : ' non') +
+            (sheets.length ? ' · ชีท ' + sheets.join(', ') : '') +
+            (errCount ? ' · มีข้อผิดพลาด ' + errCount + ' ไฟล์' : '') +
+            (timeStr ? ' · อัปเดต ' + timeStr : '');
+        }
+      }
+
+      function renderSpCards() {
+        const grid = $$('p3spGrid');
+        if (!grid) return;
+        grid.innerHTML = PLAN_BOXES.map(b => {
+          const st = spState[b.id];
+          const url = getSpUrl(b.id);
+          const safeHref = safeExternalUrl(url);
+          const cls = 'plan-card' + (st.status === 'ok' ? ' has-data' : '') + (st.status === 'err' ? ' is-err' : '') + (st.status === 'loading' ? ' is-loading' : '');
+          const uniq = new Set(st.nons || []).size;
+          let cntText = '—';
+          if (st.status === 'loading') cntText = 'กำลังโหลด...';
+          else if (st.status === 'ok') cntText = uniq + ' non' + (st.nons.length !== uniq ? ' (' + st.nons.length + ')' : '');
+          else if (st.status === 'err') cntText = 'ดึงไม่สำเร็จ';
+
+          let statusLine = 'รอการดึงข้อมูล';
+          if (st.status === 'loading') statusLine = 'กำลังดาวน์โหลดและอ่านชีทจาก SharePoint...';
+          else if (st.status === 'ok') {
+            statusLine = '✓ ชีท ' + esc(st.sheetName || st.isoDate || '-') + (st.cached ? ' (แคช)' : ' (ล่าสุด)');
+          } else if (st.status === 'err') {
+            statusLine = '<span style="color:var(--risk-text)">✖ ' + esc(st.error || 'เกิดข้อผิดพลาด') + '</span>';
+          }
+
+          const previewHtml = st.showNons && st.nons.length
+            ? '<div class="sp-non-list">' + st.nons.map(x => esc(x)).join(', ') + '</div>'
+            : '';
+
+          return '<div class="' + cls + '" id="p3spcard_' + b.id + '">' +
+            '<div class="plan-card-head">' +
+              '<div style="min-width:0">' +
+                '<div class="plan-card-title">' + esc(b.short) + '</div>' +
+                '<div class="plan-card-code" title="' + esc(b.full) + '">' + esc(b.full) + '</div>' +
+              '</div>' +
+              '<div class="plan-card-meta">' +
+                '<span class="plan-card-cnt">' + esc(cntText) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sp-card-foot">' +
+              '<span>' + statusLine + '</span>' +
+              '<div class="sp-card-actions">' +
+                (st.nons.length ? '<button type="button" class="btn tiny" data-sptoggle="' + b.id + '">' + (st.showNons ? 'ซ่อนเลข' : 'ดูเลข (' + st.nons.length + ')') + '</button>' : '') +
+                '<button type="button" class="btn tiny" data-sprefresh="' + b.id + '"' + (st.status === 'loading' ? ' disabled' : '') + '>ดึงใหม่</button>' +
+                (safeHref !== '#' ? '<a class="sp-link-a" href="' + esc(safeHref) + '" target="_blank" rel="noopener noreferrer">เปิดไฟล์ ↗</a>' : '') +
+              '</div>' +
+            '</div>' +
+            previewHtml +
+          '</div>';
+        }).join('');
+        updateSpHeaderInfo();
+      }
+
+      function renderSpLinksForm() {
+        const box = $$('p3spLinksForm');
+        if (!box) return;
+        box.innerHTML = PLAN_BOXES.map(b =>
+          '<label class="sp-link-field">' +
+            '<span><b>' + esc(b.short) + '</b></span>' +
+            '<input type="url" id="p3spurl_' + b.id + '" value="' + esc(getSpUrl(b.id)) + '" placeholder="https://...sharepoint.com/...">' +
+          '</label>'
+        ).join('');
+      }
+
+      async function syncSharePointPlans(opts) {
+        const o = opts || {};
+        const targetIds = Array.isArray(o.teamIds) && o.teamIds.length ? o.teamIds : PLAN_BOXES.map(b => b.id);
+        const dateVal = (o.date || $$('p3spDate').value || getBangkokTodayIso()).trim();
+        if (dateVal && $$('p3spDate').value !== dateVal) $$('p3spDate').value = dateVal;
+
+        targetIds.forEach(id => {
+          if (spState[id]) {
+            spState[id].status = 'loading';
+            spState[id].error = '';
+          }
+        });
+        spSyncingCount++;
+        const syncBtn = $$('p3spSyncBtn');
+        if (syncBtn) {
+          syncBtn.disabled = true;
+          syncBtn.classList.add('is-spinning');
+        }
+        renderSpCards();
+
+        let okN = 0, errN = 0, totalNons = 0;
+
+        try {
+          await Promise.all(targetIds.map(async id => {
+            const customPayload = {};
+            const u = getSpUrl(id);
+            if (u && u !== SP_DEFAULT_URLS[id]) customPayload[id] = u;
+            try {
+              const resp = await fetch('/apps/plan-updater/api/sharepoint/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  date: dateVal,
+                  refresh: !!o.refresh,
+                  teamIds: [id],
+                  customUrls: customPayload
+                })
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+              const r = (data.teams || {})[id];
+              if (r && r.ok) {
+                spState[id].status = 'ok';
+                spState[id].nons = Array.isArray(r.nons) ? r.nons : [];
+                spState[id].sheetName = r.sheetName || '';
+                spState[id].isoDate = r.isoDate || dateVal;
+                spState[id].source = r.source || '';
+                spState[id].cached = !!r.cached;
+                spState[id].fetchedAt = r.fetchedAt || Date.now();
+                spState[id].error = '';
+                okN++;
+                totalNons += spState[id].nons.length;
+              } else {
+                spState[id].status = 'err';
+                spState[id].nons = [];
+                spState[id].sheetName = '';
+                spState[id].error = (r && r.error) || 'ดึงข้อมูลไม่สำเร็จ';
+                errN++;
+              }
+              spLastSyncAt = data.syncedAt || Date.now();
+            } catch (err) {
+              spState[id].status = 'err';
+              spState[id].nons = [];
+              spState[id].sheetName = '';
+              spState[id].error = err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
+              errN++;
+            }
+            renderSpCards();
+            render();
+          }));
+
+          if (!o.silent) {
+            if (errN === 0) toast('ดึงเลข NON จาก SharePoint สำเร็จ (' + okN + ' ไฟล์ · ' + totalNons + ' non)', 'ok');
+            else toast('ดึงสำเร็จ ' + okN + ' ไฟล์ · ไม่สำเร็จ ' + errN + ' ไฟล์', 'err');
+          }
+        } finally {
+          spSyncingCount = Math.max(0, spSyncingCount - 1);
+          if (syncBtn && spSyncingCount === 0) {
+            syncBtn.disabled = false;
+            syncBtn.classList.remove('is-spinning');
+          }
+        }
+      }
 
       function compute() {
-        planTokens = extractNon($$('p3paste').value);
+        planEntries = collectPlanEntries();
         planCount = {};
-        planTokens.forEach(a => { planCount[a] = (planCount[a] || 0) + 1; });
+        planTeamMap = {};
+        planEntries.forEach(o => {
+          planCount[o.a] = (planCount[o.a] || 0) + 1;
+          if (o.teamId) {
+            if (!planTeamMap[o.a]) planTeamMap[o.a] = new Set();
+            planTeamMap[o.a].add(o.teamId);
+          }
+        });
+
+        updateSpHeaderInfo();
+
         droppedN = { ma: 0, om: 0 };
-        const allRaw = parseRows('ma').concat(parseRows('om'));
-        allRaw.forEach(r => { r.pd = pdate(r.plan); });
-        const all = allRaw.filter(r => { if (teamDropped(r.team)) { droppedN[r.src]++; return false; } return true; });
+        otherTeamDroppedN = { ma: 0, om: 0 };
+        const otherTeamCounts = {};
+        dupSkippedN = 0;
+
+        const rawCombined = parseAllRows('ma').concat(parseAllRows('om'));
+        // Deduplicate exact identical rows across multiple uploaded files
+        const seenRow = new Set();
+        const allRaw = [];
+        rawCombined.forEach(r => {
+          r.pd = pdate(r.plan);
+          const sig = [r.src, r.access, r.req, r.title, r.pd ? (r.pd.ymd + ' ' + r.pd.hms) : String(r.plan), r.teamId].join('|');
+          if (r.access && seenRow.has(sig)) {
+            dupSkippedN++;
+            return;
+          }
+          if (r.access) seenRow.add(sig);
+          allRaw.push(r);
+        });
+
+        const all = allRaw.filter(r => {
+          if (teamDropped(r.team)) { droppedN[r.src]++; return false; }
+          if (!PRESET_MAP[r.teamId]) {
+            otherTeamDroppedN[r.src]++;
+            const tn = r.team || '(ไม่ระบุชื่อทีม)';
+            otherTeamCounts[tn] = (otherTeamCounts[tn] || 0) + 1;
+            return false;
+          }
+          return true;
+        });
 
         const dates = {};
-        all.forEach(r => { const d = pdate(r.plan); r.pd = d; if (d && d.ymd) dates[d.ymd] = (dates[d.ymd] || 0) + 1; });
+        all.forEach(r => { if (r.pd && r.pd.ymd) dates[r.pd.ymd] = (dates[r.pd.ymd] || 0) + 1; });
         const sel = $$('p3date'), cur = sel.value, ks = Object.keys(dates).sort();
         sel.innerHTML = '<option value="">ทุกวันในไฟล์ (' + ks.length + ' วัน)</option>' + ks.map(d => '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + d + ' (' + dates[d] + ' ใบงาน)</option>').join('');
         const day = sel.value;
         const rows = all.filter(r => !day || (r.pd && r.pd.ymd === day));
 
-        $$('p3pinfo').textContent = planTokens.length ? 'อ่านเลข non ได้ ' + planTokens.length + ' รายการ (ไม่ซ้ำ ' + Object.keys(planCount).length + ')' : 'ยังไม่ได้วางข้อมูล';
-        $$('p3dropInfo').innerHTML = (droppedN.ma + droppedN.om) ? '<div class="banner ok" style="margin-top:10px;margin-bottom:0">ตัดแถวของทีมที่ไม่เอาออกแล้ว <b>' + (droppedN.ma + droppedN.om) + '</b> แถว (MA ' + droppedN.ma + ' / OM ' + droppedN.om + ') — ไม่นำมาเทียบ</div>' : '';
+        const infoParts = [];
+        const otherTotal = otherTeamDroppedN.ma + otherTeamDroppedN.om;
+        if (otherTotal) {
+          const exclEntries = Object.entries(otherTeamCounts).sort((a, b) => b[1] - a[1]);
+          const listHtml = exclEntries.map(([name, cnt]) => '<div>• ' + esc(name) + ' <b>(' + cnt + ' แถว)</b></div>').join('');
+          infoParts.push(
+            'คัดทีมอื่นที่ไม่ตรงกับ 6 ทีมหลักออกแล้ว <b>' + otherTotal + '</b> แถว (MA ' + otherTeamDroppedN.ma + ' / OM ' + otherTeamDroppedN.om + ')' +
+            '<details style="margin-top:6px;padding:6px 10px;background:var(--surface)"><summary style="font-size:12px">ดูรายชื่อทีมที่ถูกคัดออก (' + exclEntries.length + ' ทีม)</summary><div style="margin-top:6px;font-size:12px;line-height:1.6">' + listHtml + '</div></details>'
+          );
+        }
+        if (droppedN.ma + droppedN.om) {
+          infoParts.push('ตัดแถวของทีมย่อยที่ไม่เอาออกแล้ว <b>' + (droppedN.ma + droppedN.om) + '</b> แถว (MA ' + droppedN.ma + ' / OM ' + droppedN.om + ')');
+        }
+        if (dupSkippedN) {
+          infoParts.push('ตัดแถวซ้ำซ้อนระหว่างไฟล์ออกแล้ว <b>' + dupSkippedN + '</b> แถว');
+        }
+        $$('p3dropInfo').innerHTML = infoParts.length
+          ? '<div class="banner ' + (otherTotal && !all.length ? 'warn' : 'ok') + '" style="margin-top:10px;margin-bottom:0">' + infoParts.join('<div style="margin-top:6px"></div>') + '</div>'
+          : '';
 
         if (!rows.length) {
           res = null;
@@ -1240,53 +2270,91 @@
 
         const groups = {};
         rows.forEach(r => { (groups[r.access] = groups[r.access] || []).push(r); });
-        const nw = [], matched = [], check = [], warn = [];
+        const nw = [], matched = [], check = [], warn = [], moved = [];
 
         Object.keys(groups).forEach(a => {
           const G = groups[a], pc = planCount[a] || 0;
           if (!a) {
-            G.forEach(r => warn.push({ t: 'warn', m: 'แถว ' + r.rowNo + ' (' + SRC[r.src].name + ') ไม่มีเลข non จึงเทียบไม่ได้' }));
+            G.forEach(r => warn.push({ t: 'warn', teamId: r.teamId, m: 'แถว ' + r.rowNo + ' (' + r.fileName + ') ไม่มีเลข non จึงเทียบไม่ได้' }));
             return;
           }
           if (pc === 0) {
             G.forEach(r => nw.push(Object.assign(mkLine(r), { dupN: G.length })));
-            if (G.length > 1) warn.push({ t: 'warn', m: 'non ' + a + ' มี ' + G.length + ' ใบงานในไฟล์ (Title ต่างกัน: ' + G.map(r => r.title || '-').join(' | ') + ') และยังไม่มีในแพลน — งานใหม่ทั้ง ' + G.length + ' ใบ ตรวจให้แน่ใจว่าลงครบ' });
-          } else if (pc === G.length) {
-            matched.push({ a, G, pc });
+            if (G.length > 1) {
+              warn.push({ t: 'warn', teamId: G[0].teamId, m: 'non ' + a + ' (' + teamInfo(G[0].teamId).short + ') มี ' + G.length + ' ใบงานในไฟล์ (' + G.map(r => r.title || '-').join(' | ') + ') และยังไม่มีในแพลน' });
+            }
           } else {
-            check.push({ a, G, pc });
-            warn.push({ t: 'risk', m: 'non ' + a + ': ในแพลนที่วางมี ' + pc + ' ครั้ง แต่ในไฟล์มี ' + G.length + ' ใบงาน (' + G.map(r => SRC[r.src].name + ' · ' + (r.title || '-')).join(' | ') + ') — โปรดตรวจใบงานว่าลงในแพลนครบหรือไม่' });
+            // Check cross-team moves if plan was pasted per team
+            const pTeams = planTeamMap[a];
+            if (pTeams && pTeams.size > 0) {
+              const fileTeams = new Set(G.map(r => r.teamId));
+              const mismatch = [...fileTeams].filter(ft => !(pTeams.has(ft) || (pTeams.has('kt') && KT_IDS.has(ft))));
+              if (mismatch.length) {
+                const fromNames = [...pTeams].map(planTeamLabel).join(', ');
+                const toNames = [...fileTeams].map(id => teamInfo(id).short).join(', ');
+                moved.push({ a, from: [...pTeams], to: [...fileTeams], G });
+                warn.push({ t: 'risk', teamId: G[0].teamId, m: 'non ' + a + ' ย้ายทีม: ในแพลนอยู่ทีม [' + fromNames + '] แต่ในระบบ OSS อยู่ทีม [' + toNames + '] — ตรวจย้ายออก/เข้าให้ตรงทีม' });
+              }
+            }
+            if (pc === G.length) {
+              matched.push({ a, G, pc, teamId: G[0].teamId });
+            } else {
+              check.push({ a, G, pc, teamId: G[0].teamId });
+              warn.push({ t: 'risk', teamId: G[0].teamId, m: 'non ' + a + ' (' + teamInfo(G[0].teamId).short + '): ในแพลนมี ' + pc + ' ครั้ง แต่ในไฟล์มี ' + G.length + ' ใบงาน (' + G.map(r => SRC[r.src].name + ' · ' + (r.title || '-')).join(' | ') + ')' });
+            }
           }
         });
 
-        nw.sort((x, y) => (x.slot || 99) - (y.slot || 99) || String(x.hms).localeCompare(String(y.hms)) || String(x.access).localeCompare(String(y.access)));
+        nw.sort((x, y) => (teamInfo(x.teamId).order - teamInfo(y.teamId).order) || (x.slot || 99) - (y.slot || 99) || String(x.hms).localeCompare(String(y.hms)) || String(x.access).localeCompare(String(y.access)));
+
         const inFiles = new Set(Object.keys(groups));
         const planRef = {};
-        extractNonRef($$('p3paste').value).forEach(o => { (planRef[o.a] = planRef[o.a] || []).push(o.t); });
-        const loaded = ['ma', 'om'].filter(k => SRC[k].raw);
+        planEntries.forEach(o => { (planRef[o.a] = planRef[o.a] || []).push(o.t); });
+
+        const loadedKinds = ['ma', 'om'].filter(k => SRC[k].files.length > 0);
         const notFound = Object.keys(planCount).filter(a => !inFiles.has(a)).map(a => {
-          const raw = allRaw.filter(r => r.access === a), kept = raw.filter(r => !teamDropped(r.team));
+          const raw = allRaw.filter(r => r.access === a);
+          const notBlk = raw.filter(r => !teamDropped(r.team));
+          const kept = notBlk.filter(r => !!PRESET_MAP[r.teamId]);
+          const pTeams = planTeamMap[a] ? [...planTeamMap[a]] : [];
           let kind = 'missing', note = '';
-          if (raw.length && !kept.length) {
+          if (raw.length && !notBlk.length) {
             kind = 'dropped';
-            note = 'อยู่ในทีมที่ตัดออก: ' + [...new Set(raw.map(r => r.team || '(ไม่มีชื่อทีม)'))].join(', ');
+            note = 'อยู่ในทีมย่อยที่ตัดออก: ' + [...new Set(raw.map(r => r.team || '(ไม่มีชื่อทีม)'))].join(', ');
+          } else if (notBlk.length && !kept.length) {
+            kind = 'otherteam';
+            note = 'อยู่นอก 6 ทีมหลัก (คัดออก): ' + [...new Set(notBlk.map(r => r.team || '(ไม่ระบุทีม)'))].join(', ');
           } else if (kept.length) {
             kind = 'otherday';
             note = 'พบในไฟล์แต่คนละวัน: ' + [...new Set(kept.map(r => (r.pd && r.pd.ymd) || 'ไม่ทราบวัน'))].join(', ') + ' · ช่าง ' + [...new Set(kept.map(r => thaiOnly(r.eng) || r.eng || '-'))].join(', ');
           }
-          return { a, kind, note, plan: planRef[a] || [a], n: planCount[a] };
+          return { a, kind, note, plan: planRef[a] || [a], n: planCount[a], planTeams: pTeams, teamId: pTeams[0] || '' };
         });
 
         const stRows = rows.map(r => Object.assign(mkLine(r), { status: r.status, ymd: r.pd ? r.pd.ymd : '', foa: r.foa, reject: r.reject, ordst: r.ordst }));
-        res = { nw, matched, check, warn, notFound, rows, ks, stRows, loaded: loaded.map(k => SRC[k].name) };
-        if (ks.length > 1 && !day) warn.unshift({ t: 'warn', m: 'ไฟล์มีข้อมูลหลายวัน (' + ks.join(', ') + ') — งานของวันอื่นจะถูกนับเป็นงานใหม่ ควรเลือกวันที่ด้านบน' });
+
+        // Active teams across files + plans (only canonical 6 teams)
+        const activeTeamSet = new Set();
+        rows.forEach(r => activeTeamSet.add(r.teamId));
+        notFound.forEach(x => { if (x.teamId && PRESET_MAP[x.teamId]) activeTeamSet.add(x.teamId); });
+        const activeTeams = sortTeamIds(activeTeamSet);
+
+        res = {
+          nw, matched, check, warn, moved, notFound, rows, ks, stRows,
+          activeTeams,
+          loaded: loadedKinds.map(k => SRC[k].name)
+        };
+        if (ks.length > 1 && !day) warn.unshift({ t: 'warn', teamId: '', m: 'ไฟล์มีข้อมูลหลายวัน (' + ks.join(', ') + ') — งานของวันอื่นจะถูกนับเป็นงานใหม่ ควรเลือกวันที่ด้านบน' });
         const bothSrc = Object.keys(groups).filter(a => groups[a].some(r => r.src === 'ma') && groups[a].some(r => r.src === 'om'));
-        if (bothSrc.length) warn.push({ t: 'warn', m: 'non ที่พบทั้งในไฟล์ MA และ OM: ' + bothSrc.join(', ') });
+        if (bothSrc.length) warn.push({ t: 'warn', teamId: '', m: 'non ที่พบทั้งในไฟล์ MA และ OM: ' + bothSrc.join(', ') });
       }
 
       function mkLine(r) {
-        const w = []; let district = null;
-        try { district = parseDistrict(r.addr, []).name; } catch (e) {}
+        const w = [];
+        let district = r.district;
+        if (!district) {
+          try { district = parseDistrict(r.addr, []).name; } catch (e) {}
+        }
         if (!district) { district = 'รอตรวจสอบเขต'; w.push('ไม่สามารถระบุเขตจากที่อยู่ได้'); }
         const d = r.pd; let slot = null, hms = '';
         if (!d) w.push('เวลานัดอ่านไม่ได้ (' + (r.plan === '' ? 'ว่าง' : esc(String(r.plan))) + ')');
@@ -1295,9 +2363,24 @@
         if (!r.team) w.push('ไม่มีชื่อทีมในไฟล์');
         const suffix = r.src === 'om' ? ' OM' : (/fttb/i.test(r.title) ? ' FTTB' : '');
         const line = 's' + (slot == null ? '?' : slot) + '/' + r.access + '/' + district + '/' + (hms || '?') + suffix;
-        return { src: r.src, access: r.access, slot, hms, district, line, eng: r.eng, team: r.team, title: r.title, rowNo: r.rowNo, warn: w };
+        const key = [r.src, r.teamId, r.access, r.req || r.rowNo, hms, r.fileId].join('::');
+        return {
+          key,
+          src: r.src,
+          fileId: r.fileId,
+          fileName: r.fileName,
+          teamId: r.teamId,
+          access: r.access,
+          slot, hms, district, line,
+          eng: r.eng,
+          team: r.team,
+          title: r.title,
+          rowNo: r.rowNo,
+          warn: w
+        };
       }
 
+      /* ===== Tab 2: Status & FOA Reject ===== */
       const ST = [
         { k: 'failed', th: 'Failed · งานตกหล่น (สำคัญมาก ตรวจสอบด่วน)', cls: 'risk' },
         { k: 'new', th: 'New · งานเข้าใหม่', cls: 'info' },
@@ -1316,15 +2399,33 @@
       const ovText = () => (ovMsg.trim() ? ovMsg.trim() + '\n' : '') + overdue.map(rowTxt).join('\n');
       let stGroups = {}, overdue = [];
 
-      function stTable(list, withSt) {
+      function trkRows() {
+        if (!res) return [];
+        return trkTeamFilter ? res.stRows.filter(x => x.teamId === trkTeamFilter) : res.stRows;
+      }
+
+      function stTable(list, withSt, showTeam) {
         if (!list.length) return '<div class="muted" style="margin-top:8px">ไม่มีงาน</div>';
-        return '<div class="tscroll" style="margin-top:8px"><table class="data"><thead><tr><th>#</th><th>ข้อมูลงาน</th><th>ชื่อช่าง</th><th>Slot เวลา</th>' + (withSt ? '<th>Task Status</th>' : '') + '<th></th></tr></thead><tbody>' + list.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + (x.th || x.eng ? esc(nm(x)) : '<span class="muted">(ไม่มีชื่อช่าง)</span>') + '</td><td>' + esc(slotLbl(x.slot)) + '</td>' + (withSt ? '<td>' + esc(x.status || '(ว่าง)') + '</td>' : '') + '<td><button type="button" class="btn small" data-p3st="' + list.ref + '" data-i="' + i + '">คัดลอก</button></td></tr>').join('') + '</tbody></table></div>';
+        return '<div class="tscroll" style="margin-top:8px"><table class="data"><thead><tr><th>#</th>' + (showTeam ? '<th>ทีม</th>' : '') + '<th>ข้อมูลงาน</th><th>ชื่อช่าง</th><th>Slot เวลา</th>' + (withSt ? '<th>Task Status</th>' : '') + '<th></th></tr></thead><tbody>' + list.map((x, i) => '<tr><td>' + (i + 1) + '</td>' + (showTeam ? '<td>' + esc(teamInfo(x.teamId).short) + '</td>' : '') + '<td><code>' + esc(x.line) + '</code></td><td>' + (x.th || x.eng ? esc(nm(x)) : '<span class="muted">(ไม่มีชื่อช่าง)</span>') + '</td><td>' + esc(slotLbl(x.slot)) + '</td>' + (withSt ? '<td>' + esc(x.status || '(ว่าง)') + '</td>' : '') + '<td><button type="button" class="btn small" data-p3st="' + list.ref + '" data-i="' + i + '">คัดลอก</button></td></tr>').join('') + '</tbody></table></div>';
+      }
+
+      function renderTrkTeamFilter() {
+        const sel = $$('p3trkTeam');
+        if (!res) return;
+        const counts = {};
+        res.stRows.forEach(x => { counts[x.teamId] = (counts[x.teamId] || 0) + 1; });
+        const tids = sortTeamIds(Object.keys(counts));
+        if (trkTeamFilter && !counts[trkTeamFilter]) trkTeamFilter = '';
+        sel.innerHTML = '<option value="">ทุกทีม (' + res.stRows.length + ' ใบงาน)</option>' + tids.map(id => '<option value="' + esc(id) + '"' + (id === trkTeamFilter ? ' selected' : '') + '>' + esc(teamInfo(id).short) + ' (' + counts[id] + ')</option>').join('');
+        $$('p3trkMeta').textContent = trkTeamFilter ? teamInfo(trkTeamFilter).full : 'กำลังแสดงข้อมูลรวมทุกทีม (' + tids.length + ' ทีม)';
       }
 
       function renderStatus() {
-        const box = $$('p3st'), st = res.stRows;
+        const box = $$('p3st'), st = trkRows();
+        const showTeam = !trkTeamFilter && res.activeTeams.length > 1;
         st.forEach(x => { x.th = thaiOnly(x.eng) || x.eng; });
-        if (['ma', 'om'].filter(k => SRC[k].raw).every(k => SRC[k].map.status < 0)) {
+        const allFiles = SRC.ma.files.concat(SRC.om.files);
+        if (allFiles.length && allFiles.every(f => f.map.status < 0)) {
           box.innerHTML = '<div class="banner warn">ไม่พบคอลัมน์ Task Status ในไฟล์ — เลือกคอลัมน์ที่ "ตรวจ / ปรับคอลัมน์ที่อ่านได้" ด้านบน</div>';
           stGroups = {}; overdue = [];
           return;
@@ -1353,10 +2454,10 @@
           const L = stGroups[g.k];
           if (g.k === 'other' && !L.length) return;
           L.ref = g.k;
-          h += '<details id="p3st-' + g.k + '" class="stbox ' + g.cls + (g.k === 'failed' && L.length ? ' urgent' : '') + '"' + (g.k === 'failed' && L.length ? ' open' : '') + '><summary><b>' + g.th + '</b> <span class="pill ' + g.cls + '">· ' + L.length + ' งาน</span></summary><div class="tools" style="margin-top:8px"><button type="button" class="btn small primary" data-p3stall="' + g.k + '"' + (L.length ? '' : ' disabled') + '>คัดลอกทั้งหมด (' + L.length + ')</button></div>' + (g.k === 'other' ? stTable(L, true) : stTable(L, false)) + '</details>';
+          h += '<details id="p3st-' + g.k + '" class="stbox ' + g.cls + (g.k === 'failed' && L.length ? ' urgent' : '') + '"' + (g.k === 'failed' && L.length ? ' open' : '') + '><summary><b>' + g.th + '</b> <span class="pill ' + g.cls + '">· ' + L.length + ' งาน</span></summary><div class="tools" style="margin-top:8px"><button type="button" class="btn small primary" data-p3stall="' + g.k + '"' + (L.length ? '' : ' disabled') + '>คัดลอกทั้งหมด (' + L.length + ')</button></div>' + (g.k === 'other' ? stTable(L, true, showTeam) : stTable(L, false, showTeam)) + '</details>';
         });
         overdue.ref = 'overdue';
-        h += '<details id="p3st-overdue" class="stbox risk" ' + (overdue.length ? 'open' : '') + '><summary><b>ติดตามปิดใบงาน · เลยเวลา Slot แล้วแต่ยังไม่ Completed</b> <span class="pill risk">· ' + overdue.length + ' งาน</span></summary><div class="muted" style="margin:6px 0;font-size:12.5px">ตรวจ ณ ' + today + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ' (เวลาที่อัปโหลดไฟล์ล่าสุด) · งานที่เลยเวลาสิ้นสุด Slot และ Task Status ไม่ใช่ Completed' + (noSlot ? ' · ข้าม ' + noSlot + ' งานที่เวลานัดอยู่นอก Slot 1–5 หรืออ่านเวลาไม่ได้ (ตัดสินไม่ได้)' : '') + '</div><div class="tools"><label class="muted" style="font-size:13px">เรียงตาม <select data-p3ov="sort"><option value="time"' + (ovSort === 'time' ? ' selected' : '') + '>เวลา Slot</option><option value="name"' + (ovSort === 'name' ? ' selected' : '') + '>ชื่อช่าง</option></select></label><label class="muted" style="font-size:13px">ช่าง <select data-p3ov="tech"><option value="">ทั้งหมด (' + ovAll.length + ')</option>' + techs.map(n => '<option value="' + esc(n) + '"' + (n === ovTech ? ' selected' : '') + '>' + esc(n) + ' (' + ovAll.filter(x => nm(x) === n).length + ')</option>').join('') + '</select></label></div><div class="tools" style="margin-top:6px"><label class="muted" style="font-size:13px;flex:1;min-width:260px">ข้อความหัวชุด (แก้ได้ ใส่ไว้บนสุดตอนคัดลอก) <input type="text" data-p3ov="msg" value="' + esc(ovMsg) + '" style="width:100%;margin-top:4px"></label><button type="button" class="btn small primary" data-p3stall="overdue"' + (overdue.length ? '' : ' disabled') + '>คัดลอกงานทั้งหมดพร้อมข้อความ (' + overdue.length + ')</button></div>' + stTable(overdue, true) + '</details>';
+        h += '<details id="p3st-overdue" class="stbox risk" ' + (overdue.length ? 'open' : '') + '><summary><b>ติดตามปิดใบงาน · เลยเวลา Slot แล้วแต่ยังไม่ Completed</b> <span class="pill risk">· ' + overdue.length + ' งาน</span></summary><div class="muted" style="margin:6px 0;font-size:12.5px">ตรวจ ณ ' + today + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ' (เวลาที่อัปโหลดไฟล์ล่าสุด) · งานที่เลยเวลาสิ้นสุด Slot และ Task Status ไม่ใช่ Completed' + (noSlot ? ' · ข้าม ' + noSlot + ' งานที่เวลานัดอยู่นอก Slot 1–5 หรืออ่านเวลาไม่ได้' : '') + '</div><div class="tools"><label class="muted" style="font-size:13px">เรียงตาม <select data-p3ov="sort"><option value="time"' + (ovSort === 'time' ? ' selected' : '') + '>เวลา Slot</option><option value="name"' + (ovSort === 'name' ? ' selected' : '') + '>ชื่อช่าง</option></select></label><label class="muted" style="font-size:13px">ช่าง <select data-p3ov="tech"><option value="">ทั้งหมด (' + ovAll.length + ')</option>' + techs.map(n => '<option value="' + esc(n) + '"' + (n === ovTech ? ' selected' : '') + '>' + esc(n) + ' (' + ovAll.filter(x => nm(x) === n).length + ')</option>').join('') + '</select></label></div><div class="tools" style="margin-top:6px"><label class="muted" style="font-size:13px;flex:1;min-width:260px">ข้อความหัวชุด (แก้ได้ ใส่ไว้บนสุดตอนคัดลอก) <input type="text" data-p3ov="msg" value="' + esc(ovMsg) + '" style="width:100%;margin-top:4px"></label><button type="button" class="btn small primary" data-p3stall="overdue"' + (overdue.length ? '' : ' disabled') + '>คัดลอกงานทั้งหมดพร้อมข้อความ (' + overdue.length + ')</button></div>' + stTable(overdue, true, showTeam) + '</details>';
         const open = {};
         box.querySelectorAll('details').forEach((d, i) => { open[i] = d.open; });
         box.innerHTML = h;
@@ -1388,19 +2489,29 @@
       }
 
       let missList = [];
-      const MISS_K = { missing: '✖ หายจากไฟล์ (ถูกดึง/ย้ายทีมออกจากระบบ?)', otherday: '⚠ ไม่อยู่ในวันที่เลือก', dropped: 'ℹ อยู่ในทีมที่ตัดออก' };
+      const MISS_K = { missing: '✖ หายจากไฟล์ (ถูกดึง/ย้ายทีมออกจากระบบ?)', otherday: '⚠ ไม่อยู่ในวันที่เลือก', dropped: 'ℹ อยู่ในทีมย่อยที่ตัดออก', otherteam: 'ℹ อยู่นอก 6 ทีมหลัก (คัดออก)' };
       const MISS_MSG_DEF = 'งานต่อไปนี้ไม่อยู่ในระบบแล้ว (ถูกดึง/ย้ายทีม) รบกวนนำออกจากแพลน';
       function missTxt(x) { return x.plan.join('  ') + (x.n > 1 ? ' (×' + x.n + ')' : ''); }
 
       function renderMissing() {
         const box = $$('p3nfPanel');
-        if (!planTokens.length) { box.hidden = true; missList = []; return; }
+        if (!planEntries.length) { box.hidden = true; missList = []; return; }
         box.hidden = false;
-        missList = res.notFound;
+        missList = res.notFound.filter(x => !activeTeamFilter || planTeamMatchesFilter(x.planTeams, activeTeamFilter));
         const gone = missList.filter(x => x.kind === 'missing'), other = missList.filter(x => x.kind !== 'missing');
-        const onlyOne = res.loaded.length === 1 ? '<div class="banner warn">⚠ ตรวจเทียบกับไฟล์ ' + esc(res.loaded[0]) + ' เท่านั้น (ยังไม่ได้อัปโหลดอีกไฟล์) งานที่อยู่ในไฟล์อีกชุดอาจถูกแจ้งว่าหาย</div>' : '';
-        const head = !missList.length ? '<div class="banner ok">✓ non ทุกตัวในแพลนที่วางไว้ พบในไฟล์ครบ ไม่มีงานหาย</div>' : (gone.length ? '<div class="banner risk">✖ พบงานในแพลนที่ไม่มีในไฟล์ ' + gone.length + ' non — ตรวจสอบ/นำออกจากแพลน และแจ้งช่างว่างานหาย</div>' : '<div class="banner warn">⚠ ไม่พบงานหายจริง แต่มี ' + other.length + ' non ที่ไม่ตรงเงื่อนไข (ดูด้านล่าง)</div>');
-        const tbl = missList.length ? '<div class="tools" style="margin-top:8px"><label class="muted" style="font-size:13px;flex:1;min-width:260px">ข้อความหัวชุด (แก้ได้) <input type="text" data-p3miss="msg" value="' + esc(missMsg) + '" style="width:100%;margin-top:4px"></label><button type="button" class="btn small primary" data-p3missall="gone"' + (gone.length ? '' : ' disabled') + '>คัดลอกงานหาย (' + gone.length + ')</button><button type="button" class="btn small" data-p3missall="all">คัดลอกทั้งหมด (' + missList.length + ')</button></div><div class="tscroll"><table class="data"><thead><tr><th>#</th><th>เลข non</th><th>ในแพลนที่วาง</th><th>สถานะ</th><th></th></tr></thead><tbody>' + missList.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><code>' + esc(x.a) + '</code></td><td>' + esc(missTxt(x)) + '</td><td>' + esc(MISS_K[x.kind]) + (x.note ? '<br><span class="muted">' + esc(x.note) + '</span>' : '') + '</td><td><button type="button" class="btn small" data-p3miss="' + i + '">คัดลอก</button></td></tr>').join('') + '</tbody></table></div>' : '';
+        const onlyOne = res.loaded.length === 1 ? '<div class="banner warn">⚠ ตรวจเทียบกับไฟล์ ' + esc(res.loaded[0]) + ' เท่านั้น (ยังไม่ได้อัปโหลดอีกชุด) งานที่อยู่ในไฟล์อีกชุดอาจถูกแจ้งว่าหาย</div>' : '';
+        const teamNote = activeTeamFilter ? ' (ทีม ' + esc(teamInfo(activeTeamFilter).short) + ')' : '';
+        const head = !missList.length
+          ? '<div class="banner ok">✓ non ทุกตัวในแพลน' + teamNote + ' พบในไฟล์ครบ ไม่มีงานหาย</div>'
+          : (gone.length
+            ? '<div class="banner risk">✖ พบงานในแพลน' + teamNote + ' ที่ไม่มีในไฟล์ ' + gone.length + ' non — ตรวจสอบ/นำออกจากแพลน และแจ้งช่างว่างานหาย</div>'
+            : '<div class="banner warn">⚠ ไม่พบงานหายจริง แต่มี ' + other.length + ' non ที่ไม่ตรงเงื่อนไข (ดูด้านล่าง)</div>');
+        const hasPlanTeam = missList.some(x => x.planTeams && x.planTeams.length);
+        const tbl = missList.length
+          ? '<div class="tools" style="margin-top:8px"><label class="muted" style="font-size:13px;flex:1;min-width:260px">ข้อความหัวชุด (แก้ได้) <input type="text" data-p3miss="msg" value="' + esc(missMsg) + '" style="width:100%;margin-top:4px"></label><button type="button" class="btn small primary" data-p3missall="gone"' + (gone.length ? '' : ' disabled') + '>คัดลอกงานหาย (' + gone.length + ')</button><button type="button" class="btn small" data-p3missall="all">คัดลอกทั้งหมด (' + missList.length + ')</button></div><div class="tscroll"><table class="data"><thead><tr><th>#</th>' + (hasPlanTeam ? '<th>ทีมในแพลน</th>' : '') + '<th>เลข non</th><th>ในแพลนที่วาง</th><th>สถานะ</th><th></th></tr></thead><tbody>' +
+            missList.map((x, i) => '<tr><td>' + (i + 1) + '</td>' + (hasPlanTeam ? '<td>' + (x.planTeams.length ? esc(x.planTeams.map(planTeamLabel).join(', ')) : '<span class="muted">—</span>') + '</td>' : '') + '<td><code>' + esc(x.a) + '</code></td><td>' + esc(missTxt(x)) + '</td><td>' + esc(MISS_K[x.kind]) + (x.note ? '<br><span class="muted">' + esc(x.note) + '</span>' : '') + '</td><td><button type="button" class="btn small" data-p3miss="' + i + '">คัดลอก</button></td></tr>').join('') +
+            '</tbody></table></div>'
+          : '';
         box.innerHTML = '<h2>06. งานในแพลนที่ไม่พบในไฟล์ (งานหาย)</h2>' + head + onlyOne + tbl;
       }
 
@@ -1410,115 +2521,314 @@
       const foaTxt = x => rowTxt(x) + (x.reject ? ' | เหตุผล: ' + x.reject : ' | เหตุผล: (ไม่ระบุ)');
 
       function renderFoa() {
-        const box = $$('p3foa'), srcs = ['ma', 'om'].filter(k => SRC[k].raw);
-        foaList = res.stRows.filter(x => x.foa).sort((a, b) => (a.slot || 99) - (b.slot || 99) || String(a.hms).localeCompare(String(b.hms)));
-        const hasCol = srcs.some(k => SRC[k].map.ordst >= 0), hasRsn = srcs.some(k => SRC[k].map.reject >= 0);
+        const box = $$('p3foa');
+        const allFiles = SRC.ma.files.concat(SRC.om.files);
+        const showTeam = !trkTeamFilter && res.activeTeams.length > 1;
+        foaList = trkRows().filter(x => x.foa).sort((a, b) => (a.slot || 99) - (b.slot || 99) || String(a.hms).localeCompare(String(b.hms)));
+        const hasCol = allFiles.some(f => f.map.ordst >= 0), hasRsn = allFiles.some(f => f.map.reject >= 0);
         const note = '<div class="muted" style="margin:6px 0;font-size:12.5px">' + (hasCol ? 'ตรวจจากคอลัมน์ "สถานะใบงาน" / Task Status ที่มีคำว่า FOA Reject' : 'ไม่พบคอลัมน์สถานะใบงานแยก จึงตรวจจากข้อความ "FOA Reject" ในทุกคอลัมน์ของแถว') + (hasRsn ? '' : ' · ไม่พบคอลัมน์ Reject Reason (เลือกเองได้ที่ "ตรวจ / ปรับคอลัมน์ที่อ่านได้")') + '</div>';
         const open0 = box.querySelector('details') ? box.querySelector('details').open : foaList.length > 0;
         box.innerHTML = (foaList.length ? '<div class="banner risk">✖ มีใบงานสถานะ FOA Reject ' + foaList.length + ' งาน — ตรวจสอบ</div>' : '') +
           '<details id="p3foaBox" class="stbox risk' + (foaList.length ? ' urgent' : '') + '"' + (open0 ? ' open' : '') + '><summary><b>FOA Reject · ใบงานถูกรีเจค</b> <span class="pill risk">· ' + foaList.length + ' งาน</span></summary>' + note +
           '<div class="tools"><button type="button" class="btn small primary" data-p3foaall="1"' + (foaList.length ? '' : ' disabled') + '>คัดลอกทั้งหมด (' + foaList.length + ')</button></div>' +
-          (foaList.length ? '<div class="tscroll"><table class="data"><thead><tr><th>#</th><th>ข้อมูลงาน</th><th>ชื่อช่าง</th><th>Slot เวลา</th><th>Reject Reason</th><th></th></tr></thead><tbody>' + foaList.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + esc(nm(x)) + '</td><td>' + esc(slotLbl(x.slot)) + '</td><td>' + (x.reject ? esc(x.reject) : '<span class="muted">(ไม่ระบุ)</span>') + '</td><td><button type="button" class="btn small" data-p3foa="' + i + '">คัดลอก</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">ไม่มีงานที่เป็น FOA Reject</div>') + '</details>';
+          (foaList.length ? '<div class="tscroll"><table class="data"><thead><tr><th>#</th>' + (showTeam ? '<th>ทีม</th>' : '') + '<th>ข้อมูลงาน</th><th>ชื่อช่าง</th><th>Slot เวลา</th><th>Reject Reason</th><th></th></tr></thead><tbody>' + foaList.map((x, i) => '<tr><td>' + (i + 1) + '</td>' + (showTeam ? '<td>' + esc(teamInfo(x.teamId).short) + '</td>' : '') + '<td><code>' + esc(x.line) + '</code></td><td>' + esc(nm(x)) + '</td><td>' + esc(slotLbl(x.slot)) + '</td><td>' + (x.reject ? esc(x.reject) : '<span class="muted">(ไม่ระบุ)</span>') + '</td><td><button type="button" class="btn small" data-p3foa="' + i + '">คัดลอก</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">ไม่มีงานที่เป็น FOA Reject</div>') + '</details>';
       }
 
+      /* ===== Team Overview Filter Strip ===== */
+      function renderTeamBar() {
+        const bar = $$('p3teamBar');
+        if (!res || !res.activeTeams.length) { bar.innerHTML = ''; return; }
+        if (activeTeamFilter && !res.activeTeams.includes(activeTeamFilter)) activeTeamFilter = '';
+
+        const totalNew = res.nw.length;
+        const btns = [
+          '<button type="button" class="team-btn' + (activeTeamFilter === '' ? ' on' : '') + '" data-tfilter="">' +
+            '<span class="team-btn-name">ทุกทีม (' + res.activeTeams.length + ')</span>' +
+            '<span class="team-btn-stat ' + (totalNew ? 'has-new' : 'all-ok') + '">' + (totalNew ? 'ใหม่ ' + totalNew : 'ครบ') + '</span>' +
+          '</button>'
+        ];
+
+        res.activeTeams.forEach(tid => {
+          const t = teamInfo(tid);
+          const nRows = res.rows.filter(r => r.teamId === tid).length;
+          const nNew = res.nw.filter(x => x.teamId === tid).length;
+          const nMiss = res.notFound.filter(x => x.kind === 'missing' && planTeamMatchesFilter(x.planTeams, tid)).length;
+          const statTxt = (nNew ? 'ใหม่ ' + nNew : 'ครบ') + (nMiss ? ' · หาย ' + nMiss : '') + ' / ' + nRows;
+          btns.push(
+            '<button type="button" class="team-btn' + (activeTeamFilter === tid ? ' on' : '') + '" data-tfilter="' + esc(tid) + '" title="' + esc(t.full) + '">' +
+              '<span class="team-btn-name">' + esc(t.short) + '</span>' +
+              '<span class="team-btn-stat ' + (nNew ? 'has-new' : 'all-ok') + '">' + esc(statTxt) + '</span>' +
+            '</button>'
+          );
+        });
+
+        bar.innerHTML = btns.join('');
+      }
+
+      /* ===== New Jobs Renderer (Team-Grouped & Flat) ===== */
+      function visibleNw() {
+        if (!res) return [];
+        return activeTeamFilter ? res.nw.filter(x => x.teamId === activeTeamFilter) : res.nw;
+      }
+
+      function renderNwTableRows(list, showTeamCol) {
+        return list.map((x, idx) => {
+          const isCp = copiedKeys.has(x.key);
+          return '<tr data-key="' + esc(x.key) + '"' + (isCp ? ' class="copied"' : '') + '>' +
+            '<td class="cpcol"><button type="button" class="btn small" data-p3cp="' + esc(x.key) + '">' + (isCp ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td><code>' + esc(x.line) + '</code></td>' +
+            '<td>' + (x.eng ? esc(x.eng) : '<span class="muted">—</span>') + '</td>' +
+            (showTeamCol ? '<td title="' + esc(teamInfo(x.teamId).full) + '">' + esc(teamInfo(x.teamId).short) + '</td>' : '') +
+            '<td title="' + esc(x.fileName) + '"><span class="pill ' + (x.src === 'om' ? 'ok' : 'info') + '">' + (x.src === 'om' ? 'OM' : 'MA') + '</span></td>' +
+            '<td>' + (x.warn.length ? '<span class="pill warn">⚠ ' + esc(x.warn.join(' · ')) + '</span>' : '') + (x.dupN > 1 ? ' <span class="pill warn">non ซ้ำ ' + x.dupN + ' ใบงาน</span>' : '') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderNw() {
+        const body = $$('p3nwBody');
+        const list = visibleNw();
+        const total = res ? res.nw.length : 0;
+
+        $$('p3newn').textContent = total
+          ? '· ' + (list.length < total ? list.length + ' จาก ' + total : total) + ' งาน'
+          : '';
+        $$('p3cpAllLines').textContent = 'คัดลอกบรรทัดแพลนทั้งหมด (' + list.length + ')';
+        $$('p3cpAllLines').disabled = !list.length;
+        $$('p3cpTable').disabled = !list.length;
+
+        if (!list.length) {
+          body.innerHTML = '<div class="banner ok" style="margin:0">✓ ' + (activeTeamFilter ? 'ทีม ' + esc(teamInfo(activeTeamFilter).short) + ' ไม่มีงานใหม่ — ทุก non ในไฟล์มีในแพลนแล้ว' : 'ไม่มีงานใหม่ — ทุก non ในไฟล์มีในแพลนแล้ว') + '</div>';
+          return;
+        }
+
+        if (nwMode === 'grouped') {
+          const byTeam = {};
+          list.forEach(x => { (byTeam[x.teamId] = byTeam[x.teamId] || []).push(x); });
+          const tids = sortTeamIds(Object.keys(byTeam));
+
+          body.innerHTML = '<div class="team-groups">' + tids.map(tid => {
+            const items = byTeam[tid];
+            const t = teamInfo(tid);
+            const nMA = items.filter(x => x.src === 'ma').length;
+            const nOM = items.length - nMA;
+            const allCopied = items.every(x => copiedKeys.has(x.key));
+            return '<div class="team-group" data-tgroup="' + esc(tid) + '">' +
+              '<div class="team-group-head">' +
+                '<div class="team-group-title">' +
+                  '<div class="team-group-name">' +
+                    '<span>' + esc(t.short) + '</span>' +
+                    '<span class="pill warn">· งานใหม่ ' + items.length + ' (MA ' + nMA + ' / OM ' + nOM + ')</span>' +
+                  '</div>' +
+                  (t.full !== t.short ? '<div class="team-group-code">' + esc(t.full) + '</div>' : '') +
+                '</div>' +
+                '<div class="team-group-actions">' +
+                  '<button type="button" class="btn small primary" data-cptlines="' + esc(tid) + '">' + (allCopied ? '✓ คัดลอกทีมนี้แล้ว (' : 'คัดลอกบรรทัดแพลนทีมนี้ (') + items.length + ')</button>' +
+                  '<button type="button" class="btn small" data-cpttable="' + esc(tid) + '">คัดลอกตารางทีมนี้</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tscroll"><table class="data nw-table">' +
+                '<thead><tr><th class="cpcol">คัดลอก</th><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th>ชุด</th><th>ข้อควรตรวจ</th></tr></thead>' +
+                '<tbody>' + renderNwTableRows(items, false) + '</tbody>' +
+              '</table></div>' +
+            '</div>';
+          }).join('') + '</div>';
+          return;
+        }
+
+        // Flat table mode
+        body.innerHTML = '<div class="tscroll"><table class="data nw-table">' +
+          '<thead><tr><th class="cpcol">คัดลอก</th><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th>③ ทีม</th><th>ชุด</th><th>ข้อควรตรวจ</th></tr></thead>' +
+          '<tbody>' + renderNwTableRows(list, true) + '</tbody>' +
+        '</table></div>';
+      }
+
+      /* ===== Render Matched Section ===== */
+      function renderMatched() {
+        const list = res.matched.filter(m => !activeTeamFilter || m.teamId === activeTeamFilter);
+        $$('p3matchSum').textContent = 'ตรงกับแพลนแล้ว ' + list.length + ' non' + (activeTeamFilter ? ' (' + teamInfo(activeTeamFilter).short + ')' : '') + ' (ไม่ต้องดำเนินการ)';
+        if (!list.length) {
+          $$('p3match').innerHTML = '<span class="muted">ยังไม่มี</span>';
+          return;
+        }
+        if (activeTeamFilter || res.activeTeams.length <= 1) {
+          $$('p3match').innerHTML = list.map(m => '<code>' + esc(m.a) + '</code>' + (m.pc > 1 ? ' ×' + m.pc : '')).join(' · ');
+          return;
+        }
+        const byTeam = {};
+        list.forEach(m => { (byTeam[m.teamId] = byTeam[m.teamId] || []).push(m); });
+        $$('p3match').innerHTML = sortTeamIds(Object.keys(byTeam)).map(tid => {
+          const items = byTeam[tid];
+          return '<div class="match-group"><div class="match-group-title">' + esc(teamInfo(tid).short) + ' (' + items.length + ' non)</div><div>' +
+            items.map(m => '<code>' + esc(m.a) + '</code>' + (m.pc > 1 ? ' ×' + m.pc : '')).join(' · ') +
+          '</div></div>';
+        }).join('');
+      }
+
+      /* ===== Main Render ===== */
       function render() {
         compute();
         if (!res) return;
-        const { nw, matched, check, warn, notFound, rows } = res;
+        const { nw, matched, check, warn, moved, notFound, rows } = res;
         $$('p3trk').hidden = false;
         $$('p3trkEmpty').hidden = true;
         $$('p3out').hidden = false;
-        $$('p3count').textContent = rows.length + ' ใบงานในไฟล์ · เทียบเมื่อ ' + new Date().toTimeString().slice(0, 8);
-        const nMA = nw.filter(x => x.src === 'ma').length, nOM = nw.length - nMA;
-        $$('p3sum').innerHTML = [
-          ['ใบงานในไฟล์', rows.length, 'info', ''],
-          ['ตรงกับแพลนแล้ว (non)', matched.length, 'ok', 'p3matchDet'],
-          ['งานใหม่ (MA ' + nMA + ' / OM ' + nOM + ')', nw.length, nw.length ? 'warn' : 'ok', 'p3newPanel'],
-          ['ต้องตรวจจำนวนใบงาน', check.length, check.length ? 'risk' : 'ok', 'p3warn']
-        ].concat(planTokens.length ? [['งานหายจากไฟล์ (อยู่ในแพลน)', notFound.filter(x => x.kind === 'missing').length, notFound.some(x => x.kind === 'missing') ? 'risk' : 'ok', 'p3nfPanel']] : []).map(x => card(x[0], x[1], x[2], x[3])).join('');
-        $$('p3warn').innerHTML = warn.map(w => '<div class="banner ' + (w.t === 'risk' ? 'risk' : 'warn') + '">' + (w.t === 'risk' ? '✖ ' : '⚠ ') + esc(w.m) + '</div>').join('');
-        $$('p3newn').textContent = nw.length ? '· ' + nw.length + ' งาน' : '';
-        $$('p3newPanel').classList.toggle('hasnew', nw.length > 0);
+
+        const fileTotal = SRC.ma.files.length + SRC.om.files.length;
+        $$('p3count').textContent = fileTotal + ' ไฟล์ · ' + rows.length + ' ใบงาน · ' + res.activeTeams.length + ' ทีม · ' + new Date().toTimeString().slice(0, 8);
+
+        renderTeamBar();
+
+        const fRows = activeTeamFilter ? rows.filter(r => r.teamId === activeTeamFilter) : rows;
+        const fNw = visibleNw();
+        const fMatched = activeTeamFilter ? matched.filter(m => m.teamId === activeTeamFilter) : matched;
+        const fCheck = activeTeamFilter ? check.filter(c => c.teamId === activeTeamFilter) : check;
+        const fMiss = notFound.filter(x => x.kind === 'missing' && (!activeTeamFilter || planTeamMatchesFilter(x.planTeams, activeTeamFilter)));
+        const fWarn = warn.filter(w => !activeTeamFilter || !w.teamId || w.teamId === activeTeamFilter);
+
+        const nMA = fNw.filter(x => x.src === 'ma').length, nOM = fNw.length - nMA;
+        const cards = [
+          ['ใบงานในไฟล์' + (activeTeamFilter ? ' (' + teamInfo(activeTeamFilter).short + ')' : ''), fRows.length, 'info', ''],
+          ['ตรงกับแพลนแล้ว (non)', fMatched.length, 'ok', 'p3matchDet'],
+          ['งานใหม่ (MA ' + nMA + ' / OM ' + nOM + ')', fNw.length, fNw.length ? 'warn' : 'ok', 'p3newPanel'],
+          ['ต้องตรวจจำนวนใบงาน', fCheck.length, fCheck.length ? 'risk' : 'ok', 'p3warn']
+        ];
+        if (moved.length) {
+          cards.push(['ย้ายทีมจากแพลนเดิม', moved.length, 'risk', 'p3warn']);
+        }
+        if (planEntries.length) {
+          cards.push(['งานหายจากไฟล์ (อยู่ในแพลน)', fMiss.length, fMiss.length ? 'risk' : 'ok', 'p3nfPanel']);
+        }
+        $$('p3sum').innerHTML = cards.map(x => card(x[0], x[1], x[2], x[3])).join('');
+        $$('p3warn').innerHTML = fWarn.map(w => '<div class="banner ' + (w.t === 'risk' ? 'risk' : 'warn') + '">' + (w.t === 'risk' ? '✖ ' : '⚠ ') + esc(w.m) + '</div>').join('');
+        $$('p3newPanel').classList.toggle('hasnew', fNw.length > 0);
+
         renderNw();
+        renderMatched();
+        renderMissing();
+
+        renderTrkTeamFilter();
         renderStatus();
         renderFoa();
         renderDash();
-        $$('p3matchSum').textContent = 'ตรงกับแพลนแล้ว ' + matched.length + ' non (ไม่ต้องดำเนินการ)';
-        $$('p3match').innerHTML = matched.length ? matched.map(m => '<code>' + esc(m.a) + '</code>' + (m.pc > 1 ? ' ×' + m.pc : '')).join(' · ') : '<span class="muted">ยังไม่มี</span>';
-        renderMissing();
       }
 
-      function renderMaps(key) {
-        const S = SRC[key]; if (!S.raw) return '';
-        const hdr = S.raw[0] || [];
-        const opts = sel => '<option value="-1"' + (sel < 0 ? ' selected' : '') + '>— ไม่ใช้ —</option>' + hdr.map((h, i) => '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>คอลัมน์ ' + (i + 1) + ' · ' + esc(String(h).slice(0, 26)) + '</option>').join('');
-        return '<h3 style="margin:12px 0 6px;font-size:13px">' + S.name + ' — ' + esc(S.file) + '</h3><div class="maps">' + FIELDS.map(f => '<label>' + esc(f.th) + (f.req ? ' *' : '') + '<select data-p3map="' + key + '" data-k="' + f.k + '">' + opts(S.map[f.k]) + '</select></label>').join('') + '</div>';
-      }
+      /* ===== Uploaded Files UI (Step 01) ===== */
+      function renderFileLists() {
+        ['ma', 'om'].forEach(key => {
+          const K = key.toUpperCase();
+          const files = SRC[key].files;
+          const statEl = $$('p3stat' + K);
+          const listEl = $$('p3list' + K);
+          const clrEl = $$('p3clr' + K);
 
-      async function loadFile(key, f) {
-        if (!f) return;
-        const S = SRC[key];
-        try {
-          const sheets = await readAnyFile(f);
-          const sh = sheets.find(s => s.rows && s.rows.some(r => r && r.length)) || sheets[0];
-          S.raw = sh.rows.map(r => r || []);
-          S.file = f.name;
-          S.map = autoMap(S.raw[0] || []);
-          S.at = new Date();
-          chkAt = S.at;
-          $$('p3date').value = '';
-          const miss = FIELDS.filter(x => x.req && S.map[x.k] < 0).map(x => x.th);
-          $$('p3stat' + key.toUpperCase()).innerHTML = '✓ ' + esc(f.name) + ' · โหลดเมื่อ ' + S.at.toTimeString().slice(0, 8) + ' (ไฟล์ใหม่แทนที่ไฟล์เดิมทั้งหมด) · ' + (S.raw.length - 1) + ' แถว' + (miss.length ? ' <span class="pill risk">· ไม่พบคอลัมน์: ' + esc(miss.join(', ')) + ' — เลือกเองที่ "ตรวจ / ปรับคอลัมน์"</span>' : ' · พบคอลัมน์ครบ') + (key === 'om' && S.map.title >= 0 ? ' · ใช้คอลัมน์ "' + esc(String(S.raw[0][S.map.title])) + '" เป็น Title' : '');
-          refreshMaps();
-          render();
-        } catch (e) {
-          toast('อ่านไฟล์ไม่ได้: ' + e.message, 'err');
-        }
+          clrEl.hidden = files.length === 0;
+          if (!files.length) {
+            statEl.innerHTML = 'ยังไม่ได้เลือกไฟล์';
+            listEl.innerHTML = '';
+            return;
+          }
+
+          const totalRows = files.reduce((s, f) => s + Math.max(0, f.raw.length - 1), 0);
+          statEl.innerHTML = '✓ โหลดแล้ว <b>' + files.length + '</b> ไฟล์ · รวม ' + totalRows + ' แถว';
+
+          listEl.innerHTML = files.map(f => {
+            const rCount = Math.max(0, f.raw.length - 1);
+            const miss = FIELDS.filter(x => x.req && f.map[x.k] < 0).map(x => x.th);
+            // Preview detected teams inside this file (strictly 6 fixed teams)
+            const sampleRows = parseFileRows(key, f);
+            const allowedRows = sampleRows.filter(r => !teamDropped(r.team) && PRESET_MAP[r.teamId]);
+            const excludedOther = sampleRows.filter(r => !teamDropped(r.team) && !PRESET_MAP[r.teamId]).length;
+            const detectedIds = sortTeamIds(new Set(allowedRows.map(r => r.teamId)));
+            const detectedSummary = detectedIds.length
+              ? detectedIds.map(id => teamInfo(id).short).join(', ')
+              : '<span style="color:var(--warn-text)">ไม่พบงานของ 6 ทีมหลัก</span>';
+            const exclNote = excludedOther ? ' · <span style="color:var(--warn-text)">คัดทีมอื่นออก ' + excludedOther + '</span>' : '';
+
+            const teamOpts = '<option value="auto"' + (f.fileTeam === 'auto' ? ' selected' : '') + '>ทีม: อัตโนมัติ (เฉพาะ 6 ทีม)</option>' +
+              PRESET_TEAMS.map(t => '<option value="' + t.id + '"' + (f.fileTeam === t.id ? ' selected' : '') + '>กำหนด: ' + esc(t.short) + '</option>').join('');
+
+            return '<div class="file-item" data-fid="' + f.id + '" data-fkey="' + key + '">' +
+              '<div class="file-meta">' +
+                '<div class="file-name" title="' + esc(f.name) + '">' + esc(f.name) + '</div>' +
+                '<div class="file-sub">ใช้ ' + allowedRows.length + '/' + rCount + ' แถว · ' + detectedSummary + exclNote + (miss.length ? ' · <span style="color:var(--risk-text)">ขาด: ' + esc(miss.join(', ')) + '</span>' : '') + '</div>' +
+              '</div>' +
+              '<select class="file-team-sel" data-fteam="' + f.id + '" data-fkey="' + key + '" aria-label="กำหนดทีมของไฟล์">' + teamOpts + '</select>' +
+              '<button type="button" class="file-rm" data-frm="' + f.id + '" data-fkey="' + key + '" title="ลบไฟล์นี้" aria-label="ลบไฟล์นี้">✕</button>' +
+            '</div>';
+          }).join('');
+        });
       }
 
       function refreshMaps() {
-        const h = ['ma', 'om'].filter(k => SRC[k].raw).map(renderMaps).join('');
+        const parts = [];
+        ['ma', 'om'].forEach(key => {
+          SRC[key].files.forEach(f => {
+            const hdr = f.raw[0] || [];
+            const opts = sel => '<option value="-1"' + (sel < 0 ? ' selected' : '') + '>— ไม่ใช้ —</option>' +
+              hdr.map((h, i) => '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>คอลัมน์ ' + (i + 1) + ' · ' + esc(String(h).slice(0, 26)) + '</option>').join('');
+            parts.push(
+              '<h3 style="margin:12px 0 6px;font-size:13px">' + SRC[key].name + ' — ' + esc(f.name) + '</h3>' +
+              '<div class="maps">' + FIELDS.map(fld => '<label>' + esc(fld.th) + (fld.req ? ' *' : '') + '<select data-p3map="' + key + '" data-fid="' + f.id + '" data-k="' + fld.k + '">' + opts(f.map[fld.k]) + '</select></label>').join('') + '</div>'
+            );
+          });
+        });
+        const h = parts.join('');
         $$('p3maps').innerHTML = h;
         $$('p3mapDet').hidden = !h;
       }
 
-      let nwTeam = '', nwSort = false;
-      function nwVis() {
-        const nw = res ? res.nw : [];
-        let v = nw.map((x, i) => ({ x, i })).filter(o => !nwTeam || (nwTeam === '__none' ? !o.x.team : o.x.team === nwTeam));
-        if (nwSort) v.sort((a, b) => (!a.x.team - !b.x.team) || String(a.x.team || '').localeCompare(String(b.x.team || ''), 'th') || a.i - b.i);
-        return v;
+      async function loadFiles(key, fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        let added = 0, replaced = 0;
+
+        for (const f of files) {
+          try {
+            const sheets = await readAnyFile(f);
+            const sh = sheets.find(s => s.rows && s.rows.some(r => r && r.length)) || sheets[0];
+            const raw = (sh && sh.rows ? sh.rows : []).map(r => r || []);
+            const map = autoMap(raw[0] || []);
+            const at = new Date();
+            chkAt = at;
+
+            // Always default to strict auto-matching against the 6 exact Contract Team names
+            const fileTeam = 'auto';
+
+            const existingIdx = SRC[key].files.findIndex(x => x.name === f.name);
+            const rec = { id: 'f' + (_fileSeq++), name: f.name, raw, map, at, fileTeam };
+            if (existingIdx >= 0) {
+              SRC[key].files[existingIdx] = rec;
+              replaced++;
+            } else {
+              SRC[key].files.push(rec);
+              added++;
+            }
+          } catch (e) {
+            toast('อ่านไฟล์ ' + f.name + ' ไม่ได้: ' + e.message, 'err');
+          }
+        }
+
+        if (added || replaced) {
+          $$('p3date').value = '';
+          renderFileLists();
+          refreshMaps();
+          render();
+          if (res && res.ks && res.ks.length === 1 && res.ks[0] && res.ks[0] !== $$('p3spDate').value) {
+            syncSharePointPlans({ date: res.ks[0], refresh: false, silent: true });
+          }
+          const msg = [];
+          if (added) msg.push('เพิ่ม ' + added + ' ไฟล์');
+          if (replaced) msg.push('อัปเดต ' + replaced + ' ไฟล์เดิม');
+          toast(SRC[key].name + ': ' + msg.join(' · '), 'ok');
+        }
       }
 
-      function renderNw() {
-        const nw = res ? res.nw : [], cnt = {};
-        nw.forEach(x => { if (x.team) cnt[x.team] = (cnt[x.team] || 0) + 1; });
-        if (nwTeam && nwTeam !== '__none' && !cnt[nwTeam]) nwTeam = '';
-        const sel = $$('p3nwTeam'), ts = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'th'));
-        sel.innerHTML = '<option value="">ทุกทีม (' + nw.length + ')</option>' + ts.map(t => '<option value="' + esc(t) + '"' + (t === nwTeam ? ' selected' : '') + '>' + esc(t) + ' (' + cnt[t] + ')</option>').join('') + (nw.some(x => !x.team) ? '<option value="__none"' + (nwTeam === '__none' ? ' selected' : '') + '>(ไม่มีทีม)</option>' : '');
-        $$('p3nwSort').textContent = nwSort ? '✓ เรียงตามชื่อทีม' : 'เรียงตามชื่อทีม';
-        $$('p3nwSort').classList.toggle('primary', nwSort);
-        const v = nwVis();
-        $$('p3tbl').innerHTML = nw.length
-          ? '<thead><tr><th class="cpcol"><button type="button" class="btn small primary" data-p3cpall="1">คัดลอกทั้งหมด (' + v.length + ')</button></th><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th><button type="button" class="btn small" data-p3nwsort="1" title="กดเพื่อเรียงตามชื่อทีม">③ ชื่อทีมที่ได้รับงาน ' + (nwSort ? '▲' : '⇅') + '</button></th><th>ไฟล์</th><th>ข้อควรตรวจ</th></tr></thead><tbody>' +
-            (v.map((o, k) => {
-              const x = o.x;
-              return '<tr data-i="' + o.i + '"><td class="cpcol"><button type="button" class="btn small" data-p3cp="' + o.i + '">คัดลอก</button></td><td>' + (k + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + (x.eng ? esc(x.eng) : '<span class="muted">—</span>') + '</td><td>' + (x.team ? esc(x.team) : '<span class="muted">—</span>') + '</td><td><span class="pill ' + (x.src === 'om' ? 'ok' : 'off') + '">' + (x.src === 'om' ? 'OM' : 'MA') + '</span></td><td>' + (x.warn.length ? '<span class="pill warn">⚠ ' + esc(x.warn.join(' · ')) + '</span>' : '') + (x.dupN > 1 ? ' <span class="pill warn">non ซ้ำ ' + x.dupN + ' ใบงาน</span>' : '') + '</td></tr>';
-            }).join('') || '<tr><td colspan="7" class="muted" style="padding:14px">ไม่มีงานของทีมที่เลือก</td></tr>') + '</tbody>'
-          : '<tbody><tr><td class="muted" style="padding:14px">ไม่มีงานใหม่ — ทุก non ในไฟล์มีในแพลนแล้ว</td></tr></tbody>';
-        $$('p3newn').textContent = nw.length ? '· ' + (v.length < nw.length ? v.length + ' จาก ' + nw.length : nw.length) + ' งาน' : '';
-      }
-
-      function markCopied(idx) {
-        const rows = $$('p3tbl').querySelectorAll('tbody tr[data-i]');
-        rows.forEach(tr => {
-          const on = idx === 'all' || idx === +tr.dataset.i;
-          tr.classList.toggle('copied', on);
-          const bt = tr.querySelector('[data-p3cp]');
-          if (bt) bt.textContent = on ? '✓ คัดลอกแล้ว' : 'คัดลอก';
-        });
-        const all = $$('p3tbl').querySelector('[data-p3cpall]');
-        if (all) all.textContent = (idx === 'all' ? '✓ คัดลอกทั้งหมดแล้ว (' : 'คัดลอกทั้งหมด (') + rows.length + ')';
+      function setNwMode(mode) {
+        nwMode = mode === 'flat' ? 'flat' : 'grouped';
+        $$('p3nwMode').querySelectorAll('[data-nwmode]').forEach(b => b.classList.toggle('on', b.dataset.nwmode === nwMode));
+        if (res) renderNw();
       }
 
       async function copy(t) {
@@ -1535,14 +2845,50 @@
       }
 
       function init() {
+        $$('p3spDate').value = getBangkokTodayIso();
+        renderSpCards();
+        renderSpLinksForm();
+
+        // Multi-file MA & OM Upload handlers
         ['MA', 'OM'].forEach(K => {
           const key = K.toLowerCase(), d = $$('p3drop' + K), f = $$('p3file' + K);
           d.addEventListener('click', () => f.click());
-          f.addEventListener('change', e => { const x = e.target.files[0]; e.target.value = ''; loadFile(key, x); });
+          f.addEventListener('change', e => { const fl = e.target.files; loadFiles(key, fl); e.target.value = ''; });
           ['dragover', 'dragenter'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); }));
           ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); }));
-          d.addEventListener('drop', e => loadFile(key, e.dataTransfer.files[0]));
+          d.addEventListener('drop', e => loadFiles(key, e.dataTransfer.files));
+
+          $$('p3clr' + K).addEventListener('click', () => {
+            SRC[key].files = [];
+            renderFileLists();
+            refreshMaps();
+            render();
+            toast('ล้างไฟล์ ' + K + ' แล้ว', 'ok');
+          });
+
+          $$('p3list' + K).addEventListener('click', e => {
+            const rm = e.target.closest('[data-frm]');
+            if (!rm) return;
+            const fid = rm.dataset.frm;
+            SRC[key].files = SRC[key].files.filter(x => x.id !== fid);
+            renderFileLists();
+            refreshMaps();
+            render();
+          });
+
+          $$('p3list' + K).addEventListener('change', e => {
+            const sel = e.target.closest('[data-fteam]');
+            if (!sel) return;
+            const fObj = SRC[key].files.find(x => x.id === sel.dataset.fteam);
+            if (fObj) {
+              fObj.fileTeam = sel.value;
+              renderFileLists();
+              render();
+            }
+          });
         });
+
+        // Excluded teams
         $$('p3dropTxt').value = dropTeams.join('\n');
         $$('p3dropTxt').addEventListener('change', e => {
           dropTeams = e.target.value.split('\n').map(x => x.trim()).filter(Boolean);
@@ -1550,6 +2896,8 @@
           render();
           toast('บันทึกรายชื่อทีมที่ไม่เอาแล้ว (' + dropTeams.length + ' ทีม)', 'ok');
         });
+
+        // Main 2 tabs
         $$('p3tabs').addEventListener('click', e => {
           const b = e.target.closest('[data-p3tab]'); if (!b) return;
           const t = b.dataset.p3tab;
@@ -1557,43 +2905,169 @@
           $$('p3vUpdate').hidden = t !== 'update';
           $$('p3vTrack').hidden = t !== 'track';
         });
-        $$('p3paste').addEventListener('input', render);
-        $$('p3date').addEventListener('change', render);
-        $$('p3maps').addEventListener('change', e => {
-          const k = e.target.dataset.p3map; if (!k) return;
-          SRC[k].map[e.target.dataset.k] = +e.target.value;
-          render();
+
+        // SharePoint Auto-Sync Controls
+        $$('p3spSyncBtn').addEventListener('click', () => {
+          syncSharePointPlans({ refresh: true });
         });
-        $$('p3clear').addEventListener('click', () => {
-          ['ma', 'om'].forEach(k => {
-            SRC[k].raw = null; SRC[k].rows = []; SRC[k].file = '';
-            $$('p3stat' + k.toUpperCase()).textContent = 'ยังไม่ได้เลือกไฟล์';
+
+        $$('p3spDate').addEventListener('change', () => {
+          syncSharePointPlans({ refresh: false });
+        });
+
+        $$('p3spGrid').addEventListener('click', e => {
+          const refBtn = e.target.closest('[data-sprefresh]');
+          if (refBtn) {
+            syncSharePointPlans({ teamIds: [refBtn.dataset.sprefresh], refresh: true });
+            return;
+          }
+          const togBtn = e.target.closest('[data-sptoggle]');
+          if (togBtn) {
+            const id = togBtn.dataset.sptoggle;
+            if (spState[id]) {
+              spState[id].showNons = !spState[id].showNons;
+              renderSpCards();
+            }
+          }
+        });
+
+        $$('p3spSaveLinks').addEventListener('click', () => {
+          const next = {};
+          PLAN_BOXES.forEach(b => {
+            const inp = $$('p3spurl_' + b.id);
+            const val = inp ? inp.value.trim() : '';
+            if (val && val !== SP_DEFAULT_URLS[b.id]) next[b.id] = val;
           });
-          $$('p3paste').value = '';
+          spCustomUrls = next;
+          try { localStorage.setItem('p3sp_urls', JSON.stringify(spCustomUrls)); } catch (e) {}
+          renderSpLinksForm();
+          syncSharePointPlans({ refresh: true });
+        });
+
+        $$('p3spResetLinks').addEventListener('click', () => {
+          spCustomUrls = {};
+          try { localStorage.removeItem('p3sp_urls'); } catch (e) {}
+          renderSpLinksForm();
+          syncSharePointPlans({ refresh: true });
+          toast('คืนค่าลิงก์ SharePoint เริ่มต้นทั้ง 4 ไฟล์แล้ว', 'ok');
+        });
+
+        $$('p3date').addEventListener('change', () => {
+          render();
+          const selDay = $$('p3date').value;
+          if (selDay && /^\d{4}-\d{2}-\d{2}$/.test(selDay) && selDay !== $$('p3spDate').value) {
+            syncSharePointPlans({ date: selDay, refresh: false, silent: true });
+          }
+        });
+
+        // Column map overrides
+        $$('p3maps').addEventListener('change', e => {
+          const key = e.target.dataset.p3map;
+          const fid = e.target.dataset.fid;
+          if (!key || !fid) return;
+          const fObj = SRC[key].files.find(x => x.id === fid);
+          if (fObj) {
+            fObj.map[e.target.dataset.k] = +e.target.value;
+            renderFileLists();
+            render();
+          }
+        });
+
+        // Clear uploaded OSS files (preserve synced SharePoint plans)
+        $$('p3clear').addEventListener('click', () => {
+          ['ma', 'om'].forEach(k => { SRC[k].files = []; });
           $$('p3date').value = '';
           $$('p3dropInfo').innerHTML = '';
+          activeTeamFilter = '';
+          trkTeamFilter = '';
+          copiedKeys.clear();
+          renderFileLists();
           refreshMaps();
           res = null;
           $$('p3trk').hidden = true;
           $$('p3trkEmpty').hidden = false;
           $$('p3out').hidden = true;
           $$('p3count').textContent = '';
-          $$('p3pinfo').textContent = 'ยังไม่ได้วางข้อมูล';
-          toast('ล้างข้อมูลทั้งหมดแล้ว', 'ok');
+          toast('ล้างไฟล์ OSS ทั้งหมดแล้ว (คงข้อมูลแพลน SharePoint ไว้)', 'ok');
         });
-        $$('p3tbl').addEventListener('click', e => {
-          if (e.target.closest('[data-p3cpall]')) {
-            const v = nwVis();
-            if (v.length) { copy(v.map(o => o.x.line).join('\n')); markCopied('all'); }
+
+        // Auto-sync all 4 SharePoint plans on page load
+        syncSharePointPlans({ refresh: false, silent: true });
+
+        // Team Overview Filter Strip clicks
+        $$('p3teamBar').addEventListener('click', e => {
+          const b = e.target.closest('[data-tfilter]');
+          if (!b) return;
+          activeTeamFilter = b.dataset.tfilter;
+          render();
+        });
+
+        // New Jobs Mode Toggle & Global Copy Buttons
+        $$('p3nwMode').addEventListener('click', e => {
+          const b = e.target.closest('[data-nwmode]');
+          if (b) setNwMode(b.dataset.nwmode);
+        });
+
+        $$('p3cpAllLines').addEventListener('click', () => {
+          const list = visibleNw();
+          if (!list.length) return;
+          copy(list.map(x => x.line).join('\n'));
+          list.forEach(x => copiedKeys.add(x.key));
+          renderNw();
+        });
+
+        $$('p3cpTable').addEventListener('click', () => {
+          const list = visibleNw();
+          if (!list.length) return;
+          copy(list.map(x => [x.line, x.eng, teamInfo(x.teamId).short].join('\t')).join('\n'));
+          list.forEach(x => copiedKeys.add(x.key));
+          renderNw();
+        });
+
+        // Per-team & Per-row copy inside #p3nwBody
+        $$('p3nwBody').addEventListener('click', e => {
+          if (!res) return;
+          const cpLines = e.target.closest('[data-cptlines]');
+          if (cpLines) {
+            const tid = cpLines.dataset.cptlines;
+            const items = visibleNw().filter(x => x.teamId === tid);
+            if (!items.length) return;
+            copy(items.map(x => x.line).join('\n'));
+            items.forEach(x => copiedKeys.add(x.key));
+            renderNw();
             return;
           }
-          if (e.target.closest('[data-p3nwsort]')) { nwSort = !nwSort; renderNw(); return; }
-          const b = e.target.closest('[data-p3cp]');
-          if (!b || !res) return;
-          const x = res.nw[+b.dataset.p3cp];
-          copy(x.line);
-          markCopied(+b.dataset.p3cp);
+          const cpTbl = e.target.closest('[data-cpttable]');
+          if (cpTbl) {
+            const tid = cpTbl.dataset.cpttable;
+            const items = visibleNw().filter(x => x.teamId === tid);
+            if (!items.length) return;
+            copy(items.map(x => [x.line, x.eng, teamInfo(x.teamId).short].join('\t')).join('\n'));
+            items.forEach(x => copiedKeys.add(x.key));
+            renderNw();
+            return;
+          }
+          const cpRow = e.target.closest('[data-p3cp]');
+          if (cpRow) {
+            const k = cpRow.dataset.p3cp;
+            const x = res.nw.find(item => item.key === k);
+            if (!x) return;
+            copy(x.line);
+            copiedKeys.add(k);
+            renderNw();
+          }
         });
+
+        // Tab 2 Team Filter
+        $$('p3trkTeam').addEventListener('change', e => {
+          trkTeamFilter = e.target.value;
+          $$('p3trkMeta').textContent = trkTeamFilter ? teamInfo(trkTeamFilter).full : 'กำลังแสดงข้อมูลรวมทุกทีม';
+          renderStatus();
+          renderFoa();
+          renderDash();
+        });
+
+        // Tab 2 status & overdue actions
         $$('p3st').addEventListener('click', e => {
           if (!res) return;
           const a = e.target.closest('[data-p3stall]'), b = e.target.closest('[data-p3st]');
@@ -1643,18 +3117,9 @@
             try { localStorage.setItem('p3missmsg', missMsg); } catch (x) {}
           }
         });
-        $$('p3cpTable').addEventListener('click', () => {
-          const v = nwVis();
-          if (v.length) {
-            copy(v.map(o => [o.x.line, o.x.eng, o.x.team].join('\t')).join('\n'));
-            markCopied('all');
-          }
-        });
-        $$('p3nwTeam').addEventListener('change', e => { nwTeam = e.target.value; renderNw(); });
-        $$('p3nwSort').addEventListener('click', () => { nwSort = !nwSort; renderNw(); });
       }
 
-      return { init };
+      return { init, _debug: { PRESET_TEAMS, matchExactAllowedTeam, detectPresetFromText, resolveRowTeam, extractNonRef } };
     })();
 
     document.addEventListener('DOMContentLoaded', () => {
