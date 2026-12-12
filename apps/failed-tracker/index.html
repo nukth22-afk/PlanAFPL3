@@ -892,6 +892,18 @@
       color: var(--text);
     }
 
+    .job header b.job-region {
+      font-family: 'JetBrains Mono', 'IBM Plex Sans Thai', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 2px 8px;
+      letter-spacing: 0.02em;
+    }
+
     .job .col {
       padding: 12px 14px;
     }
@@ -1481,7 +1493,10 @@
         list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); });
         return Object.keys(g)
           .sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th'))
-          .map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]), body: bodyText(t, g[t]) }));
+          .map(t => {
+            const regions = [...new Set(g[t].map(r => String(r.f.region || '').trim()).filter(Boolean))];
+            return { team: t, region: regions.join(' / '), rows: g[t], text: teamText(t, g[t]), body: bodyText(t, g[t]) };
+          });
       }
 
       function viewNotify(list) {
@@ -1495,7 +1510,7 @@
           '<div class="tools"><button type="button" class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + total + ' ใบงาน)</button></div>';
         return o + (gs.map((x, i) =>
           '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '">' +
-          '<header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted small tabular-nums">' + x.rows.length + ' งาน</span><span style="flex:1"></span><button type="button" class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header>' +
+          '<header>' + (x.region ? '<b class="job-region">' + esc(x.region) + '</b>' : '') + '<b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted small tabular-nums">' + x.rows.length + ' งาน</span><span style="flex:1"></span><button type="button" class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header>' +
           '<div class="col"><pre>' + esc(x.text) + '</pre></div></div>'
         ).join('') || '<div class="ft-empty">ไม่พบใบงานตามเงื่อนไข</div>');
       }
