@@ -1288,35 +1288,15 @@
 
     <!-- TAB 1: Plan Update -->
     <div id="p3vUpdate">
-      <section class="panel" id="p3spPanel">
+      <section class="panel" id="p3pastePanel">
         <div class="panel-head">
           <div>
-            <h2>02. แพลนงานจาก SharePoint (ดึงเลข NON อัตโนมัติ)</h2>
-            <span class="muted" style="font-size:12.5px" id="p3pinfo">กำลังเตรียมดึงเลข NON จาก SharePoint ทั้ง 4 ไฟล์...</span>
+            <h2>02. วางเลข non จากแพลนงานที่มีอยู่แล้ว</h2>
+            <span class="muted" style="font-size:12.5px" id="p3pinfo">ยังไม่ได้วางข้อมูลแพลน</span>
           </div>
-          <div class="tools" style="margin:0">
-            <label class="muted" style="font-size:13px;display:inline-flex;align-items:center;gap:6px">
-              <span>วันที่แพลน</span>
-              <input type="date" id="p3spDate" aria-label="วันที่แพลน SharePoint">
-            </label>
-            <button type="button" class="btn small primary" id="p3spSyncBtn">
-              <i data-lucide="refresh-cw" width="14" height="14"></i>
-              <span>ดึงข้อมูลใหม่</span>
-            </button>
-          </div>
+          <button type="button" class="btn small ghost-danger" id="p3clrPlans" hidden>ล้างแพลน</button>
         </div>
-
-        <div class="plan-grid" id="p3spGrid"></div>
-
-        <details style="margin-top:12px" id="p3spLinksDet">
-          <summary>ตั้งค่าลิงก์ SharePoint ทั้ง 4 ไฟล์</summary>
-          <div class="sp-links-grid" id="p3spLinksForm" style="margin-top:10px"></div>
-          <div class="tools" style="margin-top:10px;margin-bottom:0">
-            <button type="button" class="btn small primary" id="p3spSaveLinks">บันทึกลิงก์และดึงใหม่</button>
-            <button type="button" class="btn small" id="p3spResetLinks">คืนค่าลิงก์เริ่มต้น</button>
-            <span class="muted" style="font-size:12px">ไฟล์ต้องเปิดแชร์แบบทุกคนที่มีลิงก์ · ระบบจำลิงก์ที่แก้ไว้ในเครื่องนี้</span>
-          </div>
-        </details>
+        <textarea id="p3paste" style="min-height:130px" placeholder="วางเลข non (เช่น คัดลอกจากช่อง &quot;เลข NON ไว้อัปงาน&quot;) หรือบรรทัดแพลนทุกทีมรวมกันในช่องนี้ได้เลย เช่น s1/8880855038/วังทองหลาง/09:00:00 (1 บรรทัดต่อ 1 งาน หรือคั่นด้วยช่องว่าง/แท็บ/คอมมา)"></textarea>
       </section>
 
       <section id="p3out" hidden>
@@ -1682,43 +1662,6 @@
       ];
       const PRESET_MAP = Object.fromEntries(PRESET_TEAMS.map(t => [t.id, t]));
       const KT_IDS = new Set(['kt_bkk', 'kt_ppd', 'kt_spk']);
-
-      /* 4 Plan Input Boxes (KT 3 sub-teams combined in 1 box matching Plan 4T KT.xlsx) */
-      const PLAN_BOXES = [
-        {
-          id: 'wnp',
-          short: 'WNP (BKK)',
-          full: 'AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++',
-          teamIds: ['wnp']
-        },
-        {
-          id: 'ict',
-          short: 'ICT (BKK)',
-          full: 'AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB',
-          teamIds: ['ict'],
-          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAY_jxGRoJTTaB9rm31URioAexzgJBkXO8sJ4606XB3AGM?e=IvidVO'
-        },
-        {
-          id: 'origin',
-          short: 'Origin Fiber (BKK)',
-          full: 'AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB',
-          teamIds: ['origin'],
-          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAUiSPyPnFIRLpC6g9_8zd7AdDF6q4PgYdrWG6kuIu5wrA?e=zsDkPh'
-        },
-        {
-          id: 'kt',
-          short: 'KT (รวม BKK / Phra Pradaeng / Samut Prakan)',
-          full: 'AFPL_MA_KT (BKK / Phra Pradaeng / Samut Prakan)_4T_87325_FTH,PLB',
-          teamIds: ['kt_bkk', 'kt_ppd', 'kt_spk'],
-          defaultUrl: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQCg99_RPTS1T5X0ptZSFSUjAeXHiH8XTtjc7gYQBm1-Au0?e=pbqUfE'
-        }
-      ];
-      const SP_DEFAULT_URLS = {
-        wnp: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQBVJLbdx2C9Rry6Qn8G6d1kAZxADGPGquSNep44ZEiS3ro?e=apq6jw',
-        ict: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAY_jxGRoJTTaB9rm31URioAexzgJBkXO8sJ4606XB3AGM?e=IvidVO',
-        origin: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQAUiSPyPnFIRLpC6g9_8zd7AdDF6q4PgYdrWG6kuIu5wrA?e=zsDkPh',
-        kt: 'https://mimotech-my.sharepoint.com/:x:/g/personal/prapapow_ais_co_th/IQCg99_RPTS1T5X0ptZSFSUjAeXHiH8XTtjc7gYQBm1-Au0?e=pbqUfE'
-      };
       const planTeamLabel = id => id === 'kt' ? 'KT (รวม 3 พื้นที่)' : teamInfo(id).short;
       const planTeamMatchesFilter = (planTeams, filterId) =>
         planTeams.includes(filterId) || (planTeams.includes('kt') && KT_IDS.has(filterId));
@@ -1845,42 +1788,6 @@
       let dupSkippedN = 0;
       const copiedKeys = new Set();
 
-      /* SharePoint Auto-Sync State */
-      let spCustomUrls = {};
-      try {
-        const saved = JSON.parse(localStorage.getItem('p3sp_urls') || '{}');
-        if (saved && typeof saved === 'object' && !Array.isArray(saved)) spCustomUrls = saved;
-      } catch (e) {}
-      const spState = {};
-      PLAN_BOXES.forEach(b => {
-        spState[b.id] = { status: 'idle', nons: [], sheetName: '', isoDate: '', source: '', cached: false, fetchedAt: 0, error: '', showNons: false };
-      });
-      let spSyncingCount = 0;
-      let spLastSyncAt = 0;
-
-      function getBangkokTodayIso() {
-        const now = new Date();
-        const bkk = new Date(now.getTime() + 7 * 60 * 60 * 1000);
-        const y = bkk.getUTCFullYear();
-        const m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
-        const d = String(bkk.getUTCDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
-      }
-
-      function getSpUrl(id) {
-        const custom = typeof spCustomUrls[id] === 'string' ? spCustomUrls[id].trim() : '';
-        return custom || SP_DEFAULT_URLS[id] || '';
-      }
-
-      function safeExternalUrl(url) {
-        try {
-          const u = new URL(String(url || '').trim());
-          return u.protocol === 'https:' ? u.toString() : '#';
-        } catch (e) {
-          return '#';
-        }
-      }
-
       function autoMap(hdr) {
         const h = hdr.map(norm), m = {};
         FIELDS.forEach(f => {
@@ -2005,194 +1912,8 @@
       }
 
       function collectPlanEntries() {
-        const entries = [];
-        PLAN_BOXES.forEach(b => {
-          const st = spState[b.id];
-          if (!st || !Array.isArray(st.nons)) return;
-          st.nons.forEach(non => {
-            entries.push({ a: non, t: non, teamId: b.id });
-          });
-        });
-        return entries;
-      }
-
-      function updateSpHeaderInfo() {
-        const el = $$('p3pinfo');
-        if (!el) return;
-        const okCount = PLAN_BOXES.filter(b => spState[b.id].status === 'ok').length;
-        const errCount = PLAN_BOXES.filter(b => spState[b.id].status === 'err').length;
-        const loadCount = PLAN_BOXES.filter(b => spState[b.id].status === 'loading').length;
-        if (loadCount > 0) {
-          el.textContent = 'กำลังดึงเลข NON จาก SharePoint (' + (PLAN_BOXES.length - loadCount) + '/' + PLAN_BOXES.length + ' ไฟล์)...';
-          return;
-        }
-        const total = planEntries.length;
-        const uniq = Object.keys(planCount).length;
-        const sheets = [...new Set(PLAN_BOXES.map(b => spState[b.id].sheetName).filter(Boolean))];
-        const timeStr = spLastSyncAt ? new Date(spLastSyncAt).toTimeString().slice(0, 8) : '';
-        if (okCount === 0 && errCount === 0) {
-          el.textContent = 'ยังไม่ได้ดึงข้อมูลแพลนจาก SharePoint';
-        } else {
-          el.textContent =
-            'ดึงสำเร็จ ' + okCount + '/' + PLAN_BOXES.length + ' ไฟล์ · รวม ' + total + ' รายการ' +
-            (total !== uniq ? ' (ไม่ซ้ำ ' + uniq + ' non)' : ' non') +
-            (sheets.length ? ' · ชีท ' + sheets.join(', ') : '') +
-            (errCount ? ' · มีข้อผิดพลาด ' + errCount + ' ไฟล์' : '') +
-            (timeStr ? ' · อัปเดต ' + timeStr : '');
-        }
-      }
-
-      function renderSpCards() {
-        const grid = $$('p3spGrid');
-        if (!grid) return;
-        grid.innerHTML = PLAN_BOXES.map(b => {
-          const st = spState[b.id];
-          const url = getSpUrl(b.id);
-          const safeHref = safeExternalUrl(url);
-          const cls = 'plan-card' + (st.status === 'ok' ? ' has-data' : '') + (st.status === 'err' ? ' is-err' : '') + (st.status === 'loading' ? ' is-loading' : '');
-          const uniq = new Set(st.nons || []).size;
-          let cntText = '—';
-          if (st.status === 'loading') cntText = 'กำลังโหลด...';
-          else if (st.status === 'ok') cntText = uniq + ' non' + (st.nons.length !== uniq ? ' (' + st.nons.length + ')' : '');
-          else if (st.status === 'err') cntText = 'ดึงไม่สำเร็จ';
-
-          let statusLine = 'รอการดึงข้อมูล';
-          if (st.status === 'loading') statusLine = 'กำลังดาวน์โหลดและอ่านชีทจาก SharePoint...';
-          else if (st.status === 'ok') {
-            statusLine = '✓ ชีท ' + esc(st.sheetName || st.isoDate || '-') + (st.cached ? ' (แคช)' : ' (ล่าสุด)');
-          } else if (st.status === 'err') {
-            statusLine = '<span style="color:var(--risk-text)">✖ ' + esc(st.error || 'เกิดข้อผิดพลาด') + '</span>';
-          }
-
-          const previewHtml = st.showNons && st.nons.length
-            ? '<div class="sp-non-list">' + st.nons.map(x => esc(x)).join(', ') + '</div>'
-            : '';
-
-          return '<div class="' + cls + '" id="p3spcard_' + b.id + '">' +
-            '<div class="plan-card-head">' +
-              '<div style="min-width:0">' +
-                '<div class="plan-card-title">' + esc(b.short) + '</div>' +
-                '<div class="plan-card-code" title="' + esc(b.full) + '">' + esc(b.full) + '</div>' +
-              '</div>' +
-              '<div class="plan-card-meta">' +
-                '<span class="plan-card-cnt">' + esc(cntText) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="sp-card-foot">' +
-              '<span>' + statusLine + '</span>' +
-              '<div class="sp-card-actions">' +
-                (st.nons.length ? '<button type="button" class="btn tiny" data-sptoggle="' + b.id + '">' + (st.showNons ? 'ซ่อนเลข' : 'ดูเลข (' + st.nons.length + ')') + '</button>' : '') +
-                '<button type="button" class="btn tiny" data-sprefresh="' + b.id + '"' + (st.status === 'loading' ? ' disabled' : '') + '>ดึงใหม่</button>' +
-                (safeHref !== '#' ? '<a class="sp-link-a" href="' + esc(safeHref) + '" target="_blank" rel="noopener noreferrer">เปิดไฟล์ ↗</a>' : '') +
-              '</div>' +
-            '</div>' +
-            previewHtml +
-          '</div>';
-        }).join('');
-        updateSpHeaderInfo();
-      }
-
-      function renderSpLinksForm() {
-        const box = $$('p3spLinksForm');
-        if (!box) return;
-        box.innerHTML = PLAN_BOXES.map(b =>
-          '<label class="sp-link-field">' +
-            '<span><b>' + esc(b.short) + '</b></span>' +
-            '<input type="url" id="p3spurl_' + b.id + '" value="' + esc(getSpUrl(b.id)) + '" placeholder="https://...sharepoint.com/...">' +
-          '</label>'
-        ).join('');
-      }
-
-      async function syncSharePointPlans(opts) {
-        const o = opts || {};
-        const targetIds = Array.isArray(o.teamIds) && o.teamIds.length ? o.teamIds : PLAN_BOXES.map(b => b.id);
-        const dateVal = (o.date || $$('p3spDate').value || getBangkokTodayIso()).trim();
-        if (dateVal && $$('p3spDate').value !== dateVal) $$('p3spDate').value = dateVal;
-
-        targetIds.forEach(id => {
-          if (spState[id]) {
-            spState[id].status = 'loading';
-            spState[id].error = '';
-          }
-        });
-        spSyncingCount++;
-        const syncBtn = $$('p3spSyncBtn');
-        if (syncBtn) {
-          syncBtn.disabled = true;
-          syncBtn.classList.add('is-spinning');
-        }
-        renderSpCards();
-
-        let okN = 0, errN = 0, totalNons = 0;
-
-        try {
-          await Promise.all(targetIds.map(async id => {
-            const customPayload = {};
-            const u = getSpUrl(id);
-            if (u && u !== SP_DEFAULT_URLS[id]) customPayload[id] = u;
-            try {
-              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
-              let resp;
-              try {
-                resp = await fetch('/apps/plan-updater/api/sharepoint/sync', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  signal: ctrl ? ctrl.signal : undefined,
-                  body: JSON.stringify({
-                    date: dateVal,
-                    refresh: !!o.refresh,
-                    teamIds: [id],
-                    customUrls: customPayload
-                  })
-                });
-              } finally {
-                if (timer) clearTimeout(timer);
-              }
-              const data = await resp.json().catch(() => ({}));
-              if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
-              const r = (data.teams || {})[id];
-              if (r && r.ok) {
-                spState[id].status = 'ok';
-                spState[id].nons = Array.isArray(r.nons) ? r.nons : [];
-                spState[id].sheetName = r.sheetName || '';
-                spState[id].isoDate = r.isoDate || dateVal;
-                spState[id].source = r.source || '';
-                spState[id].cached = !!r.cached;
-                spState[id].fetchedAt = r.fetchedAt || Date.now();
-                spState[id].error = '';
-                okN++;
-                totalNons += spState[id].nons.length;
-              } else {
-                spState[id].status = 'err';
-                spState[id].nons = [];
-                spState[id].sheetName = '';
-                spState[id].error = (r && r.error) || 'ดึงข้อมูลไม่สำเร็จ';
-                errN++;
-              }
-              spLastSyncAt = data.syncedAt || Date.now();
-            } catch (err) {
-              spState[id].status = 'err';
-              spState[id].nons = [];
-              spState[id].sheetName = '';
-              spState[id].error = err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
-              errN++;
-            }
-            renderSpCards();
-            render();
-          }));
-
-          if (!o.silent) {
-            if (errN === 0) toast('ดึงเลข NON จาก SharePoint สำเร็จ (' + okN + ' ไฟล์ · ' + totalNons + ' non)', 'ok');
-            else toast('ดึงสำเร็จ ' + okN + ' ไฟล์ · ไม่สำเร็จ ' + errN + ' ไฟล์', 'err');
-          }
-        } finally {
-          spSyncingCount = Math.max(0, spSyncingCount - 1);
-          if (syncBtn && spSyncingCount === 0) {
-            syncBtn.disabled = false;
-            syncBtn.classList.remove('is-spinning');
-          }
-        }
+        const ta = $$('p3paste');
+        return extractNonRef(ta ? ta.value : '', '');
       }
 
       function compute() {
@@ -2207,7 +1928,12 @@
           }
         });
 
-        updateSpHeaderInfo();
+        const hasPaste = Boolean($$('p3paste') && $$('p3paste').value.trim());
+        $$('p3clrPlans').hidden = !hasPaste;
+        const uniqPlanNons = Object.keys(planCount).length;
+        $$('p3pinfo').textContent = planEntries.length
+          ? 'อ่านเลข non จากแพลนได้ ' + planEntries.length + ' รายการ' + (planEntries.length !== uniqPlanNons ? ' (ไม่ซ้ำ ' + uniqPlanNons + ' non)' : ' non')
+          : (hasPaste ? 'ไม่พบเลข non ในข้อความที่วาง' : 'ยังไม่ได้วางข้อมูลแพลน');
 
         droppedN = { ma: 0, om: 0 };
         otherTeamDroppedN = { ma: 0, om: 0 };
@@ -2823,9 +2549,6 @@
           renderFileLists();
           refreshMaps();
           render();
-          if (res && res.ks && res.ks.length === 1 && res.ks[0] && res.ks[0] !== $$('p3spDate').value) {
-            syncSharePointPlans({ date: res.ks[0], refresh: false, silent: true });
-          }
           const msg = [];
           if (added) msg.push('เพิ่ม ' + added + ' ไฟล์');
           if (replaced) msg.push('อัปเดต ' + replaced + ' ไฟล์เดิม');
@@ -2853,10 +2576,6 @@
       }
 
       function init() {
-        $$('p3spDate').value = getBangkokTodayIso();
-        renderSpCards();
-        renderSpLinksForm();
-
         // Multi-file MA & OM Upload handlers
         ['MA', 'OM'].forEach(K => {
           const key = K.toLowerCase(), d = $$('p3drop' + K), f = $$('p3file' + K);
@@ -2914,59 +2633,16 @@
           $$('p3vTrack').hidden = t !== 'track';
         });
 
-        // SharePoint Auto-Sync Controls
-        $$('p3spSyncBtn').addEventListener('click', () => {
-          syncSharePointPlans({ refresh: true });
-        });
-
-        $$('p3spDate').addEventListener('change', () => {
-          syncSharePointPlans({ refresh: false });
-        });
-
-        $$('p3spGrid').addEventListener('click', e => {
-          const refBtn = e.target.closest('[data-sprefresh]');
-          if (refBtn) {
-            syncSharePointPlans({ teamIds: [refBtn.dataset.sprefresh], refresh: true });
-            return;
-          }
-          const togBtn = e.target.closest('[data-sptoggle]');
-          if (togBtn) {
-            const id = togBtn.dataset.sptoggle;
-            if (spState[id]) {
-              spState[id].showNons = !spState[id].showNons;
-              renderSpCards();
-            }
-          }
-        });
-
-        $$('p3spSaveLinks').addEventListener('click', () => {
-          const next = {};
-          PLAN_BOXES.forEach(b => {
-            const inp = $$('p3spurl_' + b.id);
-            const val = inp ? inp.value.trim() : '';
-            if (val && val !== SP_DEFAULT_URLS[b.id]) next[b.id] = val;
-          });
-          spCustomUrls = next;
-          try { localStorage.setItem('p3sp_urls', JSON.stringify(spCustomUrls)); } catch (e) {}
-          renderSpLinksForm();
-          syncSharePointPlans({ refresh: true });
-        });
-
-        $$('p3spResetLinks').addEventListener('click', () => {
-          spCustomUrls = {};
-          try { localStorage.removeItem('p3sp_urls'); } catch (e) {}
-          renderSpLinksForm();
-          syncSharePointPlans({ refresh: true });
-          toast('คืนค่าลิงก์ SharePoint เริ่มต้นทั้ง 4 ไฟล์แล้ว', 'ok');
-        });
-
-        $$('p3date').addEventListener('change', () => {
+        // Single paste box for existing plan NONs
+        $$('p3paste').addEventListener('input', render);
+        $$('p3clrPlans').addEventListener('click', () => {
+          $$('p3paste').value = '';
+          copiedKeys.clear();
           render();
-          const selDay = $$('p3date').value;
-          if (selDay && /^\d{4}-\d{2}-\d{2}$/.test(selDay) && selDay !== $$('p3spDate').value) {
-            syncSharePointPlans({ date: selDay, refresh: false, silent: true });
-          }
+          toast('ล้างข้อมูลแพลนแล้ว', 'ok');
         });
+
+        $$('p3date').addEventListener('change', render);
 
         // Column map overrides
         $$('p3maps').addEventListener('change', e => {
@@ -2981,9 +2657,12 @@
           }
         });
 
-        // Clear uploaded OSS files (preserve synced SharePoint plans)
+        // Clear all uploaded OSS files and pasted plan data
         $$('p3clear').addEventListener('click', () => {
           ['ma', 'om'].forEach(k => { SRC[k].files = []; });
+          $$('p3paste').value = '';
+          $$('p3clrPlans').hidden = true;
+          $$('p3pinfo').textContent = 'ยังไม่ได้วางข้อมูลแพลน';
           $$('p3date').value = '';
           $$('p3dropInfo').innerHTML = '';
           activeTeamFilter = '';
@@ -2996,11 +2675,8 @@
           $$('p3trkEmpty').hidden = false;
           $$('p3out').hidden = true;
           $$('p3count').textContent = '';
-          toast('ล้างไฟล์ OSS ทั้งหมดแล้ว (คงข้อมูลแพลน SharePoint ไว้)', 'ok');
+          toast('ล้างข้อมูลทั้งหมดแล้ว', 'ok');
         });
-
-        // Auto-sync all 4 SharePoint plans on page load
-        syncSharePointPlans({ refresh: false, silent: true });
 
         // Team Overview Filter Strip clicks
         $$('p3teamBar').addEventListener('click', e => {
