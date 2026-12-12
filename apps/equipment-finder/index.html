@@ -43,17 +43,10 @@
   --accent-soft: #eff6ff;
   --accent-border: #bfdbfe;
   --emerald: #059669;
-  --emerald-soft: #ecfdf5;
-  --emerald-border: #a7f3d0;
   --amber: #b45309;
-  --amber-soft: #fffbeb;
-  --amber-border: #fde68a;
   --rose: #be123c;
   --rose-soft: #fff1f2;
   --rose-border: #fecdd3;
-  --violet: #6d28d9;
-  --violet-soft: #f5f3ff;
-  --violet-border: #ddd6fe;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
   --radius: 10px;
@@ -76,19 +69,12 @@ html.dark-mode {
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
   --accent-soft: rgba(59, 130, 246, 0.14);
-  --accent-border: rgba(96, 165, 250, 0.32);
+  --accent-border: rgba(96, 165, 250, 0.34);
   --emerald: #34d399;
-  --emerald-soft: rgba(16, 185, 129, 0.12);
-  --emerald-border: rgba(52, 211, 153, 0.3);
   --amber: #fbbf24;
-  --amber-soft: rgba(245, 158, 11, 0.13);
-  --amber-border: rgba(251, 191, 36, 0.3);
   --rose: #fb7185;
-  --rose-soft: rgba(244, 63, 94, 0.13);
-  --rose-border: rgba(251, 113, 133, 0.3);
-  --violet: #a78bfa;
-  --violet-soft: rgba(139, 92, 246, 0.14);
-  --violet-border: rgba(167, 139, 250, 0.32);
+  --rose-soft: rgba(244, 63, 94, 0.12);
+  --rose-border: rgba(251, 113, 133, 0.28);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
@@ -111,51 +97,45 @@ button, input, select, textarea {
   color: inherit;
 }
 
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .app-shell {
-  max-width: 1420px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 18px 20px 56px;
+  padding: 20px 24px 56px;
+}
+
+@media (max-width: 640px) {
+  .app-shell { padding: 14px 14px 44px; }
 }
 
 /* Header */
 .top-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .brand-block h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  text-wrap: balance;
 }
 
 .brand-sub {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-size: 13px;
   color: var(--muted);
 }
@@ -164,14 +144,13 @@ button, input, select, textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .meta-inline {
   font-size: 12.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  margin-right: 4px;
 }
 
 .meta-inline b {
@@ -186,9 +165,7 @@ button, input, select, textarea {
   flex-wrap: wrap;
 }
 
-.admin-actions.visible {
-  display: flex;
-}
+.admin-actions.visible { display: flex; }
 
 /* Buttons */
 .btn {
@@ -196,8 +173,8 @@ button, input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -205,14 +182,12 @@ button, input, select, textarea {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.btn:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
+.btn:hover { background: var(--surface-2); color: var(--text); }
 
 .btn-primary {
   background: var(--accent);
@@ -227,8 +202,8 @@ button, input, select, textarea {
 }
 
 .btn-sm {
-  height: 28px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 10px;
   font-size: 12px;
 }
 
@@ -237,14 +212,12 @@ button, input, select, textarea {
   background: transparent;
 }
 
-.btn-ghost:hover {
-  background: var(--surface-2);
-}
+.btn-ghost:hover { background: var(--surface-2); }
 
 .btn-danger {
   color: var(--rose);
   border-color: var(--rose-border);
-  background: var(--rose-soft);
+  background: transparent;
 }
 
 .btn-danger:hover {
@@ -253,37 +226,40 @@ button, input, select, textarea {
   color: #ffffff;
 }
 
-/* View Mode Tabs */
-.mode-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
+/* Segmented 2-Mode Switch */
+.mode-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 660px;
 }
 
 .mode-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 7px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   font-family: var(--font-display);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
 }
 
-.mode-tab:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
+.mode-tab:hover { color: var(--text); }
 
 .mode-tab.active {
   background: var(--surface);
@@ -294,41 +270,36 @@ button, input, select, textarea {
 
 .tab-count {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.mode-tab.active .tab-count {
-  color: var(--accent);
+.mode-tab.active .tab-count { color: var(--accent); }
+
+@media (max-width: 600px) {
+  .mode-switch { grid-template-columns: 1fr; }
 }
 
-/* Search & Filter Command Bar */
-.command-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
-}
-
-.search-row {
+/* Search Bar */
+.search-bar-wrap {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
 
 .search-box {
   position: relative;
-  flex: 1 1 360px;
+  flex: 1 1 420px;
 }
 
 .search-icon {
   position: absolute;
-  left: 12px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
@@ -337,13 +308,13 @@ button, input, select, textarea {
 
 .search-input {
   width: 100%;
-  height: 42px;
-  padding: 0 38px 0 38px;
-  border-radius: var(--radius-sm);
+  height: 46px;
+  padding: 0 42px 0 42px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-strong);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -351,16 +322,15 @@ button, input, select, textarea {
 .search-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
-  background: var(--surface);
 }
 
 .search-clear {
   position: absolute;
-  right: 8px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -374,259 +344,148 @@ button, input, select, textarea {
 .search-clear.show { display: inline-flex; }
 .search-clear:hover { background: var(--surface-2); color: var(--text); }
 
-.filter-select {
-  height: 42px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 13px;
-  outline: none;
-  min-width: 160px;
-  cursor: pointer;
-}
-
-.filter-select:focus {
-  border-color: var(--accent);
-}
-
-.quick-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 11px;
-  padding-top: 11px;
-  border-top: 1px solid var(--border);
-}
-
-.qf-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-right: 4px;
-}
-
-.qf-btn {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.12s ease;
-}
-
-.qf-btn:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.qf-btn.active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Results Toolbar */
-.results-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+.results-meta {
   font-size: 13px;
   color: var(--muted);
-}
-
-.results-bar strong {
-  color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* Package Result Cards */
-.pkg-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
+.results-meta strong { color: var(--text); }
 
-.pkg-card {
+/* Mode 1: Flat Single-Elevation Lookup Table */
+.lookup-surface {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 15px 16px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease;
+  overflow: hidden;
 }
 
-.pkg-card:hover {
-  border-color: var(--border-strong);
+.lookup-table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
-.pkg-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 11px;
+.lookup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.lookup-table th {
+  text-align: left;
+  padding: 11px 16px;
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.pkg-title-area {
-  min-width: 0;
-  flex: 1 1 320px;
+.lookup-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
 }
 
-.pkg-eyebrow {
+.lookup-table tbody tr:last-child td { border-bottom: none; }
+.lookup-table tbody tr:hover { background: var(--surface-hover); }
+
+.pkg-cell-meta {
   font-size: 12px;
   color: var(--muted);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
   margin-bottom: 3px;
+  font-variant-numeric: tabular-nums;
 }
 
-.pkg-group-name {
-  font-weight: 600;
+.pkg-cell-group {
   color: var(--accent);
+  font-weight: 600;
 }
 
-.tag-updated {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--amber);
-  background: var(--amber-soft);
-  border: 1px solid var(--amber-border);
-  padding: 0 6px;
-  border-radius: 4px;
-  line-height: 18px;
-}
-
-.pkg-name {
-  margin: 0;
+.pkg-cell-name {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
   line-height: 1.35;
 }
 
-.pkg-spec-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.spec-kpi {
-  text-align: right;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-.spec-kpi-label {
-  display: block;
-  font-size: 10.5px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.spec-kpi-val {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.spec-kpi.spec-wifi7 .spec-kpi-val { color: var(--violet); }
-.spec-kpi.spec-ax5400 .spec-kpi-val { color: var(--accent); }
-.spec-kpi.spec-sfu .spec-kpi-val { color: var(--emerald); }
-
-.pkg-body-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-@media (max-width: 820px) {
-  .pkg-body-grid { grid-template-columns: 1fr; }
-}
-
-.equip-box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.equip-box-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.equip-box-title {
+.pkg-cell-matched-alias {
+  margin-top: 4px;
   font-size: 12px;
-  font-weight: 700;
   color: var(--text-2);
 }
 
-.equip-box.primary-box .equip-box-title { color: var(--emerald); }
-.equip-box.replace-box .equip-box-title { color: var(--amber); }
-
-.equip-remark-text {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-  line-height: 1.5;
-  word-break: break-word;
+.pkg-cell-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--rose);
+  line-height: 1.45;
 }
 
-.equip-empty {
-  font-size: 13px;
+.pkg-aliases-toggle {
+  margin-top: 6px;
+  background: none;
+  border: none;
+  padding: 0;
   color: var(--muted);
-  font-style: italic;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.router-link-row {
+.pkg-aliases-toggle:hover { color: var(--accent); }
+
+.pkg-aliases-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--text-2);
+  display: grid;
+  gap: 2px;
+}
+
+.router-answer-main {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.router-answer-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.router-btn-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 8px;
 }
 
 .router-jump-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
-  border-radius: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  white-space: nowrap;
 }
 
 .router-jump-btn:hover {
@@ -635,75 +494,61 @@ button, input, select, textarea {
   background: var(--accent-soft);
 }
 
-.router-jump-spec {
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 500;
+.router-jump-btn.primary-model {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.router-jump-btn.primary-model:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.qty-cell {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted-dash {
   color: var(--muted);
+  font-size: 13px;
 }
 
-.pkg-note-box {
-  margin-top: 10px;
-  padding: 9px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--rose-soft);
-  border: 1px solid var(--rose-border);
-  color: var(--rose);
-  font-size: 12.5px;
-  font-weight: 500;
+.row-actions {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.pkg-aliases-wrap {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px dashed var(--border);
-}
-
-.pkg-aliases-toggle {
+.text-action {
   background: none;
   border: none;
   padding: 0;
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
-.pkg-aliases-list {
-  margin: 7px 0 0;
-  padding-left: 18px;
-  font-size: 12.5px;
-  color: var(--text-2);
-  display: grid;
-  gap: 3px;
-}
+.text-action:hover { color: var(--accent); text-decoration: underline; }
+.text-action.danger:hover { color: var(--rose); }
 
-.pkg-card-footer {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* Router -> Package 2-Column Layout */
+/* Mode 2: Router -> Package 2-Column Split */
 .router-split {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .router-split { grid-template-columns: 1fr; }
 }
 
@@ -712,8 +557,7 @@ button, input, select, textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  max-height: calc(100vh - 250px);
+  max-height: calc(100vh - 210px);
   display: flex;
   flex-direction: column;
 }
@@ -728,13 +572,14 @@ button, input, select, textarea {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .router-rail-list {
   overflow-y: auto;
   padding: 6px;
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 
 .router-rail-item {
@@ -752,9 +597,7 @@ button, input, select, textarea {
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.router-rail-item:hover {
-  background: var(--surface-2);
-}
+.router-rail-item:hover { background: var(--surface-2); }
 
 .router-rail-item.active {
   background: var(--accent-soft);
@@ -769,9 +612,7 @@ button, input, select, textarea {
   display: block;
 }
 
-.router-rail-item.active .router-rail-model {
-  color: var(--accent);
-}
+.router-rail-item.active .router-rail-model { color: var(--accent); }
 
 .router-rail-meta {
   font-size: 11.5px;
@@ -782,27 +623,26 @@ button, input, select, textarea {
 
 .router-rail-count {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.router-detail-panel {
-  display: grid;
-  gap: 14px;
-}
-
-.router-hero-card {
+.router-detail-surface {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
-.router-hero-top {
+.router-detail-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.router-detail-top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -810,7 +650,13 @@ button, input, select, textarea {
   gap: 12px;
 }
 
-.router-hero-title {
+.router-detail-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.router-detail-title {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 20px;
@@ -818,276 +664,58 @@ button, input, select, textarea {
   color: var(--text);
 }
 
-.router-hero-sub {
-  margin: 4px 0 0;
+.router-detail-summary {
+  margin: 6px 0 0;
   font-size: 13.5px;
   color: var(--text-2);
-}
-
-.router-stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-@media (max-width: 600px) {
-  .router-stats-row { grid-template-columns: 1fr; }
-}
-
-.stat-cell {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
-}
-
-.stat-cell-label {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.stat-cell-val {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
   font-variant-numeric: tabular-nums;
-  margin-top: 2px;
 }
 
-.compat-section-title {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+.router-detail-summary .count-primary { color: var(--emerald); font-weight: 600; }
+.router-detail-summary .count-replace { color: var(--amber); font-weight: 600; }
 
-.compat-table-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow-x: auto;
-  box-shadow: var(--shadow-sm);
-}
-
-.compat-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.compat-table th {
-  text-align: left;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.compat-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-.compat-table tr:last-child td {
-  border-bottom: none;
-}
-
-.compat-table tbody tr:hover {
-  background: var(--surface-hover);
-}
-
-/* Catalog View */
-.catalog-section {
-  margin-bottom: 24px;
-}
-
-.catalog-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.catalog-section-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.device-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease;
-}
-
-.device-card:hover {
-  border-color: var(--accent-border);
-}
-
-.device-model {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-}
-
-.device-spec {
-  font-size: 12.5px;
-  color: var(--text-2);
-  margin: 3px 0 0;
-}
-
-.device-note {
-  font-size: 12px;
-  color: var(--rose);
+.router-olt-note {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
   background: var(--rose-soft);
   border: 1px solid var(--rose-border);
-  border-radius: 6px;
-  padding: 6px 8px;
+  color: var(--rose);
+  font-size: 12.5px;
 }
 
-.device-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 9px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* Reference Poster Gallery */
-.poster-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-}
-
-.poster-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-  padding: 0;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.poster-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.poster-thumb {
-  width: 100%;
-  height: 148px;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
+.compat-group-head {
+  padding: 10px 20px;
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
-}
-
-.poster-meta {
-  padding: 10px 12px;
-}
-
-.poster-title {
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text);
-  margin: 0 0 2px;
-}
-
-.poster-sub {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* ChangePro View */
-.changepro-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 14px;
-}
-
-@media (max-width: 500px) {
-  .changepro-grid { grid-template-columns: 1fr; }
-}
-
-.cp-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
+  color: var(--text-2);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cp-card h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.symptom-row {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 9px 11px;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.symptom-text {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.compat-group-head.is-primary { color: var(--emerald); }
+.compat-group-head.is-replace { color: var(--amber); }
+
+.pkg-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
-  word-break: break-word;
+  cursor: pointer;
 }
 
-/* Modals & Lightbox */
+.pkg-link-btn:hover { color: var(--accent); text-decoration: underline; }
+
+/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1181,14 +809,9 @@ button, input, select, textarea {
 
 .field input:focus,
 .field select:focus,
-.field textarea:focus {
-  border-color: var(--accent);
-}
+.field textarea:focus { border-color: var(--accent); }
 
-.field textarea {
-  resize: vertical;
-  min-height: 68px;
-}
+.field textarea { resize: vertical; min-height: 68px; }
 
 .router-picker-grid {
   display: grid;
@@ -1211,27 +834,10 @@ button, input, select, textarea {
   cursor: pointer;
 }
 
-.lightbox-card {
-  max-width: 96vw;
-  max-height: 94vh;
-  width: auto;
-}
-
-.lightbox-img {
-  max-width: 92vw;
-  max-height: 78vh;
-  object-fit: contain;
-  display: block;
-  background: #0f172a;
-}
-
 /* Empty State & Toast */
 .empty-state {
   text-align: center;
-  padding: 44px 20px;
-  background: var(--surface);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
+  padding: 40px 20px;
   color: var(--muted);
 }
 
@@ -1265,10 +871,7 @@ html.dark-mode .toast {
   color: #0f172a;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
+.toast.show { opacity: 1; transform: translateY(0); }
 
 .hidden { display: none !important; }
 
@@ -1316,13 +919,8 @@ html.dark-mode .toast {
 <div class="app-shell hidden" id="appShell">
   <header class="top-header">
     <div class="brand-block">
-      <h1>
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 17.5h.01M10 17.5h.01M14 17.5h4"/><path d="M6 14V9a6 6 0 0 1 12 0v5"/><path d="M9 10a3 3 0 0 1 6 0"/></svg>
-        </span>
-        <span>เช็กอุปกรณ์ &amp; แพ็กเกจ</span>
-      </h1>
-      <p class="brand-sub">ค้นหา 2 ทางระหว่างชื่อแพ็กเกจอินเทอร์เน็ตและรุ่น Router / ONU (Spec AX / WiFi 7) พร้อมข้อความ Remark for sub และอุปกรณ์ทดแทน</p>
+      <h1>เช็กอุปกรณ์ &amp; แพ็กเกจ</h1>
+      <p class="brand-sub">เช็กว่าแพ็กเกจนี้ต้องใช้เราเตอร์รุ่นไหน หรือเราเตอร์รุ่นนี้ใช้กับแพ็กเกจไหนได้บ้าง</p>
     </div>
 
     <div class="header-right">
@@ -1334,138 +932,52 @@ html.dark-mode .toast {
     </div>
   </header>
 
-  <nav class="mode-tabs" role="tablist" aria-label="โหมดการค้นหา">
+  <nav class="mode-switch" role="tablist" aria-label="เลือกโหมดค้นหา">
     <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-view="pkg-to-router">
-      <span>แพ็กเกจ → รุ่น Router</span>
+      <span>แพ็กเกจ → ใช้เราเตอร์รุ่นไหน</span>
       <span class="tab-count" id="tabCountPkg">0</span>
     </button>
     <button type="button" class="mode-tab" role="tab" aria-selected="false" data-view="router-to-pkg">
-      <span>รุ่น Router / Spec → แพ็กเกจที่ใช้ได้</span>
+      <span>เราเตอร์ → ใช้กับแพ็กเกจไหนได้บ้าง</span>
       <span class="tab-count" id="tabCountRouter">0</span>
-    </button>
-    <button type="button" class="mode-tab" role="tab" aria-selected="false" data-view="catalog">
-      <span>แคตตาล็อกอุปกรณ์ &amp; ภาพอ้างอิง</span>
-    </button>
-    <button type="button" class="mode-tab" role="tab" aria-selected="false" data-view="changepro">
-      <span>เงื่อนไขเปลี่ยนแพ็ก (ChangePro / WiFi 7)</span>
     </button>
   </nav>
 
   <!-- VIEW 1: Package -> Router -->
   <section id="viewPkgToRouter">
-    <div class="command-panel">
-      <div class="search-row">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" id="pkgSearchInput" class="search-input" placeholder="วางชื่อแพ็กเกจ หรือพิมพ์ค้นหา เช่น Serenade 1500/500, Power4 Advance, 2Gbps Quantum7, FibreLan, Super FAST..." autocomplete="off">
-          <button type="button" id="pkgSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
-        </div>
-        <select id="pkgGroupFilter" class="filter-select" aria-label="กรองตามกลุ่มแพ็กเกจ">
-          <option value="all">ทุกกลุ่มแพ็กเกจ</option>
-        </select>
-        <select id="pkgSpeedFilter" class="filter-select" aria-label="กรองตามความเร็ว">
-          <option value="all">ทุกความเร็ว</option>
-          <option value=">1000">มากกว่า 1000 Mbps</option>
-          <option value=">500">มากกว่า 500 Mbps</option>
-          <option value="<500">น้อยกว่า 500 Mbps</option>
-          <option value="<1000">น้อยกว่า 1000 Mbps</option>
-        </select>
+    <div class="search-bar-wrap">
+      <div class="search-box">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="pkgSearchInput" class="search-input" placeholder="พิมพ์หรือวางชื่อแพ็กเกจ เช่น Serenade 1500/500, Power4 Advance, 2Gbps Quantum7, FibreLan, Super FAST..." autocomplete="off">
+        <button type="button" id="pkgSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
       </div>
-      <div class="quick-filters" id="pkgSpecFilters">
-        <span class="qf-label">Spec อุปกรณ์:</span>
-        <button type="button" class="qf-btn active" data-spec="all">ทั้งหมด</button>
-        <button type="button" class="qf-btn" data-spec="WiFi7 BE3600">WiFi7 BE3600</button>
-        <button type="button" class="qf-btn" data-spec="ONU 2.5 Gbps">ONU 2.5G (SFU)</button>
-        <button type="button" class="qf-btn" data-spec="AX5400">AX5400 (4x4)</button>
-        <button type="button" class="qf-btn" data-spec="AX3000">AX3000 (2x2 / eAI)</button>
-        <button type="button" class="qf-btn" data-spec="AX1800">AX1800 (2x2)</button>
-        <button type="button" class="qf-btn" data-spec="ONR">ONR</button>
-        <button type="button" class="qf-btn" data-spec="Special Package">Special (FibreLAN)</button>
-      </div>
+      <div class="results-meta" id="pkgResultsCount"></div>
     </div>
 
-    <div class="results-bar">
-      <div id="pkgResultsCount"></div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="btn btn-sm" id="btnOnlyUpdated">เฉพาะรายการอัปเดต</button>
-        <button type="button" class="btn btn-sm" id="btnResetPkgFilters">ล้างตัวกรอง</button>
-      </div>
-    </div>
-
-    <div class="pkg-list" id="pkgList"></div>
+    <div class="lookup-surface" id="pkgList"></div>
   </section>
 
   <!-- VIEW 2: Router -> Package -->
   <section id="viewRouterToPkg" class="hidden">
-    <div class="command-panel">
-      <div class="search-row">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" id="routerSearchInput" class="search-input" placeholder="ค้นหารุ่น Router หรือ Spec เช่น T640A, HPS11-2G, HG8145X6N, F6107A, HG8145B7N, AX5400, WiFi7..." autocomplete="off">
-          <button type="button" id="routerSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
-        </div>
+    <div class="search-bar-wrap">
+      <div class="search-box">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="routerSearchInput" class="search-input" placeholder="พิมพ์ชื่อรุ่นเราเตอร์ เช่น T640A, HPS11-2G, HG8145X6N, F6107A, HG8145B7N, T620A..." autocomplete="off">
+        <button type="button" id="routerSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
       </div>
-      <div class="quick-filters" id="routerSpecFilters">
-        <span class="qf-label">กรอง Spec:</span>
-        <button type="button" class="qf-btn active" data-rspec="all">ทุกรุ่น</button>
-        <button type="button" class="qf-btn" data-rspec="WiFi7 BE3600">WiFi7 BE3600</button>
-        <button type="button" class="qf-btn" data-rspec="ONU 2.5 Gbps">ONU 2.5 Gbps</button>
-        <button type="button" class="qf-btn" data-rspec="AX5400">AX5400</button>
-        <button type="button" class="qf-btn" data-rspec="AX3000">AX3000</button>
-        <button type="button" class="qf-btn" data-rspec="AX1800">AX1800</button>
-        <button type="button" class="qf-btn" data-rspec="ONR">ONR</button>
-        <button type="button" class="qf-btn" data-rspec="Special Package">Special Package</button>
-      </div>
+      <div class="results-meta" id="routerRailCount"></div>
     </div>
 
     <div class="router-split">
       <aside class="router-rail">
         <div class="router-rail-head">
-          <span>เลือกรุ่น Router / ONU</span>
-          <span id="routerRailCount">0 รุ่น</span>
+          <span>รุ่นเราเตอร์</span>
+          <span id="routerRailTotal">0 รุ่น</span>
         </div>
         <div class="router-rail-list" id="routerRailList"></div>
       </aside>
-      <div class="router-detail-panel" id="routerDetailPanel"></div>
+      <div id="routerDetailPanel"></div>
     </div>
-  </section>
-
-  <!-- VIEW 3: Visual Catalog & Reference Sheets -->
-  <section id="viewCatalog" class="hidden">
-    <div class="command-panel">
-      <div class="quick-filters" id="catalogSpecFilters" style="margin-top:0;padding-top:0;border-top:none;">
-        <span class="qf-label">หมวดอุปกรณ์:</span>
-        <button type="button" class="qf-btn active" data-cspec="all">ทั้งหมด</button>
-        <button type="button" class="qf-btn" data-cspec="WiFi7 BE3600">WiFi7 BE3600</button>
-        <button type="button" class="qf-btn" data-cspec="ONU 2.5 Gbps">ONU 2.5 Gbps</button>
-        <button type="button" class="qf-btn" data-cspec="AX5400">AX5400</button>
-        <button type="button" class="qf-btn" data-cspec="AX3000">AX3000</button>
-        <button type="button" class="qf-btn" data-cspec="AX1800">AX1800</button>
-        <button type="button" class="qf-btn" data-cspec="ONR">ONR</button>
-        <button type="button" class="qf-btn" data-cspec="Special Package">Special Package</button>
-        <button type="button" class="qf-btn" data-cspec="Service OnTop">Service OnTop</button>
-      </div>
-    </div>
-
-    <div id="catalogContainer"></div>
-
-    <div class="catalog-section" style="margin-top:28px;">
-      <div class="catalog-section-head">
-        <h2>แผ่นภาพอ้างอิงอุปกรณ์และตารางต้นฉบับ (คลิกเพื่อขยายดูรายละเอียด)</h2>
-        <span class="meta-inline">15 แผ่นอ้างอิง</span>
-      </div>
-      <div class="poster-grid" id="posterGrid"></div>
-    </div>
-  </section>
-
-  <!-- VIEW 4: ChangePro / ChangePackDevice -->
-  <section id="viewChangePro" class="hidden">
-    <div class="pkg-note-box" style="margin-top:0;margin-bottom:14px;">
-      <span>ข้อควรระวังสำคัญ:</span>
-      <span>1) เข้า Web Officer (<b>https://newfibre.ais.co.th/officer</b>) เพื่อเปลี่ยนแพ็กเกจก่อนออก TT ผ่าน IM (ทั้ง L0 และ L1) · Topic: <b>ปัญหาการใช้งาน Internet FBB</b> · 2) หากลูกค้ามีหมายเลข Fixed Line ต้องระบุข้อความ <b>"ลูกค้ามีเบอร์ Fixed Line"</b> เพิ่มที่ Remark for Subcontract ทุกครั้ง</span>
-      <button type="button" class="btn btn-sm" style="margin-left:auto;flex-shrink:0;" data-copy="ลูกค้ามีเบอร์ Fixed Line">คัดลอกข้อความ Fixed Line</button>
-    </div>
-    <div class="changepro-grid" id="changeProGrid"></div>
   </section>
 </div>
 
@@ -1637,24 +1149,11 @@ html.dark-mode .toast {
   </div>
 </div>
 
-<!-- Lightbox Modal for Reference Posters -->
-<div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-  <div class="modal-card lightbox-card">
-    <div class="modal-head">
-      <h2 id="lightboxTitle">ภาพอ้างอิง</h2>
-      <button type="button" class="btn btn-sm btn-ghost" data-close-modal="lightboxModal">ปิด ✕</button>
-    </div>
-    <div style="padding:10px;background:#0f172a;display:flex;justify-content:center;">
-      <img id="lightboxImg" class="lightbox-img" alt="ภาพอ้างอิงอุปกรณ์และแพ็กเกจ">
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import {
   getFirestore,
   collection,
@@ -1667,7 +1166,7 @@ import {
   query,
   limit,
   serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'nuk.cs57@gmail.com';
 
@@ -2803,67 +2302,6 @@ const BASELINE_PACKAGES = [
   }
 ];
 
-const CHANGE_PRO_GUIDES = [
-  {
-    title: 'Serenade Package 2000/500 Mbps 1699THB 24Months',
-    subtitle: 'เปลี่ยนจาก High Speed เป็น Serenade 2000/500 · นัดเปลี่ยน Smart Optical Converter (2.5Gbps) 1 ตัว + 4x4 AX5400 2 ตัว',
-    topic: 'ปัญหาการใช้งาน Internet FBB',
-    symptoms: [
-      { tech: 'FTTH', text: 'FTTH - (Request) ChangePro - เปลี่ยน SFU 1 ตัว และ 4x4 AX5400 2 ตัว' },
-      { tech: 'FTTR', text: 'FTTR - (Request) ChangePro - เปลี่ยน SFU 1 ตัว และ 4x4 AX5400 2 ตัว' }
-    ],
-    note: 'หากลูกค้ามีเบอร์บ้าน ให้ระบุ "ลูกค้ามีเบอร์ Fixed Line" ที่ Remark for Subcontract ทุกครั้ง'
-  },
-  {
-    title: 'Serenade Package 1500/500 Mbps 1099THB 24Months',
-    subtitle: 'เปลี่ยนจาก High Speed เป็น Serenade 1500/500 · นัดเปลี่ยน 4x4 AX5400 1 ตัว + 2x2 AX1800 1 ตัว หรือ 4x4 AX5400 2 ตัว',
-    topic: 'ปัญหาการใช้งาน Internet FBB',
-    symptoms: [
-      { tech: 'FTTH', text: 'FTTH - (Request) ChangePro - เปลี่ยน 4x4 AX5400 1 ตัว และ 2x2 AX1800 1 ตัว หรือ 4x4 AX5400 2 ตัว' },
-      { tech: 'FTTR', text: 'FTTR - (Request) ChangePro - เปลี่ยน 4x4 AX5400 1 ตัว และ 2x2 AX1800 1 ตัว หรือ 4x4 AX5400 2 ตัว' }
-    ],
-    note: 'หากลูกค้ามีเบอร์บ้าน ให้ระบุ "ลูกค้ามีเบอร์ Fixed Line" ที่ Remark for Subcontract ทุกครั้ง'
-  },
-  {
-    title: 'เปลี่ยนจาก Package BYOD BROADBAND High Speed → Serenade High Speed',
-    subtitle: 'ลูกค้าเดิมใช้ SFU อยู่แล้ว นัดหมายเพิ่ม Router 4x4 AX5400 จำนวน 2 ตัว',
-    topic: 'ปัญหาการใช้งาน Internet FBB',
-    symptoms: [
-      { tech: 'FTTH', text: 'FTTH - (Request) ChangePro - เพิ่ม 4x4 AX5400 2 ตัว' },
-      { tech: 'FTTR', text: 'FTTR - (Request) ChangePro - เพิ่ม 4x4 AX5400 2 ตัว' }
-    ],
-    note: 'ดำเนินการเปลี่ยนแพ็กเกจใน Web Officer ก่อนออก TT นัดหมายติดตั้งผ่าน IM (ทั้ง L0 และ L1)'
-  },
-  {
-    title: '2Gbps Quantum7 (WiFi 7) — ChangePackDevice',
-    subtitle: 'Power4 Special 2Gbps Quantum7 / 2Gbps Quantum7 Package 2000/1000 Mbps 1399 THB 24 Months',
-    topic: 'ปัญหาการใช้งาน Internet FBB',
-    symptoms: [
-      { tech: 'FTTH', text: 'FTTH - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7' },
-      { tech: 'FTTR', text: 'FTTR - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7' }
-    ],
-    note: 'รุ่นอุปกรณ์ WiFi 7 BE3600: HG8145B7N (VOIP), HG6142HT, HG8045B7N-50, HG8045B7N-52'
-  }
-];
-
-const REFERENCE_POSTERS = [
-  { title: 'แคตตาล็อกอุปกรณ์ (WiFi7, ONU 2.5G, AX5400, AX3000)', sub: 'Update Jun 2026 — Part 1', src: '../../assets/aistudio/image_d3125e23.png' },
-  { title: 'แคตตาล็อกอุปกรณ์ (AX1800, Special Package, Service OnTop)', sub: 'Update Jun 2026 — Part 2', src: '../../assets/aistudio/image_a8a8c799.png' },
-  { title: 'Router Spec AX3000 — ON SP AIS (เช็ก Sticker เขียว)', sub: 'ZTE F6107A ขาว/ดำ, T632AM, HG6145F3, HG8145X6', src: '../../assets/aistudio/image_1f0e61c8.png' },
-  { title: 'Router Spec AX5400 (T3 T640A / Humax HPS11)', sub: 'รายชื่อแพ็กเกจ Serenade, Super Mesh, Power4 Welcome, Super FAST', src: '../../assets/aistudio/image_09f3137a.png' },
-  { title: '2Gbps Fibre & BYOD High Speed + เตือน OLT 3BB', sub: 'Linksys E5750, T3 T640AS, Humax HPS11-2G, SFU HPA11', src: '../../assets/aistudio/image_634c1aa6.png' },
-  { title: 'Router 2Gbps Quantum7 (WiFi 7)', sub: 'แพ็กเกจ Quantum7 & Symptom ChangePackDevice', src: '../../assets/aistudio/image_30e2f248.png' },
-  { title: 'Huawei HG8145X6N (eAI AX3000) — 13 แพ็กเกจ', sub: 'รายชื่อแพ็กเกจที่รองรับ Huawei HG8145X6N', src: '../../assets/aistudio/image_6af454cd.png' },
-  { title: 'ขั้นตอนเปลี่ยน High Speed → Serenade (ChangePro)', sub: 'Symptom FTTH/FTTR และหมายเหตุ Fixed Line', src: '../../assets/aistudio/image_482bea07.png' },
-  { title: 'ตาราง Package Broadband', sub: '2Gbps, Broadband 4x4/24, 2x2/Advance/Plus', src: '../../assets/aistudio/image_a5ed55d9.png' },
-  { title: 'ตาราง Package Power4', sub: 'Advance, Giga Special, MESH Plus/Plus2, Online Special, 2x2', src: '../../assets/aistudio/image_6bab764e.png' },
-  { title: 'ตาราง Package Mesh (อัปเดต)', sub: 'Super MESH High Speed, SuperMESH Plus/II, MESH WiFi mini', src: '../../assets/aistudio/image_b0ecd415.png' },
-  { title: 'ตาราง Serenade, Entertainment & BYOD (อัปเดต)', sub: 'Serenade High Speed/MESH, Entertainment, BYOD', src: '../../assets/aistudio/image_b0ec451b.png' },
-  { title: 'ตาราง SME & Smart-AI Gamer (อัปเดต)', sub: 'SME AI Powered, SME Broadband, SME FIBRE3 PREMIER, Gamer', src: '../../assets/aistudio/image_39d8fb43.png' },
-  { title: 'ตาราง Home FibreLAN PLUS & Netflix Lover', sub: 'FibreLAN 2–5 ห้อง (V163/K153, G6605/G1611) & Netflix', src: '../../assets/aistudio/image_ca523335.png' },
-  { title: 'ตาราง AIS All in One, 2Gbps Fibre & Super FAST', sub: 'อัปเดตอุปกรณ์ทดแทน Humax HPS11-2G', src: '../../assets/aistudio/image_d6514a11.png' }
-];
-
 // =========================================================================
 // APP STATE
 // =========================================================================
@@ -2871,19 +2309,15 @@ const REFERENCE_POSTERS = [
 const state = {
   view: 'pkg-to-router',
   pkgQuery: '',
-  pkgGroup: 'all',
-  pkgSpeed: 'all',
-  pkgSpec: 'all',
-  onlyUpdated: false,
   routerQuery: '',
-  routerSpec: 'all',
   selectedRouterId: 't3_t640a',
-  catalogSpec: 'all',
   expandedAliases: new Set(),
 
   // Auth & Firestore sync
   user: null,
   isAdmin: false,
+  hubAdmin: false,
+  authResolved: false,
   db: null,
   auth: null,
   routerOverrides: new Map(),
@@ -2902,11 +2336,36 @@ function applyTheme(isDark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 
+function readParentHubAdmin() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.__authUser) {
+      return Boolean(window.parent.__authUser.isAdmin === true);
+    }
+  } catch {
+    // Cross-origin parent fallback
+  }
+  return false;
+}
+
+function unlockFromHubIfVerified() {
+  if (state.hubAdmin) {
+    setAccessGate('granted');
+    renderAll();
+  }
+}
+
 window.addEventListener('message', (ev) => {
   if (!ev || !ev.data || typeof ev.data !== 'object') return;
   if (ev.origin && ev.origin !== window.location.origin) return;
   if (ev.data.type === 'hub-theme-change') {
     applyTheme(ev.data.dark ?? ev.data.theme === 'dark');
+  } else if (ev.data.type === 'hub-auth-change') {
+    state.hubAdmin = Boolean(ev.data.isAdmin === true);
+    if (state.hubAdmin) {
+      unlockFromHubIfVerified();
+    } else if (!state.isAdmin && state.authResolved) {
+      setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
+    }
   }
 });
 
@@ -3042,11 +2501,29 @@ function handleFirestoreError(error, operationType, path) {
 }
 
 async function initFirebase() {
+  // Immediately unlock read view if already verified as admin by same-origin parent hub
+  if (readParentHubAdmin()) {
+    state.hubAdmin = true;
+    unlockFromHubIfVerified();
+  }
+
+  // Failsafe so the verification screen can never hang indefinitely
+  const authBootTimer = setTimeout(() => {
+    if (!state.authResolved) {
+      if (state.hubAdmin || readParentHubAdmin()) {
+        state.hubAdmin = true;
+        unlockFromHubIfVerified();
+      } else {
+        setAccessGate('denied', 'ตรวจสอบสิทธิ์ใช้เวลานานเกินกำหนด', 'กรุณารีเฟรชหน้าเว็บ หรือเปิดผ่านหน้าหลักด้วยบัญชีผู้ดูแลระบบ');
+      }
+    }
+  }, 6000);
+
   try {
     const res = await fetch('../../firebase-applet-config.json', { cache: 'no-store' });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const cfg = await res.json();
-    if (!cfg || !cfg.apiKey) return;
+    if (!cfg || !cfg.apiKey) throw new Error('Invalid Firebase config');
 
     const app = getApps().length ? getApps()[0] : initializeApp(cfg);
     state.auth = getAuth(app);
@@ -3054,72 +2531,92 @@ async function initFirebase() {
       ? getFirestore(app, cfg.firestoreDatabaseId)
       : getFirestore(app);
 
-    // Startup connection test
-    try {
-      await getDocFromServer(doc(state.db, 'test', 'connection'));
-    } catch (err) {
+    // Non-blocking startup connection test (never delay auth verification)
+    getDocFromServer(doc(state.db, 'test', 'connection')).catch((err) => {
       if (err && String(err.message || '').includes('the client is offline')) {
         console.error('Please check your Firebase configuration.');
       }
-    }
+    });
 
     onAuthStateChanged(state.auth, async (user) => {
+      state.authResolved = true;
+      clearTimeout(authBootTimer);
       state.user = user || null;
       state.isAdmin = false;
 
       if (state.unsubRouters) { state.unsubRouters(); state.unsubRouters = null; }
       if (state.unsubPkgs) { state.unsubPkgs(); state.unsubPkgs = null; }
 
-      if (!user) {
-        setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
-        syncAdminUi();
-        return;
-      }
-
-      // Check admin role (creator email or /admins/{uid})
-      if (String(user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified !== false) {
-        state.isAdmin = true;
-      } else {
-        try {
-          const adminSnap = await getDoc(doc(state.db, 'admins', user.uid));
-          if (adminSnap.exists()) state.isAdmin = true;
-        } catch {
-          // Non-admin users will safely stay false
-        }
-      }
-
-      if (!state.isAdmin) {
-        setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
-        syncAdminUi();
-        return;
-      }
-
-      setAccessGate('granted');
-      syncAdminUi();
-
-      // Subscribe to live Firestore overrides/additions (admin only)
       try {
-        const qRouters = query(collection(state.db, 'equipmentRouters'), limit(200));
-        state.unsubRouters = onSnapshot(qRouters, (snap) => {
-          const next = new Map();
-          snap.forEach((d) => next.set(d.id, d.data()));
-          state.routerOverrides = next;
-          renderAll();
-        }, (err) => handleFirestoreError(err, 'list', 'equipmentRouters'));
+        if (!user) {
+          if (state.hubAdmin || readParentHubAdmin()) {
+            state.hubAdmin = true;
+            unlockFromHubIfVerified();
+          } else {
+            setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
+          }
+          syncAdminUi();
+          return;
+        }
 
-        const qPkgs = query(collection(state.db, 'equipmentPackages'), limit(200));
-        state.unsubPkgs = onSnapshot(qPkgs, (snap) => {
-          const next = new Map();
-          snap.forEach((d) => next.set(d.id, d.data()));
-          state.pkgOverrides = next;
-          renderAll();
-        }, (err) => handleFirestoreError(err, 'list', 'equipmentPackages'));
+        // Check admin role (creator email or /admins/{uid})
+        if (String(user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified !== false) {
+          state.isAdmin = true;
+        } else {
+          try {
+            const adminSnap = await getDoc(doc(state.db, 'admins', user.uid));
+            if (adminSnap.exists()) state.isAdmin = true;
+          } catch {
+            // Non-admin users will safely stay false
+          }
+        }
+
+        if (!state.isAdmin) {
+          setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
+          syncAdminUi();
+          return;
+        }
+
+        setAccessGate('granted');
+        syncAdminUi();
+
+        // Subscribe to live Firestore overrides/additions (admin only)
+        try {
+          const qRouters = query(collection(state.db, 'equipmentRouters'), limit(200));
+          state.unsubRouters = onSnapshot(qRouters, (snap) => {
+            const next = new Map();
+            snap.forEach((d) => next.set(d.id, d.data()));
+            state.routerOverrides = next;
+            renderAll();
+          }, (err) => handleFirestoreError(err, 'list', 'equipmentRouters'));
+
+          const qPkgs = query(collection(state.db, 'equipmentPackages'), limit(200));
+          state.unsubPkgs = onSnapshot(qPkgs, (snap) => {
+            const next = new Map();
+            snap.forEach((d) => next.set(d.id, d.data()));
+            state.pkgOverrides = next;
+            renderAll();
+          }, (err) => handleFirestoreError(err, 'list', 'equipmentPackages'));
+        } catch (err) {
+          handleFirestoreError(err, 'list', 'equipmentPackages');
+        }
       } catch (err) {
-        handleFirestoreError(err, 'list', 'equipmentPackages');
+        console.warn('Auth verification error:', err);
+        if (state.hubAdmin || readParentHubAdmin()) {
+          unlockFromHubIfVerified();
+        } else {
+          setAccessGate('denied', 'ไม่สามารถตรวจสอบสิทธิ์ได้', 'กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+        }
       }
     });
   } catch (err) {
-    setAccessGate('denied', 'ไม่สามารถตรวจสอบสิทธิ์ได้', 'กรุณาเปิดผ่านหน้าหลักของระบบด้วยบัญชีผู้ดูแลระบบ');
+    state.authResolved = true;
+    clearTimeout(authBootTimer);
+    if (state.hubAdmin || readParentHubAdmin()) {
+      unlockFromHubIfVerified();
+    } else {
+      setAccessGate('denied', 'ไม่สามารถตรวจสอบสิทธิ์ได้', 'กรุณาเปิดผ่านหน้าหลักของระบบด้วยบัญชีผู้ดูแลระบบ');
+    }
     console.warn('Firebase init error:', err);
   }
 }
@@ -3147,31 +2644,15 @@ function syncAdminUi() {
 }
 
 // =========================================================================
-// RENDERING: SUMMARY & DROPDOWNS
+// RENDERING: SUMMARY COUNTS
 // =========================================================================
 
 function syncHeaderAndFilters(packages, routers) {
   const nonServiceRouters = routers.filter((r) => r.specGroup !== 'Service OnTop');
   document.getElementById('summaryStats').innerHTML =
-    `ฐานข้อมูล <b>${packages.length}</b> แพ็กเกจ · <b>${nonServiceRouters.length}</b> รุ่น Router/ONU`;
+    `<b>${packages.length}</b> แพ็กเกจ · <b>${nonServiceRouters.length}</b> รุ่นเราเตอร์`;
   document.getElementById('tabCountPkg').textContent = String(packages.length);
   document.getElementById('tabCountRouter').textContent = String(nonServiceRouters.length);
-
-  // Sync Package Group dropdown
-  const sel = document.getElementById('pkgGroupFilter');
-  const prev = sel.value || state.pkgGroup;
-  const groups = Array.from(new Set(packages.map((p) => p.group))).sort((a, b) => a.localeCompare(b));
-  sel.innerHTML = '<option value="all">ทุกกลุ่มแพ็กเกจ</option>' +
-    groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-  sel.value = groups.includes(prev) ? prev : 'all';
-  state.pkgGroup = sel.value;
-}
-
-function specKpiClass(specCat) {
-  if (specCat === 'WiFi7 BE3600') return 'spec-wifi7';
-  if (specCat === 'AX5400') return 'spec-ax5400';
-  if (specCat === 'ONU 2.5 Gbps') return 'spec-sfu';
-  return '';
 }
 
 // =========================================================================
@@ -3183,143 +2664,128 @@ function renderPkgToRouter(packages, routers) {
   const tokens = normalizeText(state.pkgQuery).split(' ').filter(Boolean);
 
   const filtered = packages.filter((p) => {
-    if (state.pkgGroup !== 'all' && p.group !== state.pkgGroup) return false;
-    if (state.pkgSpeed !== 'all' && p.speedTier !== state.pkgSpeed) return false;
-    if (state.pkgSpec !== 'all' && p.specCategory !== state.pkgSpec) return false;
-    if (state.onlyUpdated && !p.isUpdated) return false;
+    if (tokens.length === 0) return true;
+    const linkedNames = [
+      ...splitCsv(p.primaryRouterIdsText),
+      ...splitCsv(p.replacementRouterIdsText)
+    ].map((id) => {
+      const r = routerMap.get(id);
+      return r ? `${r.model} ${r.aliasesText}` : id;
+    }).join(' ');
 
-    if (tokens.length > 0) {
-      const linkedNames = [
-        ...splitCsv(p.primaryRouterIdsText),
-        ...splitCsv(p.replacementRouterIdsText)
-      ].map((id) => {
-        const r = routerMap.get(id);
-        return r ? `${r.model} ${r.aliasesText}` : id;
-      }).join(' ');
+    const haystack = normalizeText([
+      p.group,
+      p.packageName,
+      p.aliasesText,
+      p.speedLabel,
+      p.routerSpec,
+      p.specCategory,
+      p.remarkForSub,
+      p.replacementText,
+      p.notes,
+      linkedNames
+    ].join(' '));
 
-      const haystack = normalizeText([
-        p.group,
-        p.packageName,
-        p.aliasesText,
-        p.speedLabel,
-        p.routerSpec,
-        p.specCategory,
-        p.remarkForSub,
-        p.replacementText,
-        p.notes,
-        linkedNames
-      ].join(' '));
-
-      return tokens.every((t) => haystack.includes(t));
-    }
-    return true;
+    return tokens.every((t) => haystack.includes(t));
   });
 
-  const countEl = document.getElementById('pkgResultsCount');
-  countEl.innerHTML = `พบ <strong>${filtered.length}</strong> จาก ${packages.length} รายการแพ็กเกจ`;
+  document.getElementById('pkgResultsCount').innerHTML =
+    `แสดง <strong>${filtered.length}</strong> จาก ${packages.length} แพ็กเกจ`;
 
   const listEl = document.getElementById('pkgList');
   if (filtered.length === 0) {
     listEl.innerHTML = `
       <div class="empty-state">
         <h3>ไม่พบแพ็กเกจที่ตรงกับคำค้นหา</h3>
-        <p>ลองค้นหาด้วยชื่อย่อ เช่น <b>Serenade</b>, <b>Power4</b>, <b>Super FAST</b>, <b>Quantum7</b>, <b>FibreLan</b> หรือ <b>2Gbps</b></p>
+        <p>ลองพิมพ์ชื่อย่อ เช่น <b>Serenade</b>, <b>Power4</b>, <b>Super FAST</b>, <b>Quantum7</b>, <b>FibreLan</b> หรือ <b>2Gbps</b></p>
       </div>`;
     return;
   }
 
-  listEl.innerHTML = filtered.map((p) => {
-    const primaryIds = splitCsv(p.primaryRouterIdsText);
-    const replaceIds = splitCsv(p.replacementRouterIdsText);
-    const aliases = splitLines(p.aliasesText);
-    const isExpanded = state.expandedAliases.has(p.id) || (tokens.length > 0 && aliases.length > 0);
+  const renderRouterBtns = (ids, isPrimary) => {
+    if (!ids.length) return '';
+    return `<div class="router-btn-list">` + ids.map((rid) => {
+      const r = routerMap.get(rid);
+      if (!r) return '';
+      return `<button type="button" class="router-jump-btn ${isPrimary ? 'primary-model' : ''}" data-jump-router="${escapeHtml(r.id)}" title="ดูแพ็กเกจทั้งหมดที่ใช้ ${escapeHtml(r.model)} ได้">${escapeHtml(r.model)}</button>`;
+    }).join('') + `</div>`;
+  };
 
-    const renderRouterBtns = (ids) => {
-      if (!ids.length) return '';
-      return `<div class="router-link-row">` + ids.map((rid) => {
-        const r = routerMap.get(rid);
-        if (!r) return '';
-        return `<button type="button" class="router-jump-btn" data-jump-router="${escapeHtml(r.id)}" title="คลิกเพื่อดูแพ็กเกจทั้งหมดที่ใช้ ${escapeHtml(r.model)}">
-          <span>${escapeHtml(r.model)}</span>
-          <span class="router-jump-spec">${escapeHtml(r.specGroup)}</span>
-        </button>`;
-      }).join('') + `</div>`;
-    };
+  listEl.innerHTML = `
+    <div class="lookup-table-wrap">
+      <table class="lookup-table">
+        <thead>
+          <tr>
+            <th style="width:35%;">แพ็กเกจ</th>
+            <th style="width:34%;">ต้องใช้เราเตอร์รุ่นไหน (รุ่นหลัก)</th>
+            <th style="width:24%;">รุ่นที่ใช้ทดแทนได้</th>
+            <th style="width:7%;">จำนวน</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map((p) => {
+            const primaryIds = splitCsv(p.primaryRouterIdsText);
+            const replaceIds = splitCsv(p.replacementRouterIdsText);
+            const aliases = splitLines(p.aliasesText);
+            const isExpanded = state.expandedAliases.has(p.id);
+            const matchedAliases = tokens.length > 0
+              ? aliases.filter((a) => {
+                  const na = normalizeText(a);
+                  return tokens.some((t) => na.includes(t));
+                })
+              : [];
 
-    return `
-      <article class="pkg-card">
-        <div class="pkg-card-head">
-          <div class="pkg-title-area">
-            <div class="pkg-eyebrow">
-              <span class="pkg-group-name">${escapeHtml(p.group)}</span>
-              <span>·</span>
-              <span>ความเร็ว ${escapeHtml(p.speedLabel)}</span>
-              ${p.isUpdated ? '<span class="tag-updated">อัปเดต</span>' : ''}
-              ${p._isOverridden ? '<span style="color:var(--accent);font-weight:600;">· ซิงก์จากแอดมิน</span>' : ''}
-            </div>
-            <h2 class="pkg-name">${escapeHtml(p.packageName)}</h2>
-          </div>
-          <div class="pkg-spec-summary">
-            <div class="spec-kpi ${specKpiClass(p.specCategory)}">
-              <span class="spec-kpi-label">Spec อุปกรณ์</span>
-              <span class="spec-kpi-val">${escapeHtml(p.routerSpec)}</span>
-            </div>
-            <div class="spec-kpi">
-              <span class="spec-kpi-label">จำนวน</span>
-              <span class="spec-kpi-val">${Number(p.unitCount) || 1} ตัว</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="pkg-body-grid">
-          <div class="equip-box primary-box">
-            <div class="equip-box-head">
-              <span class="equip-box-title">อุปกรณ์หลักติดตั้ง (Remark for sub)</span>
-              ${p.remarkForSub ? `<button type="button" class="btn btn-sm" data-copy="${escapeHtml(p.remarkForSub)}" data-copy-label="Remark for sub">คัดลอก Remark</button>` : ''}
-            </div>
-            <div class="equip-remark-text">${p.remarkForSub ? escapeHtml(p.remarkForSub) : '<span class="equip-empty">ไม่ระบุ</span>'}</div>
-            ${renderRouterBtns(primaryIds)}
-          </div>
-
-          <div class="equip-box replace-box">
-            <div class="equip-box-head">
-              <span class="equip-box-title">อุปกรณ์ที่ใช้ทดแทน (กรณีรุ่นหลักหมด)</span>
-              ${p.replacementText ? `<button type="button" class="btn btn-sm" data-copy="${escapeHtml(p.replacementText)}" data-copy-label="ข้อความอุปกรณ์ทดแทน">คัดลอกรุ่นทดแทน</button>` : ''}
-            </div>
-            <div class="equip-remark-text">${p.replacementText ? escapeHtml(p.replacementText) : '<span class="equip-empty">ไม่มีรุ่นทดแทน (ใช้ตามอุปกรณ์หลักเท่านั้น)</span>'}</div>
-            ${renderRouterBtns(replaceIds)}
-          </div>
-        </div>
-
-        ${p.notes ? `
-          <div class="pkg-note-box">
-            <span>หมายเหตุ:</span>
-            <span>${escapeHtml(p.notes)}</span>
-          </div>` : ''}
-
-        ${aliases.length > 0 ? `
-          <div class="pkg-aliases-wrap">
-            <button type="button" class="pkg-aliases-toggle" data-toggle-alias="${escapeHtml(p.id)}">
-              ${isExpanded ? '▾' : '▸'} รายชื่อโปรในระบบที่อยู่ในกลุ่มนี้ (${aliases.length} รายการ)
-            </button>
-            ${isExpanded ? `<ul class="pkg-aliases-list">${aliases.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
-          </div>` : ''}
-
-        ${state.isAdmin ? `
-          <div class="pkg-card-footer">
-            <span class="meta-inline">ID: <span style="font-family:var(--font-mono)">${escapeHtml(p.id)}</span></span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" data-edit-pkg="${escapeHtml(p.id)}">แก้ไข</button>
-              ${p._isBaseline && p._isOverridden ? `<button type="button" class="btn btn-sm" data-restore-pkg="${escapeHtml(p.id)}">คืนค่าตั้งต้น</button>` : ''}
-              <button type="button" class="btn btn-sm btn-danger" data-delete-pkg="${escapeHtml(p.id)}">ลบ</button>
-            </div>
-          </div>` : ''}
-      </article>`;
-  }).join('');
+            return `
+              <tr>
+                <td>
+                  <div class="pkg-cell-meta">
+                    <span class="pkg-cell-group">${escapeHtml(p.group)}</span>
+                    <span> · </span>
+                    <span>${escapeHtml(p.speedLabel)}</span>
+                    <span> · </span>
+                    <span>${escapeHtml(p.routerSpec)}</span>
+                  </div>
+                  <div class="pkg-cell-name">${escapeHtml(p.packageName)}</div>
+                  ${matchedAliases.length > 0 && !isExpanded ? `
+                    <div class="pkg-cell-matched-alias">ตรงกับชื่อโปร: ${escapeHtml(matchedAliases[0])}${matchedAliases.length > 1 ? ` (+${matchedAliases.length - 1})` : ''}</div>
+                  ` : ''}
+                  ${p.notes ? `<div class="pkg-cell-note">${escapeHtml(p.notes)}</div>` : ''}
+                  ${aliases.length > 0 ? `
+                    <button type="button" class="pkg-aliases-toggle" data-toggle-alias="${escapeHtml(p.id)}">
+                      ${isExpanded ? '▾ ซ่อนชื่อโปรในกลุ่ม' : `▸ ดูชื่อโปรในกลุ่ม (${aliases.length})`}
+                    </button>
+                    ${isExpanded ? `<ul class="pkg-aliases-list">${aliases.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
+                  ` : ''}
+                  ${state.isAdmin ? `
+                    <div class="row-actions">
+                      <button type="button" class="text-action" data-edit-pkg="${escapeHtml(p.id)}">แก้ไข</button>
+                      ${p._isBaseline && p._isOverridden ? `<button type="button" class="text-action" data-restore-pkg="${escapeHtml(p.id)}">คืนค่าตั้งต้น</button>` : ''}
+                      <button type="button" class="text-action danger" data-delete-pkg="${escapeHtml(p.id)}">ลบ</button>
+                    </div>` : ''}
+                </td>
+                <td>
+                  <div class="router-answer-main">${p.remarkForSub ? escapeHtml(p.remarkForSub) : '<span class="muted-dash">ไม่ระบุ</span>'}</div>
+                  ${renderRouterBtns(primaryIds, true)}
+                  ${p.remarkForSub ? `
+                    <div class="row-actions">
+                      <button type="button" class="text-action" data-copy="${escapeHtml(p.remarkForSub)}" data-copy-label="Remark">คัดลอก Remark</button>
+                    </div>` : ''}
+                </td>
+                <td>
+                  ${p.replacementText
+                    ? `<div class="router-answer-sub" style="color:var(--text-2);margin-top:0;">${escapeHtml(p.replacementText)}</div>${renderRouterBtns(replaceIds, false)}`
+                    : '<span class="muted-dash">ไม่มีรุ่นทดแทน</span>'}
+                </td>
+                <td class="qty-cell">${Number(p.unitCount) || 1} ตัว</td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
 }
 
 // =========================================================================
-// RENDERING: VIEW 2 (ROUTER / SPEC -> PACKAGES)
+// RENDERING: VIEW 2 (ROUTER -> PACKAGES)
 // =========================================================================
 
 function getPackagesForRouter(routerId, packages) {
@@ -3332,7 +2798,6 @@ function getPackagesForRouter(routerId, packages) {
     const inR = rIds.includes(routerId);
     if (inP) primary.push(p);
     if (inR && !inP) replacement.push(p);
-    else if (inR && inP) replacement.push(p);
   }
   return { primary, replacement };
 }
@@ -3342,15 +2807,14 @@ function renderRouterToPkg(packages, routers) {
   const tokens = normalizeText(state.routerQuery).split(' ').filter(Boolean);
 
   const filteredRouters = selectableRouters.filter((r) => {
-    if (state.routerSpec !== 'all' && r.specGroup !== state.routerSpec) return false;
-    if (tokens.length > 0) {
-      const hay = normalizeText([r.model, r.brand, r.specGroup, r.specDetail, r.aliasesText, r.features, r.oltNote].join(' '));
-      return tokens.every((t) => hay.includes(t));
-    }
-    return true;
+    if (tokens.length === 0) return true;
+    const hay = normalizeText([r.model, r.brand, r.specGroup, r.specDetail, r.aliasesText, r.features, r.oltNote].join(' '));
+    return tokens.every((t) => hay.includes(t));
   });
 
-  document.getElementById('routerRailCount').textContent = `${filteredRouters.length} รุ่น`;
+  document.getElementById('routerRailCount').innerHTML =
+    `พบ <strong>${filteredRouters.length}</strong> จาก ${selectableRouters.length} รุ่น`;
+  document.getElementById('routerRailTotal').textContent = `${filteredRouters.length} รุ่น`;
 
   if (!filteredRouters.some((r) => r.id === state.selectedRouterId) && filteredRouters.length > 0) {
     state.selectedRouterId = filteredRouters[0].id;
@@ -3358,24 +2822,26 @@ function renderRouterToPkg(packages, routers) {
 
   const railEl = document.getElementById('routerRailList');
   if (filteredRouters.length === 0) {
-    railEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">ไม่พบรุ่น Router ที่ค้นหา</div>';
+    railEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">ไม่พบรุ่นเราเตอร์</div>';
     document.getElementById('routerDetailPanel').innerHTML = `
-      <div class="empty-state">
-        <h3>ไม่พบรุ่น Router ที่ตรงกับคำค้นหา</h3>
-        <p>ลองค้นหาด้วยชื่อรุ่น เช่น <b>T640A</b>, <b>HPS11-2G</b>, <b>HG8145X6N</b>, <b>F6107A</b> หรือ <b>WiFi7</b></p>
+      <div class="router-detail-surface">
+        <div class="empty-state">
+          <h3>ไม่พบรุ่นเราเตอร์ที่ค้นหา</h3>
+          <p>ลองพิมพ์ชื่อรุ่น เช่น <b>T640A</b>, <b>HPS11-2G</b>, <b>HG8145X6N</b>, <b>F6107A</b> หรือ <b>HG8145B7N</b></p>
+        </div>
       </div>`;
     return;
   }
 
   railEl.innerHTML = filteredRouters.map((r) => {
     const compat = getPackagesForRouter(r.id, packages);
-    const totalUnique = new Set([...compat.primary.map((p) => p.id), ...compat.replacement.map((p) => p.id)]).size;
+    const totalUnique = compat.primary.length + compat.replacement.length;
     const active = r.id === state.selectedRouterId;
     return `
       <button type="button" class="router-rail-item ${active ? 'active' : ''}" data-select-router="${escapeHtml(r.id)}">
         <div style="min-width:0;">
           <span class="router-rail-model">${escapeHtml(r.model)}</span>
-          <span class="router-rail-meta">${escapeHtml(r.specGroup)} · ${escapeHtml(r.brand || 'AIS/3BB')}</span>
+          <span class="router-rail-meta">${escapeHtml(r.specGroup)}${r.brand ? ' · ' + escapeHtml(r.brand) : ''}</span>
         </div>
         <span class="router-rail-count">${totalUnique} แพ็ก</span>
       </button>`;
@@ -3383,41 +2849,36 @@ function renderRouterToPkg(packages, routers) {
 
   const selected = filteredRouters.find((r) => r.id === state.selectedRouterId) || filteredRouters[0];
   const { primary, replacement } = getPackagesForRouter(selected.id, packages);
-  const onlyReplace = replacement.filter((p) => !primary.some((pp) => pp.id === p.id));
+  const totalCompat = primary.length + replacement.length;
 
-  const renderCompatTable = (items, mode) => {
-    if (!items.length) {
-      return `<div class="empty-state" style="padding:20px;">ไม่มีแพ็กเกจในหมวดนี้</div>`;
-    }
+  const renderCompatRows = (items, roleLabel) => {
+    if (!items.length) return '';
     return `
-      <div class="compat-table-wrap">
-        <table class="compat-table">
+      <div class="compat-group-head ${roleLabel === 'primary' ? 'is-primary' : 'is-replace'}">
+        <span>${roleLabel === 'primary' ? 'ใช้เป็นรุ่นหลัก' : 'ใช้เป็นรุ่นทดแทนได้'}</span>
+        <span>${items.length} แพ็กเกจ</span>
+      </div>
+      <div class="lookup-table-wrap">
+        <table class="lookup-table">
           <thead>
             <tr>
-              <th>กลุ่ม / ชื่อแพ็กเกจ</th>
-              <th>ความเร็ว</th>
-              <th>จำนวน</th>
-              <th>${mode === 'primary' ? 'Remark for sub (อุปกรณ์หลัก)' : 'ข้อความอุปกรณ์ทดแทน'}</th>
-              <th style="width:110px;">คัดลอก</th>
+              <th>แพ็กเกจที่ใช้ได้</th>
+              <th style="width:150px;">ความเร็ว</th>
+              <th style="width:80px;">จำนวน</th>
             </tr>
           </thead>
           <tbody>
             ${items.map((p) => {
-              const textToCopy = mode === 'primary' ? p.remarkForSub : p.replacementText;
               const aliasList = splitLines(p.aliasesText);
               return `
                 <tr>
                   <td>
-                    <div style="font-size:11.5px;color:var(--accent);font-weight:600;">${escapeHtml(p.group)} ${p.isUpdated ? '<span class="tag-updated">อัปเดต</span>' : ''}</div>
-                    <div style="font-weight:600;color:var(--text);">${escapeHtml(p.packageName)}</div>
-                    ${aliasList.length ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${aliasList.slice(0, 3).map(escapeHtml).join(' · ')}${aliasList.length > 3 ? ` (+${aliasList.length - 3} โปร)` : ''}</div>` : ''}
+                    <div class="pkg-cell-meta"><span class="pkg-cell-group">${escapeHtml(p.group)}</span></div>
+                    <button type="button" class="pkg-link-btn" data-jump-pkg="${escapeHtml(p.packageName)}" title="เปิดดูรายละเอียดแพ็กเกจนี้">${escapeHtml(p.packageName)}</button>
+                    ${aliasList.length ? `<div class="router-answer-sub">${aliasList.slice(0, 3).map(escapeHtml).join(' · ')}${aliasList.length > 3 ? ` (+${aliasList.length - 3} โปร)` : ''}</div>` : ''}
                   </td>
-                  <td style="white-space:nowrap;">${escapeHtml(p.speedLabel)}</td>
-                  <td style="white-space:nowrap;font-family:var(--font-mono);font-weight:700;">${Number(p.unitCount) || 1} ตัว</td>
-                  <td>${escapeHtml(textToCopy || '-')}</td>
-                  <td>
-                    ${textToCopy ? `<button type="button" class="btn btn-sm" data-copy="${escapeHtml(textToCopy)}" data-copy-label="Remark">คัดลอก</button>` : ''}
-                  </td>
+                  <td style="white-space:nowrap;color:var(--text-2);">${escapeHtml(p.speedLabel)}</td>
+                  <td class="qty-cell">${Number(p.unitCount) || 1} ตัว</td>
                 </tr>`;
             }).join('')}
           </tbody>
@@ -3426,152 +2887,34 @@ function renderRouterToPkg(packages, routers) {
   };
 
   document.getElementById('routerDetailPanel').innerHTML = `
-    <div class="router-hero-card">
-      <div class="router-hero-top">
-        <div>
-          <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:2px;">
-            ${escapeHtml(selected.specGroup)} · ${escapeHtml(selected.brand || 'AIS / 3BB')}
+    <div class="router-detail-surface">
+      <div class="router-detail-head">
+        <div class="router-detail-top">
+          <div>
+            <div class="router-detail-meta">${escapeHtml(selected.specGroup)}${selected.brand ? ' · ' + escapeHtml(selected.brand) : ''}${selected.specDetail ? ' · ' + escapeHtml(selected.specDetail) : ''}</div>
+            <h2 class="router-detail-title">${escapeHtml(selected.model)}</h2>
+            <p class="router-detail-summary">
+              ใช้ได้ทั้งหมด <strong>${totalCompat}</strong> แพ็กเกจ
+              <span> · </span>
+              <span class="count-primary">รุ่นหลัก ${primary.length}</span>
+              <span> · </span>
+              <span class="count-replace">รุ่นทดแทน ${replacement.length}</span>
+            </p>
           </div>
-          <h2 class="router-hero-title">${escapeHtml(selected.model)}</h2>
-          <p class="router-hero-sub">${escapeHtml(selected.specDetail || '')}${selected.features ? ' — ' + escapeHtml(selected.features) : ''}</p>
+          ${state.isAdmin ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" data-edit-router="${escapeHtml(selected.id)}">แก้ไข</button>
+              ${selected._isBaseline && selected._isOverridden ? `<button type="button" class="btn btn-sm" data-restore-router="${escapeHtml(selected.id)}">คืนค่าตั้งต้น</button>` : ''}
+              <button type="button" class="btn btn-sm btn-danger" data-delete-router="${escapeHtml(selected.id)}">ลบ</button>
+            </div>` : ''}
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${selected.imageUrl ? `<button type="button" class="btn btn-sm" data-open-lightbox="${escapeHtml(selected.imageUrl)}" data-lightbox-title="${escapeHtml(selected.model + ' (' + selected.specGroup + ')')}">ดูภาพอ้างอิง</button>` : ''}
-          ${state.isAdmin ? `<button type="button" class="btn btn-sm" data-edit-router="${escapeHtml(selected.id)}">แก้ไขรุ่นนี้</button>` : ''}
-          ${state.isAdmin && selected._isBaseline && selected._isOverridden ? `<button type="button" class="btn btn-sm" data-restore-router="${escapeHtml(selected.id)}">คืนค่าตั้งต้น</button>` : ''}
-          ${state.isAdmin ? `<button type="button" class="btn btn-sm btn-danger" data-delete-router="${escapeHtml(selected.id)}">ลบ</button>` : ''}
-        </div>
+        ${selected.oltNote ? `<div class="router-olt-note">หมายเหตุ: ${escapeHtml(selected.oltNote)}</div>` : ''}
       </div>
 
-      ${selected.oltNote ? `
-        <div class="pkg-note-box">
-          <span>ข้อควรระวัง / OLT:</span>
-          <span>${escapeHtml(selected.oltNote)}</span>
-        </div>` : ''}
-
-      <div class="router-stats-row">
-        <div class="stat-cell">
-          <div class="stat-cell-label">ใช้เป็นอุปกรณ์หลัก (Primary)</div>
-          <div class="stat-cell-val" style="color:var(--emerald);">${primary.length} แพ็กเกจ</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-cell-label">ใช้เป็นอุปกรณ์ทดแทน (Replacement)</div>
-          <div class="stat-cell-val" style="color:var(--amber);">${onlyReplace.length} แพ็กเกจ</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-cell-label">Spec มาตรฐาน</div>
-          <div class="stat-cell-val" style="font-size:15px;">${escapeHtml(selected.specGroup)}</div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <h3 class="compat-section-title">
-        <span>แพ็กเกจที่ใช้ ${escapeHtml(selected.model)} เป็นอุปกรณ์หลัก (Remark for sub)</span>
-        <span class="meta-inline">${primary.length} รายการ</span>
-      </h3>
-      ${renderCompatTable(primary, 'primary')}
-    </div>
-
-    <div>
-      <h3 class="compat-section-title">
-        <span>แพ็กเกจที่ใช้ ${escapeHtml(selected.model)} เป็นอุปกรณ์ทดแทน</span>
-        <span class="meta-inline">${onlyReplace.length} รายการ</span>
-      </h3>
-      ${renderCompatTable(onlyReplace, 'replacement')}
-    </div>
-  `;
-}
-
-// =========================================================================
-// RENDERING: VIEW 3 (VISUAL CATALOG & POSTERS)
-// =========================================================================
-
-function renderCatalog(packages, routers) {
-  const container = document.getElementById('catalogContainer');
-  const groups = state.catalogSpec === 'all' ? SPEC_ORDER : [state.catalogSpec];
-
-  container.innerHTML = groups.map((specName) => {
-    const items = routers.filter((r) => r.specGroup === specName);
-    if (!items.length) return '';
-    return `
-      <div class="catalog-section">
-        <div class="catalog-section-head">
-          <h2>${escapeHtml(specName)}</h2>
-          <span class="meta-inline">${items.length} รุ่น</span>
-        </div>
-        <div class="catalog-grid">
-          ${items.map((r) => {
-            const compat = getPackagesForRouter(r.id, packages);
-            const totalPkg = new Set([...compat.primary.map((p) => p.id), ...compat.replacement.map((p) => p.id)]).size;
-            return `
-              <div class="device-card">
-                <div>
-                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:2px;">${escapeHtml(r.brand || 'AIS / 3BB')} · ${escapeHtml(r.specGroup)}</div>
-                  <h3 class="device-model">${escapeHtml(r.model)}</h3>
-                  <p class="device-spec">${escapeHtml(r.specDetail || r.features || '')}</p>
-                </div>
-                ${r.oltNote ? `<div class="device-note">${escapeHtml(r.oltNote)}</div>` : ''}
-                <div class="device-foot">
-                  <span>${r.specGroup === 'Service OnTop' ? 'อุปกรณ์เสริม OnTop' : `รองรับ ${totalPkg} แพ็กเกจ`}</span>
-                  <div style="display:flex;gap:5px;">
-                    ${r.specGroup !== 'Service OnTop' ? `<button type="button" class="btn btn-sm" data-jump-router="${escapeHtml(r.id)}">ดูแพ็กเกจ →</button>` : ''}
-                    ${state.isAdmin ? `<button type="button" class="btn btn-sm" data-edit-router="${escapeHtml(r.id)}">แก้ไข</button>` : ''}
-                  </div>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
-      </div>`;
-  }).join('');
-
-  const posterGrid = document.getElementById('posterGrid');
-  if (!posterGrid.dataset.rendered) {
-    posterGrid.innerHTML = REFERENCE_POSTERS.map((img) => `
-      <button type="button" class="poster-card" data-open-lightbox="${escapeHtml(img.src)}" data-lightbox-title="${escapeHtml(img.title)}">
-        <img class="poster-thumb" src="${escapeHtml(img.src)}" alt="${escapeHtml(img.title)}" loading="lazy">
-        <div class="poster-meta">
-          <div class="poster-title">${escapeHtml(img.title)}</div>
-          <div class="poster-sub">${escapeHtml(img.sub)}</div>
-        </div>
-      </button>
-    `).join('');
-    posterGrid.dataset.rendered = '1';
-  }
-}
-
-// =========================================================================
-// RENDERING: VIEW 4 (CHANGEPRO / CHANGEPACKDEVICE)
-// =========================================================================
-
-function renderChangePro() {
-  const grid = document.getElementById('changeProGrid');
-  if (grid.dataset.rendered) return;
-  grid.innerHTML = CHANGE_PRO_GUIDES.map((g) => `
-    <article class="cp-card">
-      <div>
-        <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:2px;">Topic: ${escapeHtml(g.topic)}</div>
-        <h3>${escapeHtml(g.title)}</h3>
-        <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">${escapeHtml(g.subtitle)}</p>
-      </div>
-      <div style="display:grid;gap:8px;">
-        ${g.symptoms.map((s) => `
-          <div class="symptom-row">
-            <div>
-              <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;">Symptom (${escapeHtml(s.tech)})</div>
-              <div class="symptom-text">${escapeHtml(s.text)}</div>
-            </div>
-            <button type="button" class="btn btn-sm" data-copy="${escapeHtml(s.text)}" data-copy-label="Symptom ${escapeHtml(s.tech)}">คัดลอก</button>
-          </div>
-        `).join('')}
-      </div>
-      <div class="pkg-note-box" style="margin-top:0;">
-        <span>หมายเหตุ:</span>
-        <span>${escapeHtml(g.note)}</span>
-      </div>
-    </article>
-  `).join('');
-  grid.dataset.rendered = '1';
+      ${totalCompat === 0
+        ? `<div class="empty-state"><h3>ยังไม่มีแพ็กเกจที่ผูกกับเราเตอร์รุ่นนี้</h3><p>แอดมินสามารถกดแก้ไขแพ็กเกจเพื่อเพิ่มรุ่นนี้เข้าไปได้</p></div>`
+        : `${renderCompatRows(primary, 'primary')}${renderCompatRows(replacement, 'replace')}`}
+    </div>`;
 }
 
 // =========================================================================
@@ -3585,8 +2928,6 @@ function renderAll() {
 
   document.getElementById('viewPkgToRouter').classList.toggle('hidden', state.view !== 'pkg-to-router');
   document.getElementById('viewRouterToPkg').classList.toggle('hidden', state.view !== 'router-to-pkg');
-  document.getElementById('viewCatalog').classList.toggle('hidden', state.view !== 'catalog');
-  document.getElementById('viewChangePro').classList.toggle('hidden', state.view !== 'changepro');
 
   document.querySelectorAll('.mode-tab').forEach((btn) => {
     const on = btn.dataset.view === state.view;
@@ -3595,9 +2936,7 @@ function renderAll() {
   });
 
   if (state.view === 'pkg-to-router') renderPkgToRouter(packages, routers);
-  else if (state.view === 'router-to-pkg') renderRouterToPkg(packages, routers);
-  else if (state.view === 'catalog') renderCatalog(packages, routers);
-  else if (state.view === 'changepro') renderChangePro();
+  else renderRouterToPkg(packages, routers);
 }
 
 // =========================================================================
@@ -3859,10 +3198,12 @@ document.querySelectorAll('.mode-tab').forEach((btn) => {
   btn.addEventListener('click', () => {
     state.view = btn.dataset.view;
     renderAll();
+    if (state.view === 'pkg-to-router') pkgSearchInput.focus();
+    else routerSearchInput.focus();
   });
 });
 
-// Package search & filters
+// Package search
 const pkgSearchInput = document.getElementById('pkgSearchInput');
 const pkgSearchClear = document.getElementById('pkgSearchClear');
 pkgSearchInput.addEventListener('input', () => {
@@ -3878,45 +3219,7 @@ pkgSearchClear.addEventListener('click', () => {
   renderAll();
 });
 
-document.getElementById('pkgGroupFilter').addEventListener('change', (e) => {
-  state.pkgGroup = e.target.value;
-  renderAll();
-});
-document.getElementById('pkgSpeedFilter').addEventListener('change', (e) => {
-  state.pkgSpeed = e.target.value;
-  renderAll();
-});
-
-document.getElementById('pkgSpecFilters').addEventListener('click', (e) => {
-  const btn = e.target.closest('.qf-btn');
-  if (!btn) return;
-  state.pkgSpec = btn.dataset.spec;
-  document.querySelectorAll('#pkgSpecFilters .qf-btn').forEach((b) => b.classList.toggle('active', b === btn));
-  renderAll();
-});
-
-document.getElementById('btnOnlyUpdated').addEventListener('click', (e) => {
-  state.onlyUpdated = !state.onlyUpdated;
-  e.currentTarget.classList.toggle('btn-primary', state.onlyUpdated);
-  renderAll();
-});
-
-document.getElementById('btnResetPkgFilters').addEventListener('click', () => {
-  state.pkgQuery = '';
-  state.pkgGroup = 'all';
-  state.pkgSpeed = 'all';
-  state.pkgSpec = 'all';
-  state.onlyUpdated = false;
-  pkgSearchInput.value = '';
-  pkgSearchClear.classList.remove('show');
-  document.getElementById('pkgGroupFilter').value = 'all';
-  document.getElementById('pkgSpeedFilter').value = 'all';
-  document.getElementById('btnOnlyUpdated').classList.remove('btn-primary');
-  document.querySelectorAll('#pkgSpecFilters .qf-btn').forEach((b) => b.classList.toggle('active', b.dataset.spec === 'all'));
-  renderAll();
-});
-
-// Router search & filters
+// Router search
 const routerSearchInput = document.getElementById('routerSearchInput');
 const routerSearchClear = document.getElementById('routerSearchClear');
 routerSearchInput.addEventListener('input', () => {
@@ -3932,27 +3235,11 @@ routerSearchClear.addEventListener('click', () => {
   renderAll();
 });
 
-document.getElementById('routerSpecFilters').addEventListener('click', (e) => {
-  const btn = e.target.closest('.qf-btn');
-  if (!btn) return;
-  state.routerSpec = btn.dataset.rspec;
-  document.querySelectorAll('#routerSpecFilters .qf-btn').forEach((b) => b.classList.toggle('active', b === btn));
-  renderAll();
-});
-
-document.getElementById('catalogSpecFilters').addEventListener('click', (e) => {
-  const btn = e.target.closest('.qf-btn');
-  if (!btn) return;
-  state.catalogSpec = btn.dataset.cspec;
-  document.querySelectorAll('#catalogSpecFilters .qf-btn').forEach((b) => b.classList.toggle('active', b === btn));
-  renderAll();
-});
-
 // Admin Toolbar
 document.getElementById('btnAddPackage').addEventListener('click', () => openPackageModal(null));
 document.getElementById('btnAddRouter').addEventListener('click', () => openRouterModal(null));
 
-// Delegated click handler for copy, jump, expand, lightbox, admin actions
+// Delegated click handler for copy, jump, expand, admin actions
 document.addEventListener('click', (e) => {
   const copyBtn = e.target.closest('[data-copy]');
   if (copyBtn) {
@@ -3964,11 +3251,20 @@ document.addEventListener('click', (e) => {
   if (jumpBtn) {
     state.selectedRouterId = jumpBtn.dataset.jumpRouter;
     state.routerQuery = '';
-    state.routerSpec = 'all';
     routerSearchInput.value = '';
     routerSearchClear.classList.remove('show');
-    document.querySelectorAll('#routerSpecFilters .qf-btn').forEach((b) => b.classList.toggle('active', b.dataset.rspec === 'all'));
     state.view = 'router-to-pkg';
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const jumpPkgBtn = e.target.closest('[data-jump-pkg]');
+  if (jumpPkgBtn) {
+    state.pkgQuery = jumpPkgBtn.dataset.jumpPkg;
+    pkgSearchInput.value = state.pkgQuery;
+    pkgSearchClear.classList.add('show');
+    state.view = 'pkg-to-router';
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
@@ -3987,14 +3283,6 @@ document.addEventListener('click', (e) => {
     if (state.expandedAliases.has(id)) state.expandedAliases.delete(id);
     else state.expandedAliases.add(id);
     renderAll();
-    return;
-  }
-
-  const lbBtn = e.target.closest('[data-open-lightbox]');
-  if (lbBtn) {
-    document.getElementById('lightboxTitle').textContent = lbBtn.dataset.lightboxTitle || 'ภาพอ้างอิง';
-    document.getElementById('lightboxImg').src = lbBtn.dataset.openLightbox;
-    openModal('lightboxModal');
     return;
   }
 
