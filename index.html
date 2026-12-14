@@ -991,16 +991,16 @@ body.hub-embedded .hub-reload-btn { display: inline-flex; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  width: 28px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0;
   border-radius: 7px;
   border: 1px solid #334155;
   background: #1e293b;
   color: #e2e8f0;
   font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -1068,10 +1068,6 @@ body.hub-embedded > #hubFrames {
 @media (max-width: 820px) {
   .hub-title { display: none; }
   .hub-btn { padding: 0 8px; font-size: 12px; }
-  .hub-theme-btn .hub-theme-label { display: none; }
-  .hub-theme-btn { padding: 0 8px; }
-  #hubBar .auth-user-mail { display: none; }
-  #hubBar .auth-user-pill { max-width: 130px; }
 }
 #authGateOverlay {
   position: fixed;
@@ -1192,23 +1188,26 @@ body.hub-embedded > #hubFrames {
 .auth-user-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 2px 9px 2px 3px;
-  border-radius: 999px;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 50%;
   background: #1e293b;
   border: 1px solid #334155;
-  max-width: 210px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
 }
 .auth-avatar {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   object-fit: cover;
+  display: block;
   flex-shrink: 0;
 }
 .auth-avatar-fallback {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #4338ca;
   color: #fff;
@@ -2132,9 +2131,8 @@ html.dark-mode .admin-online-icon-btn.is-sound-on {
 </div>
 <nav id="hubBar" aria-label="สลับโปรแกรมงานช่าง">
   <div class="hub-left">
-    <span class="hub-title">
+    <span class="hub-title" title="ศูนย์รวมโปรแกรม" aria-label="ศูนย์รวมโปรแกรม">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span>ศูนย์รวมโปรแกรม</span>
     </span>
     <div class="hub-nav" role="tablist">
       <button type="button" class="hub-btn active" role="tab" aria-selected="true" data-hub-app="plan"><span class="hub-dot" style="background:#60a5fa"></span>โปรแกรมจัดแพลนช่าง</button>
@@ -2148,7 +2146,7 @@ html.dark-mode .admin-online-icon-btn.is-sound-on {
   </div>
   <div class="hub-right">
     <button type="button" id="hubReloadBtn" class="hub-reload-btn" title="รีเฟรชหน้าโปรแกรมนี้">↻ รีเฟรช</button>
-    <button type="button" id="hubThemeBtn" class="hub-theme-btn" title="สลับโหมดมืด / โหมดสว่าง ใช้ร่วมกันทุกโปรแกรม" aria-pressed="false"><span class="hub-theme-icon" aria-hidden="true">🌙</span><span class="hub-theme-label">โหมดมืด</span></button>
+    <button type="button" id="hubThemeBtn" class="hub-theme-btn" title="สลับโหมดมืด / โหมดสว่าง ใช้ร่วมกันทุกโปรแกรม" aria-label="สลับโหมดมืด / โหมดสว่าง" aria-pressed="false"><span class="hub-theme-icon" aria-hidden="true">🌙</span></button>
     <div class="online-users-badge" id="onlineBadge" title="มีผู้ใช้งานออนไลน์อยู่ในระบบขณะนี้ 1 คน" role="status" aria-live="polite"><span class="online-dot" aria-hidden="true"></span><span class="online-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="online-num" id="onlineUserCount">1</span></div>
     <div id="authUserSlot" class="auth-user-slot"></div>
   </div>
@@ -10368,13 +10366,15 @@ function renderAuthUserSlot() {
 
   const pill = document.createElement('div');
   pill.className = 'auth-user-pill';
-  pill.title = u.displayName + ' (' + u.email + ')';
+  const label = (u.displayName || u.email || 'ผู้ใช้') + (u.email && u.displayName ? ' (' + u.email + ')' : '');
+  pill.title = label;
+  pill.setAttribute('aria-label', label);
 
   if (u.photoURL) {
     const img = document.createElement('img');
     img.className = 'auth-avatar';
     img.src = u.photoURL;
-    img.alt = u.displayName;
+    img.alt = u.displayName || u.email || 'ผู้ใช้';
     img.referrerPolicy = 'no-referrer';
     pill.appendChild(img);
   } else {
@@ -10383,17 +10383,6 @@ function renderAuthUserSlot() {
     init.textContent = (u.displayName || u.email || 'U').slice(0, 1).toUpperCase();
     pill.appendChild(init);
   }
-
-  const textWrap = document.createElement('div');
-  textWrap.className = 'auth-user-meta';
-  const nameEl = document.createElement('span');
-  nameEl.className = 'auth-user-name';
-  nameEl.textContent = u.displayName || u.email;
-  const mailEl = document.createElement('span');
-  mailEl.className = 'auth-user-mail';
-  mailEl.textContent = u.email;
-  textWrap.append(nameEl, mailEl);
-  pill.appendChild(textWrap);
 
   const outBtn = document.createElement('button');
   outBtn.type = 'button';
@@ -11371,11 +11360,11 @@ void bootFirebaseAuth();
     const themeBtn = document.getElementById('hubThemeBtn');
     if (themeBtn) {
       themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      themeBtn.title = dark ? 'สลับเป็นโหมดสว่าง (ใช้ร่วมกันทุกโปรแกรม)' : 'สลับเป็นโหมดมืด (ใช้ร่วมกันทุกโปรแกรม)';
+      const tip = dark ? 'สลับเป็นโหมดสว่าง (ใช้ร่วมกันทุกโปรแกรม)' : 'สลับเป็นโหมดมืด (ใช้ร่วมกันทุกโปรแกรม)';
+      themeBtn.title = tip;
+      themeBtn.setAttribute('aria-label', tip);
       const iconEl = themeBtn.querySelector('.hub-theme-icon');
-      const labelEl = themeBtn.querySelector('.hub-theme-label');
       if (iconEl) iconEl.textContent = dark ? '☀️' : '🌙';
-      if (labelEl) labelEl.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
     }
 
     if (persist) {
