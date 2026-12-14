@@ -5,193 +5,127 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Area ROM Search</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'/><circle cx='12' cy='10' r='3'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
-  <script>
-    (function () {
-      function applyInitialTheme(isDark) {
-        document.documentElement.classList.toggle("dark-mode", !!isDark);
-        if (document.body) document.body.classList.toggle("dark-mode", !!isDark);
-      }
-      function readInitialTheme() {
-        try {
-          if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
-            return window.parent.document.documentElement.classList.contains("dark-mode");
-          }
-        } catch {}
-        try {
-          var t = localStorage.getItem("afpl_hub_theme");
-          if (t === "dark") return true;
-          if (t === "light") return false;
-          return localStorage.getItem("rom_dark_mode") === "enabled";
-        } catch {}
-        return false;
-      }
-      applyInitialTheme(readInitialTheme());
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/unified-ops.css">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../shared/unified-ops.js"></script>
 
   <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-muted: #f1f5f9;
-      --surface-hover: #f8fafc;
-      --border: #e2e8f0;
-      --border-subtle: #f1f5f9;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: rgba(37, 99, 235, 0.08);
-      --accent-border: rgba(37, 99, 235, 0.28);
-      --success: #059669;
-      --danger: #dc2626;
-    }
-
-    html.dark-mode,
-    body.dark-mode {
-      color-scheme: dark;
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-muted: #1e293b;
-      --surface-hover: #1e293b;
-      --border: #1e293b;
-      --border-subtle: #1e293b;
-      --text: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-hover: #3b82f6;
-      --accent-soft: rgba(96, 165, 250, 0.14);
-      --accent-border: rgba(96, 165, 250, 0.35);
-      --success: #34d399;
-      --danger: #f87171;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: "IBM Plex Sans Thai", "Prompt", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    h1, h2, h3 {
-      font-family: "Prompt", "IBM Plex Sans Thai", system-ui, sans-serif;
-    }
-
-    /* TOP HEADER */
-    .rom-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .rom-header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .rom-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .rom-brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .rom-brand h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .rom-brand p {
-      margin: 1px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 24px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* UNIFIED HAIRLINE METRIC STRIP */
+    /* Area ROM Search — App-Specific Layout & Results Styling */
     .stats-container {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .stats-card {
-      padding: 16px 20px;
-      border-right: 1px solid var(--border);
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.16s var(--ease), transform 0.16s var(--ease);
     }
 
-    .stats-card:last-child {
-      border-right: none;
+    .stats-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--accent);
+      opacity: 0.35;
+    }
+
+    .stats-card.stat-accent::after { background: var(--accent); opacity: 0.8; }
+    .stats-card.stat-ok::after { background: var(--success); opacity: 0.75; }
+    .stats-card.stat-info::after { background: var(--accent); opacity: 0.55; }
+
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
     .stats-label {
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
-      margin-bottom: 6px;
+    }
+
+    .stats-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-card.stat-accent .stats-icon {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stats-card.stat-ok .stats-icon {
+      background: var(--ok-bg);
+      color: var(--ok-text);
     }
 
     .stats-value {
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       color: var(--text);
     }
+
+    .stats-card.stat-accent .stats-value { color: var(--accent); }
+    .stats-card.stat-ok .stats-value { color: var(--ok-text); }
 
     /* SEARCH SURFACE */
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box-title i,
+    .search-box-title svg {
+      color: var(--accent);
     }
 
     .fields {
@@ -220,13 +154,13 @@
     .field input {
       width: 100%;
       height: 40px;
-      padding: 0 12px;
+      padding: 0 13px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
       font-family: inherit;
       outline: none;
-      background: var(--bg);
+      background: var(--surface-subtle);
       color: var(--text);
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
@@ -235,6 +169,7 @@
       height: 44px;
       font-size: 14px;
       background: var(--surface);
+      border-color: var(--border-strong);
     }
 
     .field input::placeholder {
@@ -244,7 +179,7 @@
     .field input:focus {
       border-color: var(--accent);
       background: var(--surface);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-ring);
     }
 
     .field input.has-value {
@@ -254,21 +189,17 @@
 
     .suggestions {
       position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 5px);
       left: 0;
       right: 0;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       max-height: 240px;
       overflow-y: auto;
       z-index: 1000;
       display: none;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-    }
-
-    html.dark-mode .suggestions {
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow-md);
     }
 
     .suggestion-item {
@@ -280,7 +211,8 @@
     }
 
     .suggestion-item:hover {
-      background: var(--surface-muted);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .suggestion-empty {
@@ -309,14 +241,14 @@
 
     button {
       border: none;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       font-family: inherit;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.52;
       cursor: not-allowed;
     }
 
@@ -326,51 +258,49 @@
       font-size: 13px;
       font-weight: 600;
       background: var(--accent);
-      color: #ffffff;
+      color: var(--accent-fg);
       display: inline-flex;
       align-items: center;
       gap: 7px;
+      box-shadow: var(--shadow-xs);
     }
 
-    #searchBtn:hover {
+    #searchBtn:hover:not(:disabled) {
       background: var(--accent-hover);
+      box-shadow: var(--shadow-accent);
     }
 
     #clearBtn {
       height: 38px;
       padding: 0 14px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
+      border: 1px solid var(--risk-border);
+      color: var(--risk-text);
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    #clearBtn:hover {
-      background: var(--surface-muted);
-      color: var(--text);
+    #clearBtn:hover:not(:disabled) {
+      background: var(--risk-bg);
+      border-color: var(--danger);
     }
 
     .status {
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--text-muted);
       min-height: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .status.success {
-      color: var(--success);
-    }
-
-    .status.error {
-      color: var(--danger);
-    }
-
-    .status.info {
-      color: var(--accent);
-    }
+    .status.success { color: var(--ok-text); }
+    .status.error { color: var(--risk-text); }
+    .status.info { color: var(--accent); }
 
     .hint {
       margin-top: 10px;
@@ -390,14 +320,14 @@
 
     .result-heading {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
     }
 
     .result-heading h2 {
       margin: 0;
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--text);
     }
@@ -406,7 +336,12 @@
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
       font-size: 12px;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 9px;
+      border-radius: 6px;
     }
 
     /* SEGMENTED WORK-TYPE FILTER */
@@ -415,16 +350,16 @@
       align-items: center;
       gap: 2px;
       padding: 3px;
-      border-radius: 9px;
+      border-radius: var(--radius-md);
       background: var(--surface-muted);
       border: 1px solid var(--border);
     }
 
     .filter-chip {
       height: 30px;
-      padding: 0 12px;
+      padding: 0 13px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       background: transparent;
       color: var(--text-secondary);
@@ -436,9 +371,9 @@
 
     .filter-chip.active {
       background: var(--surface);
-      color: var(--text);
+      color: var(--accent);
       font-weight: 600;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      box-shadow: var(--shadow-xs);
     }
 
     /* RESULT CARDS */
@@ -451,13 +386,15 @@
     .team-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       overflow: hidden;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .team-card:hover {
       border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
     }
 
     .team-card-head {
@@ -466,21 +403,22 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
     }
 
     .team-title-wrap {
       min-width: 0;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
 
     .team-title {
       font-family: "Prompt", "IBM Plex Sans Thai", sans-serif;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14.5px;
+      font-weight: 700;
       color: var(--text);
       word-break: break-word;
       line-height: 1.4;
@@ -489,18 +427,22 @@
     .team-area-count {
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
       white-space: nowrap;
     }
 
     .copy-btn {
       height: 32px;
       padding: 0 12px;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
@@ -512,13 +454,15 @@
     }
 
     .copy-btn:hover {
-      background: var(--surface-muted);
-      color: var(--text);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     .copy-btn.copied {
-      border-color: var(--success);
-      color: var(--success);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
 
     .area-list {
@@ -527,11 +471,16 @@
     }
 
     .area-item {
-      padding: 10px 18px;
+      padding: 11px 18px;
       border-top: 1px solid var(--border-subtle);
       font-size: 13px;
       line-height: 1.55;
       word-break: break-word;
+      transition: background-color 0.12s ease;
+    }
+
+    .area-item:hover {
+      background: var(--surface-subtle);
     }
 
     .area-item:first-child {
@@ -541,28 +490,32 @@
     .area-main {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
       color: var(--text-secondary);
     }
 
     .area-main .region {
       font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 1px 7px;
+      border-radius: 5px;
     }
 
     .area-main .sep {
       color: var(--text-muted);
-      opacity: 0.55;
+      opacity: 0.5;
       user-select: none;
     }
 
     .area-main .district,
     .area-main .subdistrict {
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .area-main .province {
@@ -572,16 +525,16 @@
 
     .empty {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 40px 24px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 44px 24px;
       text-align: center;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .summary {
-      margin-top: 4px;
+      margin-top: 2px;
       color: var(--text-muted);
       font-size: 12px;
       font-family: "JetBrains Mono", monospace;
@@ -589,42 +542,34 @@
       text-align: right;
     }
 
-    @media (max-width: 800px) {
-      .rom-header-inner {
-        padding: 0 16px;
+    @media (max-width: 900px) {
+      .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
 
-      .rom-brand p {
-        display: none;
-      }
-
-      .container {
-        padding: 16px 16px 44px;
-      }
-
+    @media (max-width: 680px) {
       .stats-container {
         grid-template-columns: 1fr;
       }
 
       .stats-card {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
+        padding: 13px 16px;
       }
 
-      .stats-card:last-child {
-        border-bottom: none;
-      }
-
-      .stats-label {
+      .stats-head {
         margin-bottom: 0;
       }
 
+      .stats-icon {
+        display: none;
+      }
+
       .stats-value {
-        font-size: 18px;
+        font-size: 20px;
       }
 
       .fields {
@@ -660,41 +605,64 @@
 
 <body>
 
-  <!-- MINIMALIST TOP HEADER -->
-  <header class="rom-header">
-    <div class="rom-header-inner">
-      <div class="rom-brand">
-        <div class="rom-brand-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+  <!-- UNIFIED STICKY HEADER -->
+  <header class="u-header">
+    <div class="u-header-inner">
+      <div class="u-brand">
+        <div class="u-brand-icon" aria-hidden="true">
+          <i data-lucide="map-pin"></i>
         </div>
-        <div>
-          <h1>Area ROM Search</h1>
-          <p>ค้นหาข้อมูลพื้นที่และทีม ROM จาก Google Sheets</p>
+        <div class="u-brand-text">
+          <h1 class="u-brand-title">Area ROM Search</h1>
+          <p class="u-brand-sub">ค้นหาข้อมูลพื้นที่ให้บริการ แขวง/ตำบล และทีม ROM จากฐานข้อมูล Google Sheets</p>
         </div>
+      </div>
+      <div class="u-header-right">
+        <span class="u-badge u-badge-info">
+          <i data-lucide="database" style="width:13px;height:13px;"></i>
+          Google Sheets Live
+        </span>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="u-main">
 
-    <!-- UNIFIED HAIRLINE METRIC STRIP -->
+    <!-- UNIFIED KPI CARDS -->
     <section class="stats-container" aria-label="สรุปข้อมูลระบบ">
-      <div class="stats-card">
-        <div class="stats-label">ข้อมูลทั้งหมดในระบบ</div>
+      <div class="stats-card stat-accent">
+        <div class="stats-head">
+          <div class="stats-label">ข้อมูลพื้นที่ทั้งหมดในระบบ</div>
+          <span class="stats-icon" aria-hidden="true"><i data-lucide="layers" style="width:14px;height:14px;"></i></span>
+        </div>
         <div id="statTotalRows" class="stats-value">-</div>
       </div>
-      <div class="stats-card">
-        <div class="stats-label">ทีมให้บริการทั้งหมด</div>
+      <div class="stats-card stat-ok">
+        <div class="stats-head">
+          <div class="stats-label">ทีมให้บริการทั้งหมด</div>
+          <span class="stats-icon" aria-hidden="true"><i data-lucide="users" style="width:14px;height:14px;"></i></span>
+        </div>
         <div id="statTotalTeams" class="stats-value">-</div>
       </div>
-      <div class="stats-card">
-        <div class="stats-label">ภูมิภาคทั้งหมด (Region)</div>
+      <div class="stats-card stat-info">
+        <div class="stats-head">
+          <div class="stats-label">ภูมิภาคทั้งหมด (Region)</div>
+          <span class="stats-icon" aria-hidden="true"><i data-lucide="globe" style="width:14px;height:14px;"></i></span>
+        </div>
         <div id="statTotalRegions" class="stats-value">-</div>
       </div>
     </section>
 
     <!-- SEARCH PANEL -->
     <section class="search-box">
+      <div class="search-box-head">
+        <h2 class="search-box-title">
+          <i data-lucide="search" style="width:16px;height:16px;"></i>
+          ค้นหาพื้นที่และทีม ROM
+        </h2>
+        <span class="u-card-sub">วางที่อยู่แบบเต็มหรือเลือกกรองตามภูมิภาค/เขต/แขวงได้ทันที</span>
+      </div>
+
       <div class="fields">
 
         <!-- FULL ADDRESS (PRIMARY) -->
@@ -762,11 +730,12 @@
       <div class="action-row">
         <div class="buttons">
           <button id="searchBtn" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <i data-lucide="search" style="width:14px;height:14px;"></i>
             <span>ค้นหา</span>
           </button>
 
           <button id="clearBtn" type="button">
+            <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
             <span>ล้างข้อมูล</span>
           </button>
         </div>
