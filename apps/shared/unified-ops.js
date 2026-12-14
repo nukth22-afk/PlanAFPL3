@@ -6,10 +6,10 @@
    ========================================================================== */
 (function () {
   var APPS = [
-    { id: 'area-rom', label: 'Area ROM Search', href: '../area-rom/index.html' },
-    { id: 'failed-tracker', label: 'ติดตามใบงาน Failed', href: '../failed-tracker/index.html' },
-    { id: 'data-converter', label: 'Data Mapper & Filter', href: '../data-converter/index.html' },
-    { id: 'equipment-finder', label: 'เช็กอุปกรณ์ & แพ็กเกจ', href: '../equipment-finder/index.html' },
+    { id: 'area-rom', label: 'Area ROM', href: '../area-rom/index.html' },
+    { id: 'failed-tracker', label: 'ติดตาม Failed', href: '../failed-tracker/index.html' },
+    { id: 'data-converter', label: 'Data & Filter', href: '../data-converter/index.html' },
+    { id: 'equipment-finder', label: 'อุปกรณ์ & แพ็กเกจ', href: '../equipment-finder/index.html' },
     { id: 'plan-updater', label: 'อัปเดตแพลน / ติดตามปิดงาน', href: '../plan-updater/index.html' }
   ];
 

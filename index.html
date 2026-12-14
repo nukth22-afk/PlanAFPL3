@@ -2125,7 +2125,7 @@ html.dark-mode .admin-online-icon-btn.is-sound-on {
         <span>เข้าสู่ระบบด้วย Google (Gmail)</span>
       </button>
       <div id="authGateError" class="auth-error" role="alert"></div>
-      <div class="auth-footnote">โปรแกรมจัดแพลนช่าง · Area ROM · ติดตามใบงาน Failed · อัปเดตแพลน/ติดตามปิดงาน · Data Mapper · ตารางทำงาน</div>
+      <div class="auth-footnote">จัดแพลนช่าง · Area ROM · ติดตาม Failed · อัปเดตแพลน/ติดตามปิดงาน · Data &amp; Filter · ตารางทำงาน</div>
     </div>
   </div>
 </div>
@@ -2135,12 +2135,12 @@ html.dark-mode .admin-online-icon-btn.is-sound-on {
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </span>
     <div class="hub-nav" role="tablist">
-      <button type="button" class="hub-btn active" role="tab" aria-selected="true" data-hub-app="plan"><span class="hub-dot" style="background:#60a5fa"></span>โปรแกรมจัดแพลนช่าง</button>
-      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="area-rom"><span class="hub-dot" style="background:#fbbf24"></span>Area ROM Search</button>
-      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="failed-tracker"><span class="hub-dot" style="background:#f87171"></span>ติดตามใบงาน Failed</button>
+      <button type="button" class="hub-btn active" role="tab" aria-selected="true" data-hub-app="plan"><span class="hub-dot" style="background:#60a5fa"></span>จัดแพลนช่าง</button>
+      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="area-rom"><span class="hub-dot" style="background:#fbbf24"></span>Area ROM</button>
+      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="failed-tracker"><span class="hub-dot" style="background:#f87171"></span>ติดตาม Failed</button>
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="plan-updater"><span class="hub-dot" style="background:#c084fc"></span>อัปเดตแพลน/ติดตามปิดงาน</button>
-      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="data-converter"><span class="hub-dot" style="background:#38bdf8"></span>Data Mapper &amp; Filter</button>
-      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="equipment-finder" style="display:none" hidden><span class="hub-dot" style="background:#a78bfa"></span>เช็กอุปกรณ์ &amp; แพ็กเกจ</button>
+      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="data-converter"><span class="hub-dot" style="background:#38bdf8"></span>Data &amp; Filter</button>
+      <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="equipment-finder" style="display:none" hidden><span class="hub-dot" style="background:#a78bfa"></span>อุปกรณ์ &amp; แพ็กเกจ</button>
       <button type="button" class="hub-btn" role="tab" aria-selected="false" data-hub-app="work-schedule"><span class="hub-dot" style="background:#34d399"></span>ตารางทำงาน</button>
     </div>
   </div>
@@ -2174,7 +2174,7 @@ window.addEventListener('gmp-quota-exceeded', () => {
 
 <header class="top">
   <div class="bar">
-    <div class="brand">โปรแกรมจัดแพลนช่าง <small id="saved"></small></div>
+    <div class="brand">จัดแพลนช่าง <small id="saved"></small></div>
     <label class="muted">วันที่จัดแพลน <input type="date" id="dateIn"></label>
     <select id="dateSel" aria-label="วันที่ที่มีในข้อมูล"></select>
     <span id="statusPill"></span>
@@ -10458,7 +10458,7 @@ const IDLE_APP_SUFFIX = ' · เปิดทิ้งไว้';
 let presenceTimer = null;
 let lastPresenceWriteAt = 0;
 let lastUserInteractionAt = Date.now();
-let currentPresenceAppLabel = 'โปรแกรมจัดแพลนช่าง';
+let currentPresenceAppLabel = 'จัดแพลนช่าง';
 let presenceEventsBound = false;
 let adminOnlineUnsub = null;
 let adminOnlineTickTimer = null;
@@ -10480,7 +10480,7 @@ function getCurrentActiveAppLabel() {
       if (txt) return txt;
     }
   } catch {}
-  return sanitizeStr(currentPresenceAppLabel || 'โปรแกรมจัดแพลนช่าง', 60) || 'โปรแกรมจัดแพลนช่าง';
+  return sanitizeStr(currentPresenceAppLabel || 'จัดแพลนช่าง', 60) || 'จัดแพลนช่าง';
 }
 
 function isTabIdleOrBackground() {
@@ -10498,7 +10498,7 @@ function getPresenceAppField() {
 function parsePresenceAppField(rawApp) {
   const s = String(rawApp || '').trim();
   if (s.endsWith(IDLE_APP_SUFFIX)) {
-    return { appName: s.slice(0, -IDLE_APP_SUFFIX.length).trim() || 'โปรแกรมจัดแพลนช่าง', isIdle: true };
+    return { appName: s.slice(0, -IDLE_APP_SUFFIX.length).trim() || 'จัดแพลนช่าง', isIdle: true };
   }
   return { appName: s, isIdle: false };
 }
@@ -10817,7 +10817,7 @@ function renderAdminOnlineModalBody() {
         displayName: rec.displayName,
         email: rec.email,
         photoURL: rec.photoURL || adminUidToPhoto.get(rec.uid) || '',
-        cleanApp: parsed.appName || 'โปรแกรมจัดแพลนช่าง',
+        cleanApp: parsed.appName || 'จัดแพลนช่าง',
         isIdle: parsed.isIdle || (!isFirestoreOnline && isMqttOnline),
         os: rec.os,
         browser: rec.browser,
@@ -11273,26 +11273,26 @@ void bootFirebaseAuth();
   const HUB_APPS = {
     'plan': {
       id: 'plan',
-      label: 'โปรแกรมจัดแพลนช่าง',
-      title: 'โปรแกรมจัดแพลนช่าง',
+      label: 'จัดแพลนช่าง',
+      title: 'จัดแพลนช่าง',
       src: null
     },
     'data-converter': {
       id: 'data-converter',
-      label: 'Data Mapper & Filter',
-      title: 'Data Mapper & Filter Pro',
+      label: 'Data & Filter',
+      title: 'Data & Filter',
       src: './apps/data-converter/index.html?v=6'
     },
     'area-rom': {
       id: 'area-rom',
-      label: 'Area ROM Search',
-      title: 'Area ROM Search',
+      label: 'Area ROM',
+      title: 'Area ROM',
       src: './apps/area-rom/index.html?v=5'
     },
     'failed-tracker': {
       id: 'failed-tracker',
-      label: 'ติดตามใบงาน Failed',
-      title: 'ติดตามใบงาน Failed',
+      label: 'ติดตาม Failed',
+      title: 'ติดตาม Failed',
       src: './apps/failed-tracker/index.html?v=8'
     },
     'plan-updater': {
@@ -11303,8 +11303,8 @@ void bootFirebaseAuth();
     },
     'equipment-finder': {
       id: 'equipment-finder',
-      label: 'เช็กอุปกรณ์ & แพ็กเกจ',
-      title: 'เช็กอุปกรณ์ & แพ็กเกจ — Router & Package Compatibility Finder',
+      label: 'อุปกรณ์ & แพ็กเกจ',
+      title: 'อุปกรณ์ & แพ็กเกจ — Router & Package Compatibility Finder',
       src: './apps/equipment-finder/index.html?v=4',
       adminOnly: true
     },
