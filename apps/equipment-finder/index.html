@@ -3,3341 +3,673 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>อุปกรณ์ &amp; แพ็กเกจ — Router &amp; Package Compatibility Finder</title>
+<title>อุปกรณ์ &amp; แพ็กเกจ — Router &amp; Package Intelligence System</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect width='20' height='8' x='2' y='14' rx='2'/><path d='M6.01 18H6'/><path d='M10.01 18H10'/><path d='M15 10v4'/><path d='M17.84 7.17a4 4 0 0 0-5.66 0'/><path d='M20.66 4.34a8 8 0 0 0-11.31 0'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/unified-ops.css">
+<link rel="stylesheet" href="./styles.css?v=16">
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="../shared/unified-ops.js"></script>
-<style>
-/* เช็กอุปกรณ์ & แพ็กเกจ — App-Specific Tokens & Compatibility Views */
-:root {
-  --surface-2: var(--surface-muted);
-  --text-2: var(--text-secondary);
-  --muted: var(--text-muted);
-  --emerald: var(--ok-text);
-  --amber: var(--warn-text);
-  --rose: var(--risk-text);
-  --rose-soft: var(--risk-bg);
-  --rose-border: var(--risk-border);
-  --radius: var(--radius-lg);
-  --font-display: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
-  --font-body: 'IBM Plex Sans Thai', 'Prompt', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-}
-
-button, input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-
-.app-shell {
-  width: 100%;
-  min-height: 100vh;
-}
-
-.meta-inline {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  padding: 6px 11px;
-  border-radius: 8px;
-}
-
-.meta-inline:empty { display: none; }
-
-.meta-inline b {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.admin-actions {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.admin-actions.visible { display: flex; }
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.btn:hover {
-  background: var(--surface-muted);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-  box-shadow: var(--shadow-xs);
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: #ffffff;
-  box-shadow: var(--shadow-accent);
-}
-
-.btn-sm {
-  height: 31px;
-  padding: 0 11px;
-  font-size: 12px;
-  border-radius: var(--radius-sm);
-}
-
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.btn-ghost:hover {
-  background: var(--surface-muted);
-  border-color: transparent;
-}
-
-.btn-danger {
-  color: var(--risk-text);
-  border-color: var(--risk-border);
-  background: var(--surface);
-}
-
-.btn-danger:hover {
-  background: var(--risk-bg);
-  border-color: var(--danger);
-  color: var(--risk-text);
-}
-
-/* Unified 2-Column Mode Switcher */
-.mode-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-}
-
-.mode-tab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 54px;
-  padding: 12px 18px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
-  text-align: left;
-}
-
-.mode-tab-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.mode-tab-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.mode-tab:hover {
-  border-color: var(--accent-border);
-  background: var(--surface-subtle);
-}
-
-.mode-tab.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-  box-shadow: var(--shadow-accent);
-}
-
-.mode-tab.active:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.mode-tab.active .mode-tab-icon {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-.tab-count {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  padding: 3px 9px;
-  border-radius: 7px;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.mode-tab.active .tab-count {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-
-@media (max-width: 680px) {
-  .mode-switch { grid-template-columns: 1fr; }
-}
-
-/* Search Bar Card */
-.search-bar-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
-}
-
-.search-box {
-  position: relative;
-  flex: 1 1 420px;
-}
-
-.search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.search-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 42px 0 42px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text);
-  font-size: 14.5px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.search-input:focus {
-  background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.search-clear {
-  position: absolute;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  justify-content: center;
-}
-
-.search-clear.show { display: inline-flex; }
-.search-clear:hover { background: var(--surface-muted); color: var(--text); }
-
-.results-meta {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  padding: 6px 11px;
-  border-radius: 7px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-}
-
-.results-meta:empty { display: none; }
-.results-meta strong { color: var(--accent); }
-
-/* Mode 1: Structured Lookup Table */
-.lookup-surface {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.lookup-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.lookup-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-
-.lookup-table th {
-  text-align: left;
-  padding: 12px 16px;
-  background: var(--surface-muted);
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.lookup-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-.lookup-table tbody tr:last-child td { border-bottom: none; }
-.lookup-table tbody tr:hover { background: var(--surface-subtle); }
-
-.pkg-cell-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pkg-cell-group {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.pkg-cell-name {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.38;
-}
-
-.pkg-cell-matched-alias {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.pkg-cell-note {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--risk-text);
-  line-height: 1.45;
-}
-
-.pkg-aliases-toggle {
-  margin-top: 6px;
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.pkg-aliases-toggle:hover { color: var(--accent); }
-
-.pkg-aliases-list {
-  margin: 6px 0 0;
-  padding-left: 16px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  display: grid;
-  gap: 2px;
-}
-
-.router-answer-main {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.45;
-}
-
-.router-answer-sub {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.router-btn-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.router-jump-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-  white-space: nowrap;
-}
-
-.router-jump-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.router-jump-btn.primary-model {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.router-jump-btn.primary-model:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-.qty-cell {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.muted-dash {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.text-action {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.text-action:hover { color: var(--accent); text-decoration: underline; }
-.text-action.danger:hover { color: var(--risk-text); }
-
-/* Mode 2: Router -> Package 2-Column Split */
-.router-split {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .router-split { grid-template-columns: 1fr; }
-}
-
-.router-rail {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  max-height: calc(100vh - 220px);
-  display: flex;
-  flex-direction: column;
-}
-
-.router-rail-head {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.router-rail-list {
-  overflow-y: auto;
-  padding: 8px;
-  display: grid;
-  gap: 3px;
-}
-
-.router-rail-item {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.router-rail-item:hover { background: var(--surface-muted); }
-
-.router-rail-item.active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-}
-
-.router-rail-model {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  display: block;
-}
-
-.router-rail-item.active .router-rail-model { color: var(--accent); }
-
-.router-rail-meta {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  display: block;
-  margin-top: 1px;
-}
-
-.router-rail-count {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  padding: 2px 7px;
-  border-radius: 6px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.router-rail-item.active .router-rail-count {
-  background: var(--surface);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.router-detail-surface {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.router-detail-head {
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-subtle);
-}
-
-.router-detail-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.router-detail-meta {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  margin-bottom: 3px;
-}
-
-.router-detail-title {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.router-detail-summary {
-  margin: 6px 0 0;
-  font-size: 13.5px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.router-detail-summary .count-primary { color: var(--ok-text); font-weight: 700; }
-.router-detail-summary .count-replace { color: var(--warn-text); font-weight: 700; }
-
-.router-olt-note {
-  margin-top: 12px;
-  padding: 10px 13px;
-  border-radius: var(--radius-md);
-  background: var(--risk-bg);
-  border: 1px solid var(--risk-border);
-  color: var(--risk-text);
-  font-size: 12.5px;
-}
-
-.compat-group-head {
-  padding: 11px 22px;
-  background: var(--surface-muted);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.compat-group-head.is-primary { color: var(--ok-text); background: var(--ok-bg); }
-.compat-group-head.is-replace { color: var(--warn-text); background: var(--warn-bg); }
-
-.pkg-link-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.pkg-link-btn:hover { color: var(--accent); text-decoration: underline; }
-
-/* Modals */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.58);
-  backdrop-filter: blur(3px);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 900;
-}
-
-.modal-backdrop.open { display: flex; }
-
-.modal-card {
-  width: 100%;
-  max-width: 680px;
-  max-height: 90vh;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.modal-head {
-  padding: 15px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.modal-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.modal-body {
-  padding: 18px 20px;
-  overflow-y: auto;
-  display: grid;
-  gap: 13px;
-}
-
-.modal-foot {
-  padding: 13px 20px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-subtle);
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-@media (max-width: 600px) {
-  .form-grid-2 { grid-template-columns: 1fr; }
-}
-
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 5px;
-}
-
-.field input[type="text"],
-.field input[type="number"],
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 8px 11px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text);
-  font-size: 13px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  border-color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.field textarea { resize: vertical; min-height: 68px; }
-
-.router-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
-  max-height: 150px;
-  overflow-y: auto;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-}
-
-.router-pick-opt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-}
-
-.router-pick-opt input[type="checkbox"] {
-  accent-color: var(--accent);
-}
-
-/* Empty State & Toast */
-.empty-state {
-  text-align: center;
-  padding: 46px 24px;
-  color: var(--text-muted);
-}
-
-.empty-state h3 {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  color: var(--text);
-}
-
-.toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  padding: 11px 16px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--shadow-lg);
-  opacity: 0;
-  transform: translateY(10px);
-  pointer-events: none;
-  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
-  z-index: 1200;
-}
-
-.toast.show { opacity: 1; transform: translateY(0); }
-
-.hidden { display: none !important; }
-
-.access-gate {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.access-gate-card {
-  max-width: 420px;
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 32px 26px;
-  text-align: center;
-  box-shadow: var(--shadow-md);
-}
-
-.access-gate-icon {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 14px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.access-gate-card h2 {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.access-gate-card p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--text-muted);
-}
-</style>
 </head>
 <body>
-<div id="adminAccessGate" class="access-gate">
+
+<!-- Admin Access Gate (preserved Hub + Firebase Auth protection) -->
+<div class="access-gate" id="adminAccessGate">
   <div class="access-gate-card">
-    <div class="access-gate-icon" aria-hidden="true">
-      <i data-lucide="shield-check" style="width:22px;height:22px;"></i>
+    <div class="access-gate-icon">
+      <i data-lucide="shield-check" style="width:26px;height:26px"></i>
     </div>
-    <h2 id="accessGateTitle">กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</h2>
-    <p id="accessGateDesc">กรุณารอสักครู่</p>
+    <h2 id="accessGateTitle">กำลังตรวจสอบการเข้าสู่ระบบ</h2>
+    <p id="accessGateDesc">กรุณารอสักครู่ ระบบกำลังเตรียมข้อมูลสำหรับ อุปกรณ์ &amp; แพ็กเกจ...</p>
   </div>
 </div>
 
-<div class="app-shell hidden" id="appShell">
-  <header class="u-header">
-    <div class="u-header-inner">
-      <div class="u-brand">
-        <div class="u-brand-icon" aria-hidden="true">
-          <i data-lucide="router"></i>
-        </div>
-        <div class="u-brand-text">
-          <h1 class="u-brand-title">อุปกรณ์ &amp; แพ็กเกจ</h1>
-          <p class="u-brand-sub">เช็กว่าแพ็กเกจนี้ต้องใช้เราเตอร์รุ่นไหน หรือเราเตอร์รุ่นนี้ใช้กับแพ็กเกจไหนได้บ้าง</p>
-        </div>
-      </div>
+<!-- Main Enterprise SaaS Shell -->
+<div class="saas-shell hidden" id="appShell">
 
-      <div class="u-header-right">
-        <div class="meta-inline" id="summaryStats"></div>
-        <div class="admin-actions" id="adminToolbar">
-          <button type="button" class="btn btn-primary" id="btnAddPackage">
-            <i data-lucide="plus" style="width:14px;height:14px;"></i>
-            <span>เพิ่มแพ็กเกจ</span>
-          </button>
-          <button type="button" class="btn" id="btnAddRouter">
-            <i data-lucide="plus" style="width:14px;height:14px;"></i>
-            <span>เพิ่มรุ่น Router</span>
-          </button>
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Left Collapsible Sidebar (10 Menu Items) -->
+  <aside class="sidebar" id="appSidebar" aria-label="เมนูหลัก">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <div class="brand-icon">
+          <i data-lucide="router" style="width:18px;height:18px"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">อุปกรณ์ &amp; แพ็กเกจ</div>
+          <div class="brand-sub">Router &amp; Package Intelligence</div>
         </div>
       </div>
+      <button type="button" class="sidebar-collapse-btn" id="btnToggleSidebar" title="พับ/ขยายแถบเมนู" aria-label="พับ/ขยายแถบเมนู">
+        <i data-lucide="panel-left-close" style="width:16px;height:16px"></i>
+      </button>
     </div>
-  </header>
 
-  <main class="u-main">
-    <nav class="mode-switch" role="tablist" aria-label="เลือกโหมดค้นหา">
-      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-view="pkg-to-router">
-        <span class="mode-tab-left">
-          <span class="mode-tab-icon" aria-hidden="true"><i data-lucide="package" style="width:16px;height:16px;"></i></span>
-          <span>แพ็กเกจ → ใช้เราเตอร์รุ่นไหน</span>
-        </span>
-        <span class="tab-count" id="tabCountPkg">0</span>
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-view="router-to-pkg">
-        <span class="mode-tab-left">
-          <span class="mode-tab-icon" aria-hidden="true"><i data-lucide="cpu" style="width:16px;height:16px;"></i></span>
-          <span>เราเตอร์ → ใช้กับแพ็กเกจไหนได้บ้าง</span>
-        </span>
-        <span class="tab-count" id="tabCountRouter">0</span>
-      </button>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-section">
+        <div class="nav-section-label">ภาพรวมและการค้นหา</div>
+        <button type="button" class="nav-item active" data-nav="dashboard" title="Dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="universal-search" title="ค้นหาข้อมูล">
+          <i data-lucide="search"></i>
+          <span class="nav-item-label">ค้นหาข้อมูล</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="package-search" title="ค้นหาแพ็กเกจ">
+          <i data-lucide="package"></i>
+          <span class="nav-item-label">ค้นหาแพ็กเกจ</span>
+          <span class="nav-item-count" id="navCountPkg">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="router-search" title="ค้นหา Router">
+          <i data-lucide="cpu"></i>
+          <span class="nav-item-label">ค้นหา Router</span>
+          <span class="nav-item-count" id="navCountRouter">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="wifi-class-search" title="ค้นหา Wi-Fi Class">
+          <i data-lucide="wifi"></i>
+          <span class="nav-item-label">ค้นหา Wi-Fi Class</span>
+          <span class="nav-item-count" id="navCountWifi">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">ฐานข้อมูลหลัก (Master)</div>
+        <button type="button" class="nav-item" data-nav="package-master" title="Package Master">
+          <i data-lucide="database"></i>
+          <span class="nav-item-label">Package Master</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="router-master" title="Router Master">
+          <i data-lucide="hard-drive"></i>
+          <span class="nav-item-label">Router Master</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="mapping-master" title="Package Router Mapping">
+          <i data-lucide="git-compare"></i>
+          <span class="nav-item-label">Package Router Mapping</span>
+          <span class="nav-item-count" id="navCountMap">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">ระบบและนำเข้า-ส่งออก</div>
+        <button type="button" class="nav-item" data-nav="data-management" title="จัดการข้อมูล">
+          <i data-lucide="folder-sync"></i>
+          <span class="nav-item-label">จัดการข้อมูล</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="settings" title="ตั้งค่าโปรแกรม">
+          <i data-lucide="settings"></i>
+          <span class="nav-item-label">ตั้งค่าโปรแกรม</span>
+        </button>
+      </div>
     </nav>
 
-    <!-- VIEW 1: Package -> Router -->
-    <section id="viewPkgToRouter">
-      <div class="search-bar-wrap">
-        <div class="search-box">
-          <i data-lucide="search" class="search-icon" style="width:17px;height:17px;"></i>
-          <input type="text" id="pkgSearchInput" class="search-input" placeholder="พิมพ์หรือวางชื่อแพ็กเกจ เช่น Serenade 1500/500, Power4 Advance, 2Gbps Quantum7, FibreLan, Super FAST..." autocomplete="off">
-          <button type="button" id="pkgSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
+    <div class="sidebar-footer">
+      <i data-lucide="layers" style="width:15px;height:15px;flex-shrink:0"></i>
+      <div class="sidebar-foot-meta">4-Table Relational DB · v2.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="main-area">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="เปิดเมนู">
+          <i data-lucide="menu" style="width:18px;height:18px"></i>
+        </button>
+        <div class="topbar-breadcrumb">
+          <span class="crumb-root">อุปกรณ์ &amp; แพ็กเกจ</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-page" id="topbarBreadcrumb">Dashboard</span>
         </div>
-        <div class="results-meta" id="pkgResultsCount"></div>
       </div>
 
-      <div class="lookup-surface" id="pkgList"></div>
-    </section>
+      <div class="topbar-search">
+        <i data-lucide="search" class="topbar-search-icon" style="width:15px;height:15px"></i>
+        <input type="text" id="globalSearchInput" placeholder="ค้นหาแพ็กเกจ, รุ่น Router, Wi-Fi Class (เช่น AX3000, HG8145X6)..." autocomplete="off">
+        <span class="topbar-search-kbd">/</span>
+      </div>
 
-    <!-- VIEW 2: Router -> Package -->
-    <section id="viewRouterToPkg" class="hidden">
-      <div class="search-bar-wrap">
-        <div class="search-box">
-          <i data-lucide="search" class="search-icon" style="width:17px;height:17px;"></i>
-          <input type="text" id="routerSearchInput" class="search-input" placeholder="พิมพ์ชื่อรุ่นเราเตอร์ เช่น T640A, HPS11-2G, HG8145X6N, F6107A, HG8145B7N, T620A..." autocomplete="off">
-          <button type="button" id="routerSearchClear" class="search-clear" title="ล้างคำค้นหา">✕</button>
+      <div class="topbar-right">
+        <div class="db-status-chip" id="dbStatusChip" title="สถานะการเชื่อมต่อฐานข้อมูล">
+          <span class="db-dot"></span>
+          <span class="db-status-label" id="dbStatusLabel">กำลังเชื่อมต่อ...</span>
         </div>
-        <div class="results-meta" id="routerRailCount"></div>
+        <button type="button" class="icon-btn" id="btnTopbarSettings" title="ตั้งค่าโปรแกรม" aria-label="ตั้งค่าโปรแกรม">
+          <i data-lucide="settings" style="width:16px;height:16px"></i>
+        </button>
       </div>
+    </header>
 
-      <div class="router-split">
-        <aside class="router-rail">
-          <div class="router-rail-head">
-            <span>รุ่นเราเตอร์</span>
-            <span id="routerRailTotal">0 รุ่น</span>
-          </div>
-          <div class="router-rail-list" id="routerRailList"></div>
-        </aside>
-        <div id="routerDetailPanel"></div>
-      </div>
-    </section>
-  </main>
+    <!-- Dynamic View Content -->
+    <main class="main-viewport" id="mainViewport"></main>
+  </div>
 </div>
 
-<!-- Admin Modal: Add / Edit Package -->
-<div class="modal-backdrop" id="pkgModal" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle">
-  <div class="modal-card">
+<!-- Slide-Over Detail Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="detail-drawer" id="detailDrawer" aria-hidden="true">
+  <div class="drawer-header">
+    <div style="min-width:0">
+      <div class="meta-line" id="drawerEyebrow" style="margin-bottom:4px"></div>
+      <div class="pkg-full-name-lg" id="drawerTitle"></div>
+    </div>
+    <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="ปิดหน้าต่างรายละเอียด">
+      <i data-lucide="x" style="width:17px;height:17px"></i>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer" id="drawerFooter"></div>
+</aside>
+
+<!-- Package Master Modal -->
+<div class="modal-backdrop" id="pkgModal">
+  <div class="modal-box">
     <div class="modal-head">
-      <h2 id="pkgModalTitle">เพิ่ม / แก้ไขข้อมูลแพ็กเกจ</h2>
-      <button type="button" class="btn btn-sm btn-ghost" data-close-modal="pkgModal">✕</button>
+      <h3 id="pkgModalTitle">เพิ่ม / แก้ไขแพ็กเกจ</h3>
+      <button type="button" class="icon-btn" data-close-modal="pkgModal"><i data-lucide="x" style="width:16px;height:16px"></i></button>
     </div>
     <form id="pkgForm">
       <div class="modal-body">
         <input type="hidden" id="pfId">
+        <div class="form-field">
+          <label for="pfOriginalName">ชื่อแพ็กเกจต้นฉบับ (package_name_original — ห้ามย่อหรือตัดข้อความ) *</label>
+          <textarea class="textarea" id="pfOriginalName" rows="2" required placeholder="เช่น Home FibreLan PLUS III 2 room 1000/1000 Mbps 899 THB 24 Months"></textarea>
+        </div>
         <div class="form-grid-2">
-          <div class="field">
-            <label for="pfGroup">กลุ่มแพ็กเกจ *</label>
-            <input type="text" id="pfGroup" required maxlength="80" placeholder="เช่น Serenade, Power4, Mesh, Broadband">
+          <div class="form-field">
+            <label for="pfGroup">กลุ่มแพ็กเกจ (package_group) *</label>
+            <select class="select" id="pfGroup" required></select>
           </div>
-          <div class="field">
-            <label for="pfSpeedTier">กลุ่มความเร็ว *</label>
-            <select id="pfSpeedTier">
-              <option value=">1000">มากกว่า 1000 mbps</option>
-              <option value=">500">มากกว่า 500 mbps</option>
-              <option value="<500">น้อยกว่า 500 mbps</option>
-              <option value="<1000">น้อยกว่า 1000 mbps</option>
-              <option value="all">ทุกความเร็ว</option>
+          <div class="form-field">
+            <label for="pfStatus">สถานะแพ็กเกจ (package_status)</label>
+            <select class="select" id="pfStatus">
+              <option value="Active">Active</option>
+              <option value="Legacy">Legacy</option>
+              <option value="Purge">Purge</option>
+              <option value="Pending Verification">Pending Verification</option>
             </select>
           </div>
         </div>
-
-        <div class="field">
-          <label for="pfPackageName">ชื่อแพ็กเกจหลัก *</label>
-          <input type="text" id="pfPackageName" required maxlength="240" placeholder="เช่น Serenade High Speed (1500/500)">
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="pfDl">Download Speed (Mbps)</label>
+            <input type="number" class="input" id="pfDl" min="0" max="100000" value="0">
+          </div>
+          <div class="form-field">
+            <label for="pfUl">Upload Speed (Mbps)</label>
+            <input type="number" class="input" id="pfUl" min="0" max="100000" value="0">
+          </div>
+          <div class="form-field">
+            <label for="pfPrice">ราคาต่อเดือน (THB)</label>
+            <input type="number" class="input" id="pfPrice" min="0" max="1000000" value="0">
+          </div>
         </div>
-
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="pfContract">สัญญา (เดือน)</label>
+            <input type="number" class="input" id="pfContract" min="0" max="120" value="24">
+          </div>
+          <div class="form-field">
+            <label for="pfPlaybox">AIS PLAYBOX</label>
+            <input type="text" class="input" id="pfPlaybox" placeholder="เช่น AIS PLAYBOX หรือเว้นว่าง">
+          </div>
+          <div class="form-field">
+            <label for="pfSim">ซิมเน็ต / โทรศัพท์ (mobile_sim_details)</label>
+            <input type="text" class="input" id="pfSim" placeholder="เช่น SIM 20GB">
+          </div>
+        </div>
         <div class="form-grid-2">
-          <div class="field">
-            <label for="pfSpecCategory">หมวด Spec อุปกรณ์ *</label>
-            <select id="pfSpecCategory">
-              <option value="WiFi7 BE3600">WiFi7 BE3600</option>
-              <option value="ONU 2.5 Gbps">ONU 2.5 Gbps</option>
-              <option value="AX5400">AX5400</option>
-              <option value="AX3000" selected>AX3000</option>
-              <option value="AX1800">AX1800</option>
-              <option value="ONR">ONR</option>
-              <option value="Special Package">Special Package</option>
-            </select>
+          <div class="form-field">
+            <label for="pfBundled">อุปกรณ์ที่รวมในแพ็กเกจ (bundled_devices)</label>
+            <input type="text" class="input" id="pfBundled" placeholder="เช่น SmartBackup Dongle (USB 2.0)">
           </div>
-          <div class="field">
-            <label for="pfUnitCount">จำนวนอุปกรณ์ (ตัว) *</label>
-            <input type="number" id="pfUnitCount" required min="1" max="10" value="1">
+          <div class="form-field">
+            <label for="pfEnt">ความบันเทิง (entertainment_details)</label>
+            <input type="text" class="input" id="pfEnt" placeholder="เช่น PLAY LITE · HBO Max · Netflix">
           </div>
         </div>
-
-        <div class="field">
-          <label for="pfRouterSpec">ข้อความ Spec อุปกรณ์ที่แสดง *</label>
-          <input type="text" id="pfRouterSpec" required maxlength="120" placeholder="เช่น MESH 4x4 (AX5400) หรือ MESH 2x2 (AX3000)">
+        <div class="form-field">
+          <label for="pfPromo">รายละเอียดโปรโมชัน (promotion_details)</label>
+          <input type="text" class="input" id="pfPromo" placeholder="ส่วนลด / ราคาพิเศษ / สิทธิ์เพิ่มเติม">
         </div>
-
-        <div class="field">
-          <label>เลือกรุ่น Router หลักที่รองรับ (ใช้เชื่อมค้นหาแบบย้อนกลับ)</label>
-          <div class="router-picker-grid" id="pfPrimaryRouters"></div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="pfSource">แหล่งข้อมูลอ้างอิง (source)</label>
+            <input type="text" class="input" id="pfSource" placeholder="เช่น PART 11 Package Master">
+          </div>
+          <div class="form-field" style="justify-content:flex-end">
+            <label class="form-check">
+              <input type="checkbox" id="pfByod">
+              <span>แพ็กเกจ BYOD (ใช้ Router ส่วนตัว — ไม่มี Router แถม)</span>
+            </label>
+          </div>
         </div>
-
-        <div class="field">
-          <label>เลือกรุ่น Router ทดแทนที่รองรับ</label>
-          <div class="router-picker-grid" id="pfReplaceRouters"></div>
+        <div class="form-field">
+          <label for="pfNotes">หมายเหตุ (notes)</label>
+          <textarea class="textarea" id="pfNotes" rows="2"></textarea>
         </div>
-
-        <div class="field">
-          <label for="pfRemarkForSub">ข้อความ Remark for sub (อุปกรณ์หลัก)</label>
-          <textarea id="pfRemarkForSub" maxlength="600" placeholder="เช่น T3 T640A 2 ตัว หรือ Humax HPS11 2 ตัว"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="pfReplacementText">ข้อความอุปกรณ์ที่ใช้ทดแทน</label>
-          <textarea id="pfReplacementText" maxlength="600" placeholder="เช่น Router รุ่น Humax HPS11-2G 2 ตัว"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="pfAliases">รายชื่อแพ็กเกจย่อย / ชื่อโปรใน Siebel (แยกบรรทัดละ 1 ชื่อ)</label>
-          <textarea id="pfAliases" maxlength="1500" placeholder="ใส่ชื่อโปรเต็มทีละบรรทัดเพื่อให้ค้นหาเจอเมื่อวางจาก Siebel"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="pfNotes">หมายเหตุ / คำเตือน (เช่น OLT Sticker เขียว, Fixed Line)</label>
-          <textarea id="pfNotes" maxlength="600"></textarea>
-        </div>
-
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" id="pfIsUpdated">
-          <span>ทำเครื่องหมายเป็นรายการ "อัปเดตล่าสุด"</span>
-        </label>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" data-close-modal="pkgModal">ยกเลิก</button>
-        <button type="submit" class="btn btn-primary" id="pfSubmitBtn">บันทึกและซิงก์ให้ผู้ใช้ทุกคน</button>
+        <button type="submit" class="btn btn-primary" id="pfSubmitBtn">บันทึกแพ็กเกจ</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Admin Modal: Add / Edit Router -->
-<div class="modal-backdrop" id="routerModal" role="dialog" aria-modal="true" aria-labelledby="routerModalTitle">
-  <div class="modal-card">
+<!-- Router Master Modal -->
+<div class="modal-backdrop" id="routerModal">
+  <div class="modal-box">
     <div class="modal-head">
-      <h2 id="routerModalTitle">เพิ่ม / แก้ไขข้อมูลรุ่น Router</h2>
-      <button type="button" class="btn btn-sm btn-ghost" data-close-modal="routerModal">✕</button>
+      <h3 id="routerModalTitle">เพิ่ม / แก้ไขข้อมูล Router</h3>
+      <button type="button" class="icon-btn" data-close-modal="routerModal"><i data-lucide="x" style="width:16px;height:16px"></i></button>
     </div>
     <form id="routerForm">
       <div class="modal-body">
         <input type="hidden" id="rfId">
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="rfModel">ชื่อรุ่นอุปกรณ์ *</label>
-            <input type="text" id="rfModel" required maxlength="120" placeholder="เช่น Humax HPS11-2G">
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfBrand">ยี่ห้อ (Brand) *</label>
+            <input type="text" class="input" id="rfBrand" required placeholder="Huawei / ZTE / T3 / FiberHome">
           </div>
-          <div class="field">
-            <label for="rfBrand">ยี่ห้อ</label>
-            <input type="text" id="rfBrand" maxlength="60" placeholder="เช่น Huawei, ZTE, T3, Humax, Fiberhome">
+          <div class="form-field">
+            <label for="rfModel">ชื่อรุ่นต้นฉบับ (model_original) *</label>
+            <input type="text" class="input" id="rfModel" required placeholder="เช่น HG8145X6">
+          </div>
+          <div class="form-field">
+            <label for="rfHwRev">Hardware Revision</label>
+            <input type="text" class="input" id="rfHwRev" placeholder="เช่น V1 / Lot 3BB">
           </div>
         </div>
-
         <div class="form-grid-2">
-          <div class="field">
-            <label for="rfSpecGroup">กลุ่ม Spec *</label>
-            <select id="rfSpecGroup">
-              <option value="WiFi7 BE3600">WiFi7 BE3600</option>
-              <option value="ONU 2.5 Gbps">ONU 2.5 Gbps</option>
-              <option value="AX5400">AX5400</option>
-              <option value="AX3000" selected>AX3000</option>
-              <option value="AX1800">AX1800</option>
-              <option value="ONR">ONR</option>
-              <option value="Special Package">Special Package</option>
-              <option value="Service OnTop">Service OnTop</option>
+          <div class="form-field">
+            <label for="rfNormalizedModel">Normalized Model Name (ชื่อรุ่นมาตรฐาน)</label>
+            <input type="text" class="input" id="rfNormalizedModel" placeholder="เช่น Huawei HG8145X6N">
+          </div>
+          <div class="form-field">
+            <label for="rfEquipCategory">Equipment Category (ประเภทอุปกรณ์)</label>
+            <select class="select" id="rfEquipCategory">
+              <option value="Wi-Fi Router">Wi-Fi Router</option>
+              <option value="MESH Router">MESH Router</option>
+              <option value="ONU">ONU (Non-WiFi)</option>
+              <option value="SFU">SFU (Non-WiFi)</option>
+              <option value="FTTR Main">FTTR Main</option>
+              <option value="FTTR Sub">FTTR Sub</option>
             </select>
           </div>
-          <div class="field">
-            <label for="rfSpecDetail">รายละเอียด Spec</label>
-            <input type="text" id="rfSpecDetail" maxlength="160" placeholder="เช่น MESH 4x4 (LAN Port 2.5Gbps)">
+        </div>
+        <div class="form-field">
+          <label for="rfAliases">ชื่อเรียกอื่น / Alias (คั่นด้วยลูกน้ำ)</label>
+          <input type="text" class="input" id="rfAliases" placeholder="เช่น HG8145X6, OptiXstar HG8145X6">
+        </div>
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfWifiGen">Wi-Fi Generation</label>
+            <select class="select" id="rfWifiGen">
+              <option value="">ยังไม่ยืนยัน</option>
+              <option value="Wi-Fi 4">Wi-Fi 4</option>
+              <option value="Wi-Fi 5">Wi-Fi 5</option>
+              <option value="Wi-Fi 6">Wi-Fi 6</option>
+              <option value="Wi-Fi 6E">Wi-Fi 6E</option>
+              <option value="Wi-Fi 7">Wi-Fi 7</option>
+              <option value="Not Applicable">Not Applicable (ONU/SFU)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rfWifiStd">Wi-Fi Standard</label>
+            <input type="text" class="input" id="rfWifiStd" placeholder="เช่น 802.11ax / 802.11be">
+          </div>
+          <div class="form-field">
+            <label for="rfWifiClass">Wi-Fi Class</label>
+            <input type="text" class="input" id="rfWifiClass" list="wifiClassDatalist" placeholder="เช่น AX3000 / BE3600 หรือเว้นว่าง">
+            <datalist id="wifiClassDatalist"></datalist>
           </div>
         </div>
-
-        <div class="field">
-          <label for="rfAliases">คำค้นหาอื่น / ชื่อเรียกย่อ (คั่นด้วยลูกน้ำ ,)</label>
-          <input type="text" id="rfAliases" maxlength="400" placeholder="เช่น T640A, T3-T640A">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="rfBand">Frequency Band</label>
+            <input type="text" class="input" id="rfBand" placeholder="เช่น Dual Band 2.4 GHz / 5 GHz">
+          </div>
+          <div class="form-field">
+            <label for="rfSpeed">Wi-Fi Speed</label>
+            <input type="text" class="input" id="rfSpeed" placeholder="เช่น สูงสุด 3000 Mbps">
+          </div>
         </div>
-
-        <div class="field">
-          <label for="rfFeatures">คุณสมบัติเด่น</label>
-          <input type="text" id="rfFeatures" maxlength="300" placeholder="เช่น WiFi6 2x2 eAI, VOIP, MESH">
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfPorts">Ethernet Ports</label>
+            <input type="text" class="input" id="rfPorts" placeholder="เช่น 4x GE LAN">
+          </div>
+          <div class="form-field">
+            <label for="rfWanSpeed">WAN Port Speed</label>
+            <input type="text" class="input" id="rfWanSpeed" placeholder="เช่น GPON / 2.5GE WAN">
+          </div>
+          <div class="form-field">
+            <label for="rfLanSpeed">LAN Port Speed</label>
+            <input type="text" class="input" id="rfLanSpeed" placeholder="เช่น 4x 1GE LAN / 1x 2.5GE">
+          </div>
         </div>
-
-        <div class="field">
-          <label for="rfOltNote">คำเตือน OLT / Sticker / ข้อจำกัดการใช้งาน</label>
-          <textarea id="rfOltNote" maxlength="400"></textarea>
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfUsb">USB Ports</label>
+            <input type="text" class="input" id="rfUsb" placeholder="เช่น 1x USB 2.0">
+          </div>
+          <div class="form-field">
+            <label for="rfType">Router Type</label>
+            <input type="text" class="input" id="rfType" placeholder="เช่น GPON ONT / FTTR Main">
+          </div>
+          <div class="form-field">
+            <label for="rfOnuSfuType">ONU / SFU Type</label>
+            <input type="text" class="input" id="rfOnuSfuType" placeholder="เช่น ONU 2.5 Gbps (เฉพาะ ONU/SFU)">
+          </div>
         </div>
-
-        <div class="field">
-          <label for="rfImageUrl">ลิงก์ภาพอ้างอิง (ไม่บังคับ)</label>
-          <input type="text" id="rfImageUrl" maxlength="500" placeholder="../../assets/aistudio/image_d3125e23.png">
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfMesh">Mesh Support</label>
+            <select class="select" id="rfMesh">
+              <option value="Unverified">Unverified</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rfMeshStream">MESH Stream</label>
+            <select class="select" id="rfMeshStream">
+              <option value="">ไม่ระบุ</option>
+              <option value="2x2">2x2</option>
+              <option value="4x4">4x4</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rfFttr">FTTR Support</label>
+            <select class="select" id="rfFttr">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+              <option value="Unverified">Unverified</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="rfVoip">VOIP Support</label>
+            <select class="select" id="rfVoip">
+              <option value="Unverified">Unverified</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rfEai">eAI Support</label>
+            <select class="select" id="rfEai">
+              <option value="Unverified">Unverified</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rfSpecStatus">Specification Status</label>
+            <select class="select" id="rfSpecStatus">
+              <option value="Verified">Verified</option>
+              <option value="Family Verified">Family Verified</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Incomplete">Incomplete</option>
+              <option value="Not Applicable">Not Applicable</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="rfSource">แหล่งยืนยันสเปก (specification_source)</label>
+          <input type="text" class="input" id="rfSource" placeholder="เช่น AIS/3BB Reference Sheet">
+        </div>
+        <div class="form-field">
+          <label for="rfGeneralCompat">General Package Compatibility (กฎรองรับแพ็กเกจทั่วไป)</label>
+          <select class="select" id="rfGeneralCompat">
+            <option value="">อัตโนมัติตาม Wi-Fi Class (AX3000 ≤1000 / AX5400 &gt;1000)</option>
+            <option value="LTE_1000">General Package ≤1000 Mbps</option>
+            <option value="GT_1000">General Package &gt;1000 Mbps</option>
+            <option value="CONDO_LOW_SPEED">Condo / Low-Speed Package (&lt;100 Mbps)</option>
+            <option value="NONE">เฉพาะ Mapping ระบุรุ่น (ไม่รวมใน General Speed)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="rfNotes">หมายเหตุสเปก / ข้อควรระวังล็อต (specification_notes)</label>
+          <textarea class="textarea" id="rfNotes" rows="2"></textarea>
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" data-close-modal="routerModal">ยกเลิก</button>
-        <button type="submit" class="btn btn-primary" id="rfSubmitBtn">บันทึกและซิงก์ให้ผู้ใช้ทุกคน</button>
+        <button type="submit" class="btn btn-primary" id="rfSubmitBtn">บันทึก Router</button>
       </div>
     </form>
   </div>
 </div>
 
+<!-- Package Router Mapping Modal -->
+<div class="modal-backdrop" id="mappingModal">
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3 id="mappingModalTitle">เพิ่ม / แก้ไขความสัมพันธ์ Package ↔ Router</h3>
+      <button type="button" class="icon-btn" data-close-modal="mappingModal"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <form id="mappingForm">
+      <div class="modal-body">
+        <input type="hidden" id="mfId">
+        <div class="form-field">
+          <label for="mfPackageId">แพ็กเกจ (Package Master) *</label>
+          <select class="select" id="mfPackageId" required></select>
+        </div>
+
+        <div class="form-field">
+          <div class="class-picker-head">
+            <label>คลาส Wi-Fi (เลือกได้หลายคลาส — ระบบจะเลือก Router ที่สัมพันธ์ให้อัตโนมัติ) *</label>
+            <div class="class-picker-meta">
+              <span class="class-selected-summary" id="mfClassSummary">ยังไม่ได้เลือกคลาส</span>
+              <button type="button" class="btn btn-xs hidden" id="btnClearMappingClasses">ล้างที่เลือก</button>
+            </div>
+          </div>
+          <div class="class-picker-wrap" id="mfClassPicker"></div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-check" style="background:var(--eq-surface-2);padding:8px 11px;border-radius:8px;border:1px solid var(--eq-border)">
+            <input type="checkbox" id="mfClassOnlyMode">
+            <span><strong>ผูกเฉพาะ Wi-Fi Class (Model Not Specified)</strong> — ใช้เมื่อยืนยันได้เฉพาะ Wi-Fi Class แต่ยังไม่ยืนยัน Hardware Model</span>
+          </label>
+        </div>
+
+        <div class="form-field" id="mfMatchedRoutersSection">
+          <div class="class-picker-head">
+            <label>รุ่น Router ที่สัมพันธ์ตามคลาสที่เลือก</label>
+            <div class="class-picker-meta" id="mfMatchedRouterActions"></div>
+          </div>
+          <div class="matched-routers-panel" id="mfMatchedRoutersBox"></div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="mfType">ประเภทความสัมพันธ์ (mapping_type)</label>
+            <select class="select" id="mfType">
+              <option value="Bundled Router">Bundled Router (แถมมากับแพ็กเกจ)</option>
+              <option value="Compatible Router">Compatible Router (รองรับ/ทดแทน)</option>
+              <option value="FTTR Main Router">FTTR Main Router</option>
+              <option value="FTTR Sub Router">FTTR Sub Router</option>
+              <option value="Optional Router">Optional Router (อุปกรณ์เสริม)</option>
+              <option value="BYOD">BYOD (อุปกรณ์ลูกค้าเอง)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mfStatus">สถานะความสัมพันธ์ (mapping_status)</label>
+            <select class="select" id="mfStatus">
+              <option value="Confirmed">Confirmed (ยืนยันแล้ว)</option>
+              <option value="Family Level">Family Level (ระดับกลุ่ม/ตระกูล)</option>
+              <option value="Unverified">Unverified (ยังไม่ยืนยัน)</option>
+              <option value="Conflict">Conflict (ข้อมูลขัดแย้ง / ต้องตรวจสอบ)</option>
+              <option value="Not Applicable">Not Applicable (ไม่เกี่ยวข้อง)</option>
+              <option value="BYOD">BYOD (อุปกรณ์ลูกค้าเอง)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mfScope">ขอบเขต (mapping_scope)</label>
+            <select class="select" id="mfScope">
+              <option value="Exact Model">Exact Model</option>
+              <option value="Exact Class">Exact Class (ระบุเฉพาะ Wi-Fi Class)</option>
+              <option value="Hardware Revision">Hardware Revision</option>
+              <option value="Model Family">Model Family</option>
+              <option value="Package Group">Package Group</option>
+              <option value="Provider Lot">Provider Lot</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="mfPriority">ลำดับความสำคัญ (mapping_priority)</label>
+            <select class="select" id="mfPriority">
+              <option value="EXACT">EXACT (Exact Package Mapping)</option>
+              <option value="EXCLUSIVE">EXCLUSIVE (Highest Priority — เฉพาะรุ่นเท่านั้น)</option>
+              <option value="SPECIAL">SPECIAL (Special Package Mapping)</option>
+              <option value="FAMILY">FAMILY (Package Family Mapping)</option>
+              <option value="GENERAL">GENERAL (General Speed Mapping)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mfRole">บทบาท (role)</label>
+            <select class="select" id="mfRole">
+              <option value="Primary">Primary (รุ่นหลัก)</option>
+              <option value="Replacement">Replacement (รุ่นทดแทน)</option>
+              <option value="Reference">Reference (อ้างอิง/รอยืนยัน)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mfUnits">จำนวนอุปกรณ์ (0 = Unknown / Not Specified)</label>
+            <input type="number" class="input" id="mfUnits" min="0" max="20" value="0">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="mfHwRev">Hardware Revision / Lot</label>
+          <input type="text" class="input" id="mfHwRev" placeholder="เช่น V1 / Sticker เขียว / OLT FH">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="mfSource">แหล่งยืนยัน (source)</label>
+            <input type="text" class="input" id="mfSource" placeholder="เช่น AIS Fibre3 Official Page / Reference Sheet">
+          </div>
+          <div class="form-field">
+            <label for="mfSourceUrl">Source URL (ลิงก์เอกสาร/หน้าทางการ)</label>
+            <input type="url" class="input" id="mfSourceUrl" placeholder="https://www.ais.th/consumers/fibre/package/...">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="mfEvidence">คำอธิบายหลักฐาน (evidence_description)</label>
+          <input type="text" class="input" id="mfEvidence" placeholder="ระบุข้อความหรือเงื่อนไขจากแหล่งข้อมูลที่ใช้อ้างอิง">
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="mfEffectiveDate">วันเริ่มมีผล (effective_date)</label>
+            <input type="date" class="input" id="mfEffectiveDate">
+          </div>
+          <div class="form-field">
+            <label for="mfExpiryDate">วันสิ้นสุด (expiry_date)</label>
+            <input type="date" class="input" id="mfExpiryDate">
+          </div>
+          <div class="form-field">
+            <label for="mfLastVerifiedDate">วันที่ตรวจสอบล่าสุด (last_verified_date)</label>
+            <input type="date" class="input" id="mfLastVerifiedDate">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="mfServiceArea">พื้นที่ให้บริการ / ภูมิภาค (service_area)</label>
+          <input type="text" class="input" id="mfServiceArea" placeholder="เช่น ทั่วประเทศ / เฉพาะ OLT AIS / พื้นที่ 3BB">
+        </div>
+
+        <div class="form-field">
+          <label for="mfNotes">หมายเหตุความสัมพันธ์ (mapping_notes)</label>
+          <textarea class="textarea" id="mfNotes" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="mappingModal">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="mfSubmitBtn">บันทึกความสัมพันธ์</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- WiFi Standard Master Modal -->
+<div class="modal-backdrop" id="wifiModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-head">
+      <h3 id="wifiModalTitle">เพิ่ม / แก้ไข Wi-Fi Class</h3>
+      <button type="button" class="icon-btn" data-close-modal="wifiModal"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <form id="wifiForm">
+      <div class="modal-body">
+        <input type="hidden" id="wfId">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="wfClass">Wi-Fi Class *</label>
+            <input type="text" class="input" id="wfClass" required placeholder="เช่น AX6000 / BE11000">
+          </div>
+          <div class="form-field">
+            <label for="wfGen">Wi-Fi Generation *</label>
+            <input type="text" class="input" id="wfGen" required placeholder="เช่น Wi-Fi 6 / Wi-Fi 7">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="wfStd">Wi-Fi Standard *</label>
+            <input type="text" class="input" id="wfStd" required placeholder="เช่น 802.11ax / 802.11be">
+          </div>
+          <div class="form-field">
+            <label for="wfBand">Frequency Band</label>
+            <input type="text" class="input" id="wfBand" placeholder="Dual Band 2.4 GHz / 5 GHz">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="wfDesc">คำอธิบาย</label>
+          <textarea class="textarea" id="wfDesc" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="wifiModal">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="wfSubmitBtn">บันทึก Wi-Fi Class</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Dialog (for Delete with Mapping Impact Warning) -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-head">
+      <h3 id="confirmTitle">ยืนยันการดำเนินการ</h3>
+      <button type="button" class="icon-btn" data-close-modal="confirmModal"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="margin:0;color:var(--eq-text-2)"></p>
+      <div class="notice-banner notice-warn hidden" id="confirmImpactBox"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="confirmModal">ยกเลิก</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">ยืนยันลบรายการ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module">
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import {
-  getFirestore,
-  collection,
-  doc,
-  setDoc,
-  deleteDoc,
-  getDoc,
-  getDocFromServer,
-  onSnapshot,
-  query,
-  limit,
-  serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-
-const ADMIN_EMAIL = 'nuk.cs57@gmail.com';
-
-const SPEC_ORDER = [
-  'WiFi7 BE3600',
-  'ONU 2.5 Gbps',
-  'AX5400',
-  'AX3000',
-  'AX1800',
-  'ONR',
-  'Special Package',
-  'Service OnTop'
-];
-
-const SPEED_LABEL_MAP = {
-  '>1000': 'มากกว่า 1000 mbps',
-  '>500': 'มากกว่า 500 mbps',
-  '<500': 'น้อยกว่า 500 mbps',
-  '<1000': 'น้อยกว่า 1000 mbps',
-  'all': 'ทุกความเร็ว'
-};
-
-// =========================================================================
-// COMPLETE BASELINE DATASET (TRANSCRIBED VERBATIM FROM ALL 15 REFERENCE IMAGES)
-// =========================================================================
-
-const BASELINE_ROUTERS = [
-  // WiFi7 BE3600
-  {
-    id: 'hg8145b7n',
-    model: 'HG8145B7N',
-    brand: 'Huawei',
-    specGroup: 'WiFi7 BE3600',
-    specDetail: 'WiFi 7 BE3600 (VOIP)',
-    aliasesText: 'HG8145B7N, Huawei HG8145B7N, WiFi7, BE3600, Quantum7',
-    features: 'WiFi 7 BE3600, รองรับ VOIP, สำหรับแพ็กเกจ 2Gbps Quantum7',
-    oltNote: 'ใช้กับแพ็กเกจ 2Gbps Quantum7 (WiFi 7) และงาน ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7',
-    imageUrl: '../../assets/aistudio/image_d3125e23.png'
-  },
-  {
-    id: 'hg6142ht',
-    model: 'HG6142HT',
-    brand: 'Fiberhome',
-    specGroup: 'WiFi7 BE3600',
-    specDetail: 'WiFi 7 BE3600',
-    aliasesText: 'HG6142HT, Fiberhome HG6142HT, WiFi7, BE3600, Quantum7',
-    features: 'WiFi 7 BE3600 สำหรับแพ็กเกจ 2Gbps Quantum7',
-    oltNote: 'ใช้กับแพ็กเกจ 2Gbps Quantum7 (WiFi 7)',
-    imageUrl: '../../assets/aistudio/image_d3125e23.png'
-  },
-  {
-    id: 'hg8045b7n_50',
-    model: 'HG8045B7N-50',
-    brand: 'Huawei',
-    specGroup: 'WiFi7 BE3600',
-    specDetail: 'WiFi 7 BE3600',
-    aliasesText: 'HG8045B7N-50, HG8045B7N, WiFi7, BE3600, Quantum7',
-    features: 'WiFi 7 BE3600 สำหรับแพ็กเกจ 2Gbps Quantum7',
-    oltNote: 'ใช้กับแพ็กเกจ 2Gbps Quantum7 (WiFi 7)',
-    imageUrl: '../../assets/aistudio/image_d3125e23.png'
-  },
-  {
-    id: 'hg8045b7n_52',
-    model: 'HG8045B7N-52',
-    brand: 'Huawei',
-    specGroup: 'WiFi7 BE3600',
-    specDetail: 'WiFi 7 BE3600',
-    aliasesText: 'HG8045B7N-52, HG8045B7N, WiFi7, BE3600, Quantum7',
-    features: 'WiFi 7 BE3600 สำหรับแพ็กเกจ 2Gbps Quantum7',
-    oltNote: 'ใช้กับแพ็กเกจ 2Gbps Quantum7 (WiFi 7)',
-    imageUrl: '../../assets/aistudio/image_d3125e23.png'
-  },
-
-  // ONU 2.5 Gbps
-  {
-    id: 'sfu_hpa11',
-    model: 'SFU HPA11',
-    brand: 'Humax',
-    specGroup: 'ONU 2.5 Gbps',
-    specDetail: '(ONU 2.5 Gbps) SFU / Smart Optical Converter',
-    aliasesText: 'SFU HPA11, HPA11, SFU, ONU 2.5G, ONU 2.5 Gbps, Smart Optical Converter',
-    features: 'ONU 2.5 Gbps (SFU) สำหรับ BYOD High Speed และ Serenade 2000/500',
-    oltNote: 'ใช้เป็น SFU 1 ตัว คู่กับ BYOD BROADBAND High Speed (2000/1000) หรือคู่กับ 4x4 AX5400 2 ตัว ใน Serenade 2000/500',
-    imageUrl: '../../assets/aistudio/image_634c1aa6.png'
-  },
-
-  // AX5400
-  {
-    id: 'linksys_e5750',
-    model: 'Linksys E5750',
-    brand: 'Linksys',
-    specGroup: 'AX5400',
-    specDetail: 'MESH 4x4 (AX5400) · LAN 2.5Gbps',
-    aliasesText: 'Linksys E5750, E5750, AX5400, 4x4',
-    features: 'MESH 4x4 WiFi6 AX5400 รองรับ 2Gbps Fibre',
-    oltNote: 'รองรับแพ็กเกจ 2Gbps Fibre Package 2000/1000 Mbps',
-    imageUrl: '../../assets/aistudio/image_634c1aa6.png'
-  },
-  {
-    id: 't3_t640a',
-    model: 'T3 T640A',
-    brand: 'T3',
-    specGroup: 'AX5400',
-    specDetail: 'MESH 4x4 (AX5400)',
-    aliasesText: 'T3 T640A, T3-T640A, T640A, T640, AX5400, 4x4',
-    features: 'MESH 4x4 WiFi6 AX5400 สำหรับแพ็กเกจ 1Gbps–1.5Gbps (Super MESH, Serenade, Super FAST, SME PREMIER, Power4 Welcome)',
-    oltNote: 'ข้อควรระวัง ON SP 3BB: T640 กับ T640AS ที่มี Sticker เขียวจะใช้กับ OLT FH ส่วนรุ่นที่ใช้กับ OLT AIS สามารถใช้กับ OLT HW 3BB ได้',
-    imageUrl: '../../assets/aistudio/image_09f3137a.png'
-  },
-  {
-    id: 't3_t640as',
-    model: 'T3 T640AS',
-    brand: 'T3',
-    specGroup: 'AX5400',
-    specDetail: 'MESH 4x4 (HGU AX5400 LAN Port 2.5Gbps)',
-    aliasesText: 'T3 T640AS, T3-T640AS, T640AS, AX5400, 2.5G, 2Gbps',
-    features: 'WiFi6 4x4 HGU AX5400 พร้อม LAN Port 2.5Gbps สำหรับ 2Gbps Fibre / BROADBAND PLUS 2Gbps',
-    oltNote: 'ข้อควรระวัง ON SP 3BB: T640 กับ T640AS ที่มี Sticker เขียวจะใช้กับ OLT FH ส่วนรุ่นที่ใช้กับ OLT AIS สามารถใช้กับ OLT HW 3BB ได้',
-    imageUrl: '../../assets/aistudio/image_634c1aa6.png'
-  },
-  {
-    id: 'humax_hps11_2g',
-    model: 'Humax HPS11-2G',
-    brand: 'Humax',
-    specGroup: 'AX5400',
-    specDetail: 'MESH 4x4 (AX5400 LAN Port 2.5Gbps)',
-    aliasesText: 'Humax HPS11-2G, HPS11-2G, HPS11 2G, AX5400, 2.5G',
-    features: 'MESH 4x4 WiFi6 AX5400 พอร์ต LAN 2.5Gbps — ใช้ได้ทั้งเป็นรุ่นหลัก 2Gbps และรุ่นทดแทนหลักของ AX5400 (Super MESH / Serenade / Super FAST / SME PREMIER)',
-    oltNote: 'ใช้ทดแทน T3 T640A / Humax HPS11 / T3-T640AS ได้ตามตารางอัปเดตล่าสุด',
-    imageUrl: '../../assets/aistudio/image_634c1aa6.png'
-  },
-  {
-    id: 'humax_hps11',
-    model: 'Humax HPS11',
-    brand: 'Humax',
-    specGroup: 'AX5400',
-    specDetail: 'MESH 4x4 (AX5400)',
-    aliasesText: 'Humax HPS11, HPS11, AX5400, 4x4',
-    features: 'MESH 4x4 WiFi6 AX5400 สำหรับ Super MESH High Speed (1500/500) และ Serenade High Speed (1500/500)',
-    oltNote: 'กรณีของหมดสามารถใช้ Router รุ่น Humax HPS11-2G ทดแทนได้',
-    imageUrl: '../../assets/aistudio/image_09f3137a.png'
-  },
-
-  // AX3000
-  {
-    id: 'hg8145x6n',
-    model: 'HG8145X6N',
-    brand: 'Huawei',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 WiFi6 eAI (AX3000) + VOIP',
-    aliasesText: 'HG8145X6N, Huawei HG8145X6N, eAI, AI Router, AX3000',
-    features: 'MESH 2x2 WiFi6 eAI (AX3000) รองรับ VOIP ใช้กับกลุ่มแพ็กเกจ 1000/1000 AI / Power4 Advance / Smart-AI Gamer / SME AI / All in One (13 แพ็กเกจ)',
-    oltNote: 'เฉพาะแพ็กเกจ eAI เท่านั้น (ไม่มีอุปกรณ์รุ่นอื่นใช้ทดแทนตามตาราง)',
-    imageUrl: '../../assets/aistudio/image_6af454cd.png'
-  },
-  {
-    id: 'f6107a',
-    model: 'F6107A',
-    brand: 'ZTE',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000) — ขาว / ดำ',
-    aliasesText: 'F6107A, ZTE F6107A, ZTE-F6107A, AX3000',
-    features: 'MESH 2x2 WiFi6 AX3000 ใช้เป็นอุปกรณ์หลักกลุ่ม >500 Mbps และใช้ทดแทนกลุ่ม <500 Mbps (AX1800) ได้',
-    oltNote: 'ON SP AIS: ZTE F6107A สีขาว และ ZTE F6107A สีดำ **ที่ไม่มี Sticker เขียว** เท่านั้น',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-  {
-    id: 'hg8145x6',
-    model: 'HG8145X6',
-    brand: 'Huawei',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000) + VOIP — Black / White',
-    aliasesText: 'HG8145X6, Huawei HG8145X6, AX3000, VOIP',
-    features: 'MESH 2x2 WiFi6 AX3000 + VOIP (สีดำ/สีขาว) ใช้เป็นอุปกรณ์หลักกลุ่ม >500 Mbps และใช้ทดแทนกลุ่ม AX1800 ได้',
-    oltNote: 'ON SP AIS: รองรับทั้ง Huawei HG8145X6 (Black) และ Huawei HG8145X6 (White)',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-  {
-    id: 'hg8145x6_10',
-    model: 'HG8145X6-10 / HG8045X6-10',
-    brand: 'Huawei',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000)',
-    aliasesText: 'HG8145X6-10, HG8045X6-10, HG8045x6-10, Huawei HG8045X6-10, AX3000',
-    features: 'MESH 2x2 WiFi6 AX3000 ใช้เป็นอุปกรณ์ทดแทนหลักในกลุ่มแพ็กเกจ AX3000 และ AX1800',
-    oltNote: 'ON SP AIS: รุ่นทดแทนมาตรฐาน (HG8045x6-10 / HG8145X6-10)',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-  {
-    id: 'hg8045x6_12',
-    model: 'HG8045X6-12',
-    brand: 'Huawei',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000)',
-    aliasesText: 'HG8045X6-12, Huawei HG8045X6-12, AX3000',
-    features: 'MESH 2x2 WiFi6 AX3000 (รุ่นเทียบเท่า Wifi6 AX3000 ON SP AIS)',
-    oltNote: 'ON SP AIS: กลุ่ม Spec AX3000 รุ่นเทียบเท่า',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-  {
-    id: 't3_t632am',
-    model: 'T3 T632AM',
-    brand: 'T3',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000)',
-    aliasesText: 'T3 T632AM, T3-T632AM, T632AM, AX3000',
-    features: 'MESH 2x2 WiFi6 AX3000 ใช้เป็นอุปกรณ์ทดแทนมาตรฐานในกลุ่มแพ็กเกจ >500 Mbps และ <500 Mbps',
-    oltNote: 'ON SP AIS: กลุ่ม Spec AX3000',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-  {
-    id: 'hg6145f3',
-    model: 'HG6145F3',
-    brand: 'Fiberhome',
-    specGroup: 'AX3000',
-    specDetail: 'MESH 2x2 (AX3000) + VOIP',
-    aliasesText: 'HG6145F3, Fiberhome HG6145F3, AX3000, VOIP',
-    features: 'MESH 2x2 WiFi6 AX3000 + VOIP (รุ่นเทียบเท่า Wifi6 AX3000 ON SP AIS)',
-    oltNote: 'ON SP AIS: กลุ่ม Spec AX3000 รุ่นเทียบเท่า',
-    imageUrl: '../../assets/aistudio/image_1f0e61c8.png'
-  },
-
-  // AX1800
-  {
-    id: 't620a',
-    model: 'T3-T620A',
-    brand: 'T3',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'T620A, T3-T620A, T3 T620A, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 สำหรับแพ็กเกจความเร็วน้อยกว่า 500 Mbps',
-    oltNote: 'กรณีของหมดสามารถใช้ Router กลุ่ม AX3000 (HG8145X6, F6107A, HG8045x6-10, T3-T632AM) ทดแทนได้',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'f6107',
-    model: 'ZTE-F6107',
-    brand: 'ZTE',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'F6107, ZTE-F6107, ZTE F6107, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 สำหรับแพ็กเกจความเร็วน้อยกว่า 500 Mbps',
-    oltNote: 'ระวังสับสนกับ F6107A (ซึ่งเป็น AX3000) · รุ่นนี้คือ F6107 (AX1800)',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'sr1041y',
-    model: 'ONU + FH SR1041Y',
-    brand: 'Fiberhome',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'SR1041Y, FH SR1041Y, ONU+ FH SR1041Y, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 (ติดตั้งคู่ ONU) สำหรับแพ็กเกจ <500 Mbps',
-    oltNote: 'ติดตั้งแบบ ONU + FH SR1041Y',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'h1107a',
-    model: 'ONU + ZTE H1107A',
-    brand: 'ZTE',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'H1107A, ZTE H1107A, ONU+ZTE H1107A, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 (ติดตั้งคู่ ONU) สำหรับแพ็กเกจ <500 Mbps',
-    oltNote: 'ติดตั้งแบบ ONU + ZTE H1107A',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'a622',
-    model: 'A622',
-    brand: 'AIS / OEM',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'A622, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 ในแคตตาล็อกอุปกรณ์',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'hg6145f',
-    model: 'HG6145F',
-    brand: 'Fiberhome',
-    specGroup: 'AX1800',
-    specDetail: 'MESH 2x2 WiFi6 (AX1800)',
-    aliasesText: 'HG6145F, Fiberhome HG6145F, AX1800',
-    features: 'MESH 2x2 WiFi6 AX1800 ในแคตตาล็อกอุปกรณ์',
-    oltNote: 'ระวังสับสนกับ HG6145F3 (AX3000)',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-
-  // ONR
-  {
-    id: 'onr_hg8245h',
-    model: 'ONR HG8245H',
-    brand: 'Huawei',
-    specGroup: 'ONR',
-    specDetail: 'ONR (Optical Network Router)',
-    aliasesText: 'HG8245H, ONR HG8245H, Huawei HG8245H, ONR',
-    features: 'ONR สำหรับแพ็กเกจ BYOD BROADBAND (<1000 Mbps) และ Power4 Online Special',
-    oltNote: 'ไม่มีอุปกรณ์ทดแทนอื่นตามตารางมาตรฐาน',
-    imageUrl: '../../assets/aistudio/image_b0ec451b.png'
-  },
-
-  // Special Package (Home FibreLAN PLUS)
-  {
-    id: 'v163',
-    model: 'V163',
-    brand: 'Huawei (FTTR)',
-    specGroup: 'Special Package',
-    specDetail: 'FTTR Main ONT · MESH 2x2 (AX3000) + VOIP',
-    aliasesText: 'V163, Home FibreLAN, FTTR, Special Package',
-    features: 'ตัวหลัก (Main) สำหรับ Home FibreLAN PLUS (2–5 ห้อง) คู่กับ K153 · รองรับ VOIP',
-    oltNote: 'ใช้คู่กับ K153 (ตัวลูก 1–4 ตัว ตามจำนวนห้อง)',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'k153',
-    model: 'K153',
-    brand: 'Huawei (FTTR)',
-    specGroup: 'Special Package',
-    specDetail: 'FTTR Sub AP · MESH 2x2 (AX3000)',
-    aliasesText: 'K153, Home FibreLAN, FTTR, Special Package',
-    features: 'ตัวลูก (Sub) สำหรับ Home FibreLAN PLUS (2–5 ห้อง) ใช้คู่กับ V163',
-    oltNote: 'จำนวนตัวลูก: 2 ห้อง=1 ตัว, 3 ห้อง=2 ตัว, 4 ห้อง=3 ตัว, 5 ห้อง=4 ตัว',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'g6605',
-    model: 'G6605',
-    brand: 'ZTE (FTTR)',
-    specGroup: 'Special Package',
-    specDetail: 'FTTR Main ONT · MESH 2x2 (AX3000)',
-    aliasesText: 'G6605, Home FibreLAN, FTTR, Special Package',
-    features: 'ตัวหลัก (Main) สำหรับ Home FibreLAN PLUS (2–5 ห้อง) คู่กับ G1611',
-    oltNote: 'ใช้คู่กับ G1611 (ตัวลูก 1–4 ตัว ตามจำนวนห้อง)',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'g1611',
-    model: 'G1611',
-    brand: 'ZTE (FTTR)',
-    specGroup: 'Special Package',
-    specDetail: 'FTTR Sub AP · MESH 2x2 (AX3000)',
-    aliasesText: 'G1611, Home FibreLAN, FTTR, Special Package',
-    features: 'ตัวลูก (Sub) สำหรับ Home FibreLAN PLUS (2–5 ห้อง) ใช้คู่กับ G6605',
-    oltNote: 'จำนวนตัวลูก: 2 ห้อง=1 ตัว, 3 ห้อง=2 ตัว, 4 ห้อง=3 ตัว, 5 ห้อง=4 ตัว',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'v261a_20',
-    model: 'V261A-20',
-    brand: 'FTTR',
-    specGroup: 'Special Package',
-    specDetail: 'Special Package Device (FTTR)',
-    aliasesText: 'V261A-20, V261A, Special Package',
-    features: 'อุปกรณ์ในกลุ่ม Special Package ตามแคตตาล็อก Jun 2026',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'k251s_11',
-    model: 'K251S-11',
-    brand: 'FTTR',
-    specGroup: 'Special Package',
-    specDetail: 'Special Package Device (FTTR)',
-    aliasesText: 'K251S-11, K251S, Special Package',
-    features: 'อุปกรณ์ในกลุ่ม Special Package ตามแคตตาล็อก Jun 2026',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-
-  // Service OnTop
-  {
-    id: 'playbox_b866v2_h',
-    model: 'PLAYBOX B866V2-H',
-    brand: 'AIS PLAYBOX',
-    specGroup: 'Service OnTop',
-    specDetail: 'AIS PLAYBOX (Service OnTop)',
-    aliasesText: 'B866V2-H, PLAYBOX B866V2-H, PLAYBOX',
-    features: 'กล่อง AIS PLAYBOX รุ่น B866V2-H สำหรับแพ็กเกจเสริม/พ่วง PLAYBOX',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'playbox_dv8947',
-    model: 'PLAYBOX DV8947',
-    brand: 'AIS PLAYBOX',
-    specGroup: 'Service OnTop',
-    specDetail: 'AIS PLAYBOX (Service OnTop)',
-    aliasesText: 'DV8947, PLAYBOX DV8947, PLAYBOX',
-    features: 'กล่อง AIS PLAYBOX รุ่น DV8947',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'soundbar_s300a',
-    model: 'SMART SOUNDBAR S300A',
-    brand: 'AIS',
-    specGroup: 'Service OnTop',
-    specDetail: 'Smart Soundbar (Service OnTop)',
-    aliasesText: 'S300A, SMART SOUNDBAR, SOUNDBAR',
-    features: 'AIS Smart Soundbar รุ่น S300A',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'ipcam_t3_203',
-    model: 'IP Camera T3-Smart-203',
-    brand: 'T3',
-    specGroup: 'Service OnTop',
-    specDetail: 'IP Camera (Service OnTop)',
-    aliasesText: 'T3-Smart-203, IP Camera, กล้องวงจรปิด',
-    features: 'กล้อง IP Camera รุ่น T3-Smart-203',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  },
-  {
-    id: 'ipcam_ic020',
-    model: 'IP Camera INFRASET IC020',
-    brand: 'INFRASET',
-    specGroup: 'Service OnTop',
-    specDetail: 'IP Camera (Service OnTop)',
-    aliasesText: 'IC020, INFRASET IC020, IP Camera, กล้องวงจรปิด',
-    features: 'กล้อง IP Camera รุ่น INFRASET IC020',
-    oltNote: '',
-    imageUrl: '../../assets/aistudio/image_a8a8c799.png'
-  }
-];
-
-const AX3000_PRIMARY_IDS = 'f6107a,hg8145x6,hg8045x6_12,hg6145f3';
-const AX3000_REPLACE_IDS = 'hg8145x6,f6107a,hg8145x6_10,t3_t632am';
-const AX1800_PRIMARY_IDS = 't620a,f6107,sr1041y,h1107a';
-
-const BASELINE_PACKAGES = [
-  // 1. Broadband (Image 4)
-  {
-    id: 'pkg_broadband_2gbps',
-    group: 'Broadband',
-    packageName: 'BROADBAND PLUS 2Gbps Fibre Package (2000/1000)',
-    aliasesText: 'BROADBAND PLUS 2Gbps Fibre Package 2000/1000\nBROADBAND PLUS 2Gbps',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'WiFi6 4x4 (HGU AX5400 LAN Port 2.5Gbps)',
-    specCategory: 'AX5400',
-    unitCount: 1,
-    primaryRouterIdsText: 't3_t640as,humax_hps11_2g',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3-T640AS 1 ตัว หรือ Humax HPS11-2G 1 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 1 ตัว',
-    notes: 'ON SP 3BB: T640 กับ T640AS ที่มี Sticker เขียวใช้กับ OLT FH ส่วนรุ่น OLT AIS ใช้กับ OLT HW 3BB ได้',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_broadband_4x4_24',
-    group: 'Broadband',
-    packageName: 'Broadband (4x4), Broadband 24',
-    aliasesText: 'Broadband (4x4)\nBroadband 24',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: 'ON SP AIS: หากใช้ ZTE F6107A สีดำ ต้องเป็นรุ่นที่ไม่มี Sticker เขียวเท่านั้น',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_broadband_under500',
-    group: 'Broadband',
-    packageName: 'Broadband (2x2), Broadband Advance, Broadband 24 II, BROADBAND Plus',
-    aliasesText: 'Broadband (2x2)\nBroadband Advance\nBroadband 24 II\nBROADBAND Plus',
-    speedTier: '<500',
-    speedLabel: 'น้อยกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX 1800)',
-    specCategory: 'AX1800',
-    unitCount: 1,
-    primaryRouterIdsText: AX1800_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'T3-T620A 1 ตัว หรือ ZTE-F6107 1 ตัว หรือ ONU+ FH SR1041Y 1 ตัว หรือ ONU+ZTE H1107A 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 2. Power4 (Images 5, 11, 15)
-  {
-    id: 'pkg_power4_advance_eai',
-    group: 'Power4',
-    packageName: 'Power4 Advance (1000/1000)',
-    aliasesText: [
-      'POWER4 Advance 1000/1000 Mbps 1299THB 24Months',
-      'POWER4 Advance 1000/1000 Mbps 1299THB 24Months (Purge)',
-      'POWER4 Advance 1000/1000 Mbps 1399THB 24 Months'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 eAI (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: 'hg8145x6n',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Huawei HG8145X6N 2 ตัว',
-    replacementText: '',
-    notes: 'ใช้เฉพาะ Router Huawei HG8145X6N MESH 2x2 Wifi6 eAI (AX3000) เท่านั้น',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_welcome_ax5400',
-    group: 'Power4',
-    packageName: 'POWER4 Welcome 1000/1000 Mbps 899 THB 24 Months',
-    aliasesText: 'POWER4 Welcome 1000/1000 Mbps 899 THB 24 Months',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 1,
-    primaryRouterIdsText: 't3_t640a',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3 T640A 1 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 1 ตัว',
-    notes: 'อ้างอิงแผ่น Router Spec AX5400 (รุ่น T3 T640A) · ระวัง Sticker เขียวสำหรับ OLT FH 3BB',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_over500_1unit',
-    group: 'Power4',
-    packageName: 'Power4 Giga Special, Power4 Stater, Power4 (4x4), Power4 Special II, Power4 Limited Edition',
-    aliasesText: 'Power4 Giga Special\nPower4 Stater\nPower4 Starter\nPower4 (4x4)\nPower4 Special II\nPower4 Limited Edition',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_mesh_plus2',
-    group: 'Power4',
-    packageName: 'Power4 Special MESH Plus2',
-    aliasesText: 'Power4 Special MESH Plus2\nPower4 Special MESH Plus 2',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 3,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 3 ตัว หรือ HG8145X6 3 ตัว หรือ Wifi6 รุ่นเทียบเท่า 3 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 3 ตัว หรือ Router รุ่น F6107A 3 ตัว หรือ Router รุ่น HG8045x6-10 3 ตัว หรือ Router รุ่น T3-T632AM 3 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_mesh_plus',
-    group: 'Power4',
-    packageName: 'Power4 Special MESH Plus',
-    aliasesText: 'Power4 Special MESH Plus',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 2 ตัว หรือ HG8145X6 2 ตัว หรือ Wifi6 รุ่นเทียบเท่า 2 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 2 ตัว หรือ Router รุ่น F6107A 2 ตัว หรือ Router รุ่น HG8045x6-10 2 ตัว หรือ Router รุ่น T3-T632AM 2 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_online_special',
-    group: 'Power4',
-    packageName: 'Power4 Online Special',
-    aliasesText: 'Power4 Online Special',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'ONR HG8245H',
-    specCategory: 'ONR',
-    unitCount: 1,
-    primaryRouterIdsText: 'onr_hg8245h',
-    replacementRouterIdsText: '',
-    remarkForSub: 'ONR HG8245H 1 ตัว',
-    replacementText: '',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_power4_2x2',
-    group: 'Power4',
-    packageName: 'Power4 (2x2)',
-    aliasesText: 'Power4 (2x2)',
-    speedTier: '<500',
-    speedLabel: 'น้อยกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX 1800)',
-    specCategory: 'AX1800',
-    unitCount: 1,
-    primaryRouterIdsText: AX1800_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'T3-T620A 1 ตัว หรือ ZTE-F6107 1 ตัว หรือ ONU+ FH SR1041Y 1 ตัว หรือ ONU+ZTE H1107A 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 3. Mesh (Images 6, 11)
-  {
-    id: 'pkg_super_mesh_high_speed',
-    group: 'Mesh',
-    packageName: 'Super MESH High Speed (1500/500)',
-    aliasesText: [
-      'Super Mesh WiFi Package 1500/500Mbps 1099THB 24 Months',
-      'Super Mesh WiFi Package 1500/500Mbps 1299THB 24 Months with AIS Playbox'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 2,
-    primaryRouterIdsText: 't3_t640a,humax_hps11',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3 T640A 2 ตัว หรือ Humax HPS11 2 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 2 ตัว',
-    notes: 'อัปเดตอุปกรณ์ทดแทน: ใช้ Router รุ่น Humax HPS11-2G 2 ตัว · ระวัง T640 Sticker เขียว (OLT FH 3BB)',
-    isUpdated: true
-  },
-  {
-    id: 'pkg_super_mesh_1gbps_t640a',
-    group: 'Mesh',
-    packageName: 'SuperMESH WiFi 1Gbps/500 (799) & Super Mesh Gaming 1000/1000 (899)',
-    aliasesText: [
-      'SuperMESH WiFi 1Gbps/500 Mbps 799 THB 24 Months (FTTH/FTTR)',
-      'Super Mesh Gaming Package 1000/1000 Mbps 899 THB 24 Months (FTTH/FTTR)'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 2,
-    primaryRouterIdsText: 't3_t640a',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3 T640A 2 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 2 ตัว',
-    notes: 'อ้างอิงแผ่น Router Spec AX5400 (กลุ่มรุ่น T3 T640A)',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_supermesh_plus_3',
-    group: 'Mesh',
-    packageName: 'SuperMESH MESH Plus',
-    aliasesText: 'SuperMESH MESH Plus',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 3,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 3 ตัว หรือ HG8145X6 3 ตัว หรือ Wifi6 รุ่นเทียบเท่า 3 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 3 ตัว หรือ Router รุ่น F6107A 3 ตัว หรือ Router รุ่น HG8045x6-10 3 ตัว หรือ Router รุ่น T3-T632AM 3 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_supermesh_2',
-    group: 'Mesh',
-    packageName: 'SuperMESH, Super MESH Plus II',
-    aliasesText: 'SuperMESH\nSuper MESH Plus II',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 2 ตัว หรือ HG8145X6 2 ตัว หรือ Wifi6 รุ่นเทียบเท่า 2 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 2 ตัว หรือ Router รุ่น F6107A 2 ตัว หรือ Router รุ่น HG8045x6-10 2 ตัว หรือ Router รุ่น T3-T632AM 2 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_mesh_wifi_mini',
-    group: 'Mesh',
-    packageName: 'MESH WiFi mini',
-    aliasesText: 'MESH WiFi mini',
-    speedTier: '<500',
-    speedLabel: 'น้อยกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 2 ตัว หรือ HG8145X6 2 ตัว หรือ Wifi6 รุ่นเทียบเท่า 2 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 2 ตัว หรือ Router รุ่น F6107A 2 ตัว หรือ Router รุ่น HG8045x6-10 2 ตัว หรือ Router รุ่น T3-T632AM 2 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 4. Serenade (Images 1, 7, 11)
-  {
-    id: 'pkg_serenade_2000_500',
-    group: 'Serenade',
-    packageName: 'Serenade Package 2000/500 Mbps 1699THB 24Months',
-    aliasesText: 'Serenade Package 2000/500 Mbps 1699THB 24Months\nSerenade 2000/500',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'SFU (ONU 2.5Gbps) 1 ตัว + 4x4 AX5400 2 ตัว',
-    specCategory: 'AX5400',
-    unitCount: 3,
-    primaryRouterIdsText: 'sfu_hpa11,t3_t640a,humax_hps11',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'SFU HPA11 (ONU 2.5 Gbps) 1 ตัว และ 4x4 AX5400 (T3 T640A หรือ Humax HPS11) 2 ตัว',
-    replacementText: 'Smart Optical Converter (2.5Gbps) 1 ตัว + Humax HPS11-2G 2 ตัว',
-    notes: 'กรณี ChangePro จาก High Speed → Serenade ดู Symptom ในแท็บ "เงื่อนไขเปลี่ยนแพ็ก" · หากมี Fixed Line ต้องระบุ "ลูกค้ามีเบอร์ Fixed Line" ด้วย',
-    isUpdated: true
-  },
-  {
-    id: 'pkg_serenade_high_speed',
-    group: 'Serenade',
-    packageName: 'Serenade High Speed (1500/500)',
-    aliasesText: [
-      'Serenade Package 1500/500 Mbps 1099THB 24Months',
-      'Serenade Package 1500/500 Mbps 1099THB 24 Months with AIS Playbox'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 2,
-    primaryRouterIdsText: 't3_t640a,humax_hps11',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3 T640A 2 ตัว หรือ Humax HPS11 2 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 2 ตัว',
-    notes: 'อัปเดตอุปกรณ์ทดแทน: Humax HPS11-2G 2 ตัว · กรณี ChangePro 1500/500 มีตัวเลือกเปลี่ยน 4x4 AX5400 1 ตัว + 2x2 AX1800 1 ตัว หรือ 4x4 AX5400 2 ตัว',
-    isUpdated: true
-  },
-  {
-    id: 'pkg_serenade_mesh_plus2',
-    group: 'Serenade',
-    packageName: 'Serenade MESH Plus2',
-    aliasesText: 'Serenade MESH Plus2\nSerenade MESH Plus 2',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 3,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 3 ตัว หรือ HG8145X6 3 ตัว หรือ Wifi6 รุ่นเทียบเท่า 3 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 3 ตัว หรือ Router รุ่น F6107A 3 ตัว หรือ Router รุ่น HG8045x6-10 3 ตัว หรือ Router รุ่น T3-T632AM 3 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_serenade_mesh_plus',
-    group: 'Serenade',
-    packageName: 'Serenade MESH Plus',
-    aliasesText: 'Serenade MESH Plus',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 2 ตัว หรือ HG8145X6 2 ตัว หรือ Wifi6 รุ่นเทียบเท่า 2 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 2 ตัว หรือ Router รุ่น F6107A 2 ตัว หรือ Router รุ่น HG8045x6-10 2 ตัว หรือ Router รุ่น T3-T632AM 2 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_serenade_std',
-    group: 'Serenade',
-    packageName: 'Serenade',
-    aliasesText: 'Serenade',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 5. Entertainment & BYOD (Images 7, 12)
-  {
-    id: 'pkg_entertainment',
-    group: 'Entertainment',
-    packageName: 'Entertainment',
-    aliasesText: 'Entertainment\nAIS Fibre Entertainment',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_byod_high_speed',
-    group: 'BYOD',
-    packageName: 'BYOD BROADBAND High Speed (2000/1000)',
-    aliasesText: 'BYOD BROADBAND High Speed (2000/1000)\nBYOD 2000/1000',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'SFU (ONU 2.5 Gbps)',
-    specCategory: 'ONU 2.5 Gbps',
-    unitCount: 1,
-    primaryRouterIdsText: 'sfu_hpa11',
-    replacementRouterIdsText: '',
-    remarkForSub: 'SFU HPA11 (ONU 2.5 Gbps) 1 ตัว',
-    replacementText: '',
-    notes: 'กรณีเปลี่ยนจาก BYOD High Speed → Serenade High Speed ให้ใช้ Symptom เพิ่ม 4x4 AX5400 2 ตัว',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_byod_std',
-    group: 'BYOD',
-    packageName: 'BYOD BROADBAND',
-    aliasesText: 'BYOD BROADBAND',
-    speedTier: '<1000',
-    speedLabel: 'น้อยกว่า 1000 mbps',
-    routerSpec: 'ONR HG8245H',
-    specCategory: 'ONR',
-    unitCount: 1,
-    primaryRouterIdsText: 'onr_hg8245h',
-    replacementRouterIdsText: '',
-    remarkForSub: 'ONR HG8245H 1 ตัว',
-    replacementText: '',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 6. SME & Smart-AI Gamer & eAI Promos (Images 8, 15)
-  {
-    id: 'pkg_sme_ai_powered',
-    group: 'SME',
-    packageName: 'Corp FBB_SME AI Powered BROADBAND (1000/1000) / SME All in One',
-    aliasesText: [
-      'Corp FBB_SME AI Powered BROADBAND (1000/1000)',
-      'Corp FBB_SME AI Powered BROADBAND Wholesale_Wifi Log 1000/1000Mbps FixedLine 300Mins 899B_1Router',
-      'Corp FBB_SME Save Offer BROADBAND Wholesale 1000/1000Mbps FixedLine 300Mins 629B_2AI Router',
-      'SME All in One 1000/1000 Mbps 1499THB 12 Months',
-      'SME All in One 1000/1000 Mbps 1499THB 12 Months_2'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 eAI (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: 'hg8145x6n',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Huawei HG8145X6N 2 ตัว (เช็กท้ายชื่อโปรหากระบุ 1Router ให้ติด 1 ตัว)',
-    replacementText: '',
-    notes: 'กลุ่มแพ็กเกจรองรับ Huawei HG8145X6N · หมายเหตุ: โปร Wholesale_Wifi Log 899B_1Router ใช้ 1 ตัว / Save Offer 629B_2AI Router และ SME All in One ใช้ 2 ตัว',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_sme_broadband_over500',
-    group: 'SME',
-    packageName: 'SME Broadband',
-    aliasesText: 'SME Broadband',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_sme_under500',
-    group: 'SME',
-    packageName: 'SME Broadband Package (50/20), Corp FBB BROADBAND, PowerSMEs',
-    aliasesText: 'SME Broadband Package (50/20)\nCorp FBB BROADBAND\nPowerSMEs',
-    speedTier: '<500',
-    speedLabel: 'น้อยกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX 1800)',
-    specCategory: 'AX1800',
-    unitCount: 1,
-    primaryRouterIdsText: AX1800_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'T3-T620A 1 ตัว หรือ ZTE-F6107 1 ตัว หรือ ONU+ FH SR1041Y 1 ตัว หรือ ONU+ZTE H1107A 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_sme_fibre3_premier',
-    group: 'SME',
-    packageName: 'SME FIBRE3 PREMIER',
-    aliasesText: 'SME FIBRE3 PREMIER\nSME FIBRE 3 PREMIER',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 1,
-    primaryRouterIdsText: 't3_t640a',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3 T640A 1 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 1 ตัว',
-    notes: 'อัปเดตอุปกรณ์ทดแทน: Router รุ่น Humax HPS11-2G 1 ตัว',
-    isUpdated: true
-  },
-  {
-    id: 'pkg_smart_ai_gamer',
-    group: 'Smart-AI Gamer',
-    packageName: 'Smart-AI Gamer (1Gbps)',
-    aliasesText: [
-      'Smart-AI Gamer Package 1000/1000 Mbps 999THB 24 Months with AIS PLAYBOX',
-      'Smart-AI Gamer Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX',
-      'Smart-AI Gamer Package 1000/1000 Mbps 799THB 24 Months'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 eAI (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: 'hg8145x6n',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Huawei HG8145X6N 2 ตัว',
-    replacementText: '',
-    notes: 'รองรับเฉพาะ Huawei HG8145X6N (eAI)',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_ais_fibre_eai_staff_partner',
-    group: 'AIS Fibre / Staff / Partner (eAI)',
-    packageName: 'AIS Fibre 1000/1000 (999) / Staff (499) / Partner Empl (399)',
-    aliasesText: [
-      'AIS Fibre Package 1000/1000 Mbps 999 THB 24Months',
-      'AIS Fibre Package for Staff 1000/1000 Mbps 499 THB 24Months',
-      'Fibre MESH Package for Partner Empl 1000/500 Mbps 399 THB 24 Months'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 eAI (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: 'hg8145x6n',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Huawei HG8145X6N 2 ตัว',
-    replacementText: '',
-    notes: 'อ้างอิงแผ่นรายชื่อ 13 แพ็กเกจที่รองรับ Huawei HG8145X6N',
-    isUpdated: false
-  },
-
-  // 7. Home FibreLAN PLUS (Image 9)
-  {
-    id: 'pkg_fibrelan_2room',
-    group: 'Home FibreLAN PLUS',
-    packageName: 'Home FibreLan PLUS 2 room',
-    aliasesText: 'Home FibreLan PLUS 2 room\nHome FibreLAN PLUS 2 ห้อง',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX3000) — FTTR',
-    specCategory: 'Special Package',
-    unitCount: 2,
-    primaryRouterIdsText: 'v163,k153,g6605,g1611',
-    replacementRouterIdsText: '',
-    remarkForSub: 'V163 1 ตัว และ K153 1 ตัว หรือ G6605 1 ตัว และ G1611 1 ตัว',
-    replacementText: '',
-    notes: 'ต้องใช้อุปกรณ์คู่ยี่ห้อเดียวกัน (V163+K153 หรือ G6605+G1611)',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_fibrelan_3room',
-    group: 'Home FibreLAN PLUS',
-    packageName: 'Home FibreLan PLUS 3 room',
-    aliasesText: 'Home FibreLan PLUS 3 room\nHome FibreLAN PLUS 3 ห้อง',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX3000) — FTTR',
-    specCategory: 'Special Package',
-    unitCount: 3,
-    primaryRouterIdsText: 'v163,k153,g6605,g1611',
-    replacementRouterIdsText: '',
-    remarkForSub: 'V163 1 ตัว และ K153 2 ตัว หรือ G6605 1 ตัว และ G1611 2 ตัว',
-    replacementText: '',
-    notes: 'ต้องใช้อุปกรณ์คู่ยี่ห้อเดียวกัน (V163+K153 หรือ G6605+G1611)',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_fibrelan_4room',
-    group: 'Home FibreLAN PLUS',
-    packageName: 'Home FibreLan PLUS 4 room',
-    aliasesText: 'Home FibreLan PLUS 4 room\nHome FibreLAN PLUS 4 ห้อง',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX3000) — FTTR',
-    specCategory: 'Special Package',
-    unitCount: 4,
-    primaryRouterIdsText: 'v163,k153,g6605,g1611',
-    replacementRouterIdsText: '',
-    remarkForSub: 'V163 1 ตัว และ K153 3 ตัว หรือ G6605 1 ตัว และ G1611 3 ตัว',
-    replacementText: '',
-    notes: 'ต้องใช้อุปกรณ์คู่ยี่ห้อเดียวกัน (V163+K153 หรือ G6605+G1611)',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_fibrelan_5room',
-    group: 'Home FibreLAN PLUS',
-    packageName: 'Home FibreLan PLUS 5 room',
-    aliasesText: 'Home FibreLan PLUS 5 room\nHome FibreLAN PLUS 5 ห้อง',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 (AX3000) — FTTR',
-    specCategory: 'Special Package',
-    unitCount: 5,
-    primaryRouterIdsText: 'v163,k153,g6605,g1611',
-    replacementRouterIdsText: '',
-    remarkForSub: 'V163 1 ตัว และ K153 4 ตัว หรือ G6605 1 ตัว และ G1611 4 ตัว',
-    replacementText: '',
-    notes: 'ต้องใช้อุปกรณ์คู่ยี่ห้อเดียวกัน (V163+K153 หรือ G6605+G1611)',
-    isUpdated: false
-  },
-
-  // 8. Netflix Lover (Image 9)
-  {
-    id: 'pkg_netflix_lover',
-    group: 'Netflix Lover',
-    packageName: 'Netflix Lover Basic, Netflix Lover Standard, Netflix Lover Premium',
-    aliasesText: 'Netflix Lover Basic\nNetflix Lover Standard\nNetflix Lover Premium',
-    speedTier: '>500',
-    speedLabel: 'มากกว่า 500 mbps',
-    routerSpec: 'MESH 2x2 (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 1,
-    primaryRouterIdsText: AX3000_PRIMARY_IDS,
-    replacementRouterIdsText: AX3000_REPLACE_IDS,
-    remarkForSub: 'F6107A 1 ตัว หรือ HG8145X6 1 ตัว หรือ Wifi6 รุ่นเทียบเท่า 1 ตัว',
-    replacementText: 'Router รุ่น HG8145X6 1 ตัว หรือ Router รุ่น F6107A 1 ตัว หรือ Router รุ่น HG8045x6-10 1 ตัว หรือ Router รุ่น T3-T632AM 1 ตัว',
-    notes: '',
-    isUpdated: false
-  },
-
-  // 9. AIS All in One, 2Gbps Fibre, Super FAST (Images 10, 11, 12)
-  {
-    id: 'pkg_ais_all_in_one',
-    group: 'AIS All in One',
-    packageName: 'AIS All in One',
-    aliasesText: 'AIS All in One',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 2x2 Wifi6 eAI (AX3000)',
-    specCategory: 'AX3000',
-    unitCount: 2,
-    primaryRouterIdsText: 'hg8145x6n',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Huawei HG8145X6N 2 ตัว',
-    replacementText: '',
-    notes: '',
-    isUpdated: false
-  },
-  {
-    id: 'pkg_2gbps_fibre',
-    group: '2Gbps Fibre',
-    packageName: '2Gbps Fibre Package (2000/1000)',
-    aliasesText: '2Gbps Fibre\n2Gbps Fibre Package 2000/1000 Mbps 1399THB 24Months',
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'WiFi6 4x4 (HGU AX5400 LAN Port 2.5Gbps)',
-    specCategory: 'AX5400',
-    unitCount: 1,
-    primaryRouterIdsText: 't3_t640as,humax_hps11_2g,linksys_e5750',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3-T640AS 1 ตัว หรือ Humax HPS11-2G 1 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 1 ตัว',
-    notes: '*** ON SP 3BB: T640 กับ T640AS ที่มี Sticker เขียวจะใช้กับ OLT FH ส่วนรุ่นที่ใช้กับ OLT AIS สามารถใช้กับ OLT HW 3BB ได้ ***',
-    isUpdated: true
-  },
-  {
-    id: 'pkg_super_fast',
-    group: 'Super FAST',
-    packageName: 'Super FAST (1000/1000)',
-    aliasesText: [
-      'Super FAST Package 1000/1000 Mbps 999THB 24 Months with AIS PLAYBOX',
-      'Super FAST Package 1000/1000 Mbps 899THB 24 Months with AIS PLAYBOX',
-      'Super FAST Package 1000/1000 Mbps 799THB 24 Months'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'MESH 4x4 (AX5400)',
-    specCategory: 'AX5400',
-    unitCount: 2,
-    primaryRouterIdsText: 't3_t640a',
-    replacementRouterIdsText: 'humax_hps11_2g',
-    remarkForSub: 'T3-T640A 2 ตัว',
-    replacementText: 'Router รุ่น Humax HPS11-2G 2 ตัว',
-    notes: 'อัปเดตอุปกรณ์ทดแทน: Router รุ่น Humax HPS11-2G 2 ตัว · ระวัง T640 Sticker เขียว (OLT FH 3BB)',
-    isUpdated: true
-  },
-
-  // 10. 2Gbps Quantum7 WiFi 7 (Image 13)
-  {
-    id: 'pkg_2gbps_quantum7',
-    group: '2Gbps Quantum7 (WiFi 7)',
-    packageName: '2Gbps Quantum7 (WiFi 7)',
-    aliasesText: [
-      'Power4 Special 2Gbps Quantum7 Package 2000/1000 Mbps 1399 THB 24 Months',
-      '2Gbps Quantum7 Package 2000/1000 Mbps 1399 THB 24 Months'
-    ].join('\n'),
-    speedTier: '>1000',
-    speedLabel: 'มากกว่า 1000 mbps',
-    routerSpec: 'WiFi 7 (BE3600)',
-    specCategory: 'WiFi7 BE3600',
-    unitCount: 1,
-    primaryRouterIdsText: 'hg8145b7n,hg6142ht,hg8045b7n_50,hg8045b7n_52',
-    replacementRouterIdsText: '',
-    remarkForSub: 'Router WiFi 7 BE3600 (HG8145B7N / HG6142HT / HG8045B7N-50 / HG8045B7N-52) 1 ตัว',
-    replacementText: '',
-    notes: 'กรณีขอเปลี่ยนอุปกรณ์ WiFi 7 ใช้ Symptom: FTTH/FTTR - (Request) ChangePackDevice - เปลี่ยนอุปกรณ์ Special_WiFi7',
-    isUpdated: true
-  }
-];
-
-// =========================================================================
-// APP STATE
-// =========================================================================
-
-const state = {
-  view: 'pkg-to-router',
-  pkgQuery: '',
-  routerQuery: '',
-  selectedRouterId: 't3_t640a',
-  expandedAliases: new Set(),
-
-  // Auth & Firestore sync
-  user: null,
-  isAdmin: false,
-  hubAdmin: false,
-  authResolved: false,
-  db: null,
-  auth: null,
-  routerOverrides: new Map(),
-  pkgOverrides: new Map(),
-  unsubRouters: null,
-  unsubPkgs: null
-};
-
-// =========================================================================
-// THEME & HUB MESSAGE SYNC
-// =========================================================================
-
-function applyTheme(isDark) {
-  const dark = Boolean(isDark);
-  document.documentElement.classList.toggle('dark-mode', dark);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-}
-
-function readParentHubAdmin() {
-  try {
-    if (window.parent && window.parent !== window && window.parent.__authUser) {
-      return Boolean(window.parent.__authUser.isAdmin === true);
-    }
-  } catch {
-    // Cross-origin parent fallback
-  }
-  return false;
-}
-
-function unlockFromHubIfVerified() {
-  if (state.hubAdmin) {
-    setAccessGate('granted');
-    renderAll();
-  }
-}
-
-window.addEventListener('message', (ev) => {
-  if (!ev || !ev.data || typeof ev.data !== 'object') return;
-  if (ev.origin && ev.origin !== window.location.origin) return;
-  if (ev.data.type === 'hub-theme-change') {
-    applyTheme(ev.data.dark ?? ev.data.theme === 'dark');
-  } else if (ev.data.type === 'hub-auth-change') {
-    state.hubAdmin = Boolean(ev.data.isAdmin === true);
-    if (state.hubAdmin) {
-      unlockFromHubIfVerified();
-    } else if (!state.isAdmin && state.authResolved) {
-      setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
-    }
-  }
-});
-
-// =========================================================================
-// HELPERS & DATA MERGING
-// =========================================================================
-
-function normalizeText(str) {
-  return String(str || '')
-    .toLowerCase()
-    .replace(/[\-_/(),.+]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function splitCsv(text) {
-  return String(text || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function splitLines(text) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function makeDocId(prefix, raw) {
-  const slug = String(raw || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 48);
-  const rand = Math.random().toString(36).slice(2, 7);
-  return `${prefix}_${slug || 'item'}_${rand}`.slice(0, 120);
-}
-
-function getMergedRouters() {
-  const map = new Map();
-  for (const r of BASELINE_ROUTERS) {
-    map.set(r.id, { ...r, _isBaseline: true, _isOverridden: false });
-  }
-  for (const [id, docData] of state.routerOverrides.entries()) {
-    if (docData.deleted) {
-      map.delete(id);
-    } else {
-      const wasBase = map.has(id);
-      map.set(id, { ...docData, id, _isBaseline: wasBase, _isOverridden: true });
-    }
-  }
-  return Array.from(map.values()).sort((a, b) => {
-    const ia = SPEC_ORDER.indexOf(a.specGroup);
-    const ib = SPEC_ORDER.indexOf(b.specGroup);
-    if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    return a.model.localeCompare(b.model);
-  });
-}
-
-function getMergedPackages() {
-  const map = new Map();
-  for (const p of BASELINE_PACKAGES) {
-    map.set(p.id, { ...p, _isBaseline: true, _isOverridden: false });
-  }
-  for (const [id, docData] of state.pkgOverrides.entries()) {
-    if (docData.deleted) {
-      map.delete(id);
-    } else {
-      const wasBase = map.has(id);
-      map.set(id, { ...docData, id, _isBaseline: wasBase, _isOverridden: true });
-    }
-  }
-  return Array.from(map.values());
-}
-
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.remove('show'), 2300);
-}
-
-async function copyToClipboard(text, label) {
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(`คัดลอก${label ? ' ' + label : ''}แล้ว`);
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast(`คัดลอก${label ? ' ' + label : ''}แล้ว`);
-    } catch {
-      showToast('ไม่สามารถคัดลอกข้อความได้');
-    }
-    ta.remove();
-  }
-}
-
-// =========================================================================
-// FIRESTORE ERROR HANDLER & REAL-TIME SYNC
-// =========================================================================
-
-function handleFirestoreError(error, operationType, path) {
-  const errInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    operationType,
-    path,
-    authInfo: {
-      userId: state.auth?.currentUser?.uid || null,
-      email: state.auth?.currentUser?.email || null
-    }
-  };
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  return errInfo;
-}
-
-async function initFirebase() {
-  // Immediately unlock read view if already verified as admin by same-origin parent hub
-  if (readParentHubAdmin()) {
-    state.hubAdmin = true;
-    unlockFromHubIfVerified();
-  }
-
-  // Failsafe so the verification screen can never hang indefinitely
-  const authBootTimer = setTimeout(() => {
-    if (!state.authResolved) {
-      if (state.hubAdmin || readParentHubAdmin()) {
-        state.hubAdmin = true;
-        unlockFromHubIfVerified();
-      } else {
-        setAccessGate('denied', 'ตรวจสอบสิทธิ์ใช้เวลานานเกินกำหนด', 'กรุณารีเฟรชหน้าเว็บ หรือเปิดผ่านหน้าหลักด้วยบัญชีผู้ดูแลระบบ');
-      }
-    }
-  }, 6000);
-
-  try {
-    const res = await fetch('../../firebase-applet-config.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const cfg = await res.json();
-    if (!cfg || !cfg.apiKey) throw new Error('Invalid Firebase config');
-
-    const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-    state.auth = getAuth(app);
-    state.db = cfg.firestoreDatabaseId
-      ? getFirestore(app, cfg.firestoreDatabaseId)
-      : getFirestore(app);
-
-    // Non-blocking startup connection test (never delay auth verification)
-    getDocFromServer(doc(state.db, 'test', 'connection')).catch((err) => {
-      if (err && String(err.message || '').includes('the client is offline')) {
-        console.error('Please check your Firebase configuration.');
-      }
-    });
-
-    onAuthStateChanged(state.auth, async (user) => {
-      state.authResolved = true;
-      clearTimeout(authBootTimer);
-      state.user = user || null;
-      state.isAdmin = false;
-
-      if (state.unsubRouters) { state.unsubRouters(); state.unsubRouters = null; }
-      if (state.unsubPkgs) { state.unsubPkgs(); state.unsubPkgs = null; }
-
-      try {
-        if (!user) {
-          if (state.hubAdmin || readParentHubAdmin()) {
-            state.hubAdmin = true;
-            unlockFromHubIfVerified();
-          } else {
-            setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
-          }
-          syncAdminUi();
-          return;
-        }
-
-        // Check admin role (creator email or /admins/{uid})
-        if (String(user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified !== false) {
-          state.isAdmin = true;
-        } else {
-          try {
-            const adminSnap = await getDoc(doc(state.db, 'admins', user.uid));
-            if (adminSnap.exists()) state.isAdmin = true;
-          } catch {
-            // Non-admin users will safely stay false
-          }
-        }
-
-        if (!state.isAdmin) {
-          setAccessGate('denied', 'จำกัดสิทธิ์การเข้าถึง', 'โปรแกรมนี้ใช้งานได้เฉพาะผู้สร้าง / แอดมินเท่านั้น');
-          syncAdminUi();
-          return;
-        }
-
-        setAccessGate('granted');
-        syncAdminUi();
-
-        // Subscribe to live Firestore overrides/additions (admin only)
-        try {
-          const qRouters = query(collection(state.db, 'equipmentRouters'), limit(200));
-          state.unsubRouters = onSnapshot(qRouters, (snap) => {
-            const next = new Map();
-            snap.forEach((d) => next.set(d.id, d.data()));
-            state.routerOverrides = next;
-            renderAll();
-          }, (err) => handleFirestoreError(err, 'list', 'equipmentRouters'));
-
-          const qPkgs = query(collection(state.db, 'equipmentPackages'), limit(200));
-          state.unsubPkgs = onSnapshot(qPkgs, (snap) => {
-            const next = new Map();
-            snap.forEach((d) => next.set(d.id, d.data()));
-            state.pkgOverrides = next;
-            renderAll();
-          }, (err) => handleFirestoreError(err, 'list', 'equipmentPackages'));
-        } catch (err) {
-          handleFirestoreError(err, 'list', 'equipmentPackages');
-        }
-      } catch (err) {
-        console.warn('Auth verification error:', err);
-        if (state.hubAdmin || readParentHubAdmin()) {
-          unlockFromHubIfVerified();
-        } else {
-          setAccessGate('denied', 'ไม่สามารถตรวจสอบสิทธิ์ได้', 'กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
-        }
-      }
-    });
-  } catch (err) {
-    state.authResolved = true;
-    clearTimeout(authBootTimer);
-    if (state.hubAdmin || readParentHubAdmin()) {
-      unlockFromHubIfVerified();
-    } else {
-      setAccessGate('denied', 'ไม่สามารถตรวจสอบสิทธิ์ได้', 'กรุณาเปิดผ่านหน้าหลักของระบบด้วยบัญชีผู้ดูแลระบบ');
-    }
-    console.warn('Firebase init error:', err);
-  }
-}
-
-function setAccessGate(mode, title, desc) {
-  const gate = document.getElementById('adminAccessGate');
-  const shell = document.getElementById('appShell');
-  const tEl = document.getElementById('accessGateTitle');
-  const dEl = document.getElementById('accessGateDesc');
-  if (mode === 'granted') {
-    if (gate) gate.classList.add('hidden');
-    if (shell) shell.classList.remove('hidden');
-  } else {
-    if (shell) shell.classList.add('hidden');
-    if (gate) gate.classList.remove('hidden');
-    if (tEl && title) tEl.textContent = title;
-    if (dEl && desc) dEl.textContent = desc;
-  }
-}
-
-function syncAdminUi() {
-  const bar = document.getElementById('adminToolbar');
-  if (bar) bar.classList.toggle('visible', state.isAdmin);
-  if (state.isAdmin) renderAll();
-}
-
-// =========================================================================
-// RENDERING: SUMMARY COUNTS
-// =========================================================================
-
-function syncHeaderAndFilters(packages, routers) {
-  const nonServiceRouters = routers.filter((r) => r.specGroup !== 'Service OnTop');
-  document.getElementById('summaryStats').innerHTML =
-    `<b>${packages.length}</b> แพ็กเกจ · <b>${nonServiceRouters.length}</b> รุ่นเราเตอร์`;
-  document.getElementById('tabCountPkg').textContent = String(packages.length);
-  document.getElementById('tabCountRouter').textContent = String(nonServiceRouters.length);
-}
-
-// =========================================================================
-// RENDERING: VIEW 1 (PACKAGE -> ROUTER)
-// =========================================================================
-
-function renderPkgToRouter(packages, routers) {
-  const routerMap = new Map(routers.map((r) => [r.id, r]));
-  const tokens = normalizeText(state.pkgQuery).split(' ').filter(Boolean);
-
-  const filtered = packages.filter((p) => {
-    if (tokens.length === 0) return true;
-    const linkedNames = [
-      ...splitCsv(p.primaryRouterIdsText),
-      ...splitCsv(p.replacementRouterIdsText)
-    ].map((id) => {
-      const r = routerMap.get(id);
-      return r ? `${r.model} ${r.aliasesText}` : id;
-    }).join(' ');
-
-    const haystack = normalizeText([
-      p.group,
-      p.packageName,
-      p.aliasesText,
-      p.speedLabel,
-      p.routerSpec,
-      p.specCategory,
-      p.remarkForSub,
-      p.replacementText,
-      p.notes,
-      linkedNames
-    ].join(' '));
-
-    return tokens.every((t) => haystack.includes(t));
-  });
-
-  document.getElementById('pkgResultsCount').innerHTML =
-    `แสดง <strong>${filtered.length}</strong> จาก ${packages.length} แพ็กเกจ`;
-
-  const listEl = document.getElementById('pkgList');
-  if (filtered.length === 0) {
-    listEl.innerHTML = `
-      <div class="empty-state">
-        <h3>ไม่พบแพ็กเกจที่ตรงกับคำค้นหา</h3>
-        <p>ลองพิมพ์ชื่อย่อ เช่น <b>Serenade</b>, <b>Power4</b>, <b>Super FAST</b>, <b>Quantum7</b>, <b>FibreLan</b> หรือ <b>2Gbps</b></p>
-      </div>`;
-    return;
-  }
-
-  const renderRouterBtns = (ids, isPrimary) => {
-    if (!ids.length) return '';
-    return `<div class="router-btn-list">` + ids.map((rid) => {
-      const r = routerMap.get(rid);
-      if (!r) return '';
-      return `<button type="button" class="router-jump-btn ${isPrimary ? 'primary-model' : ''}" data-jump-router="${escapeHtml(r.id)}" title="ดูแพ็กเกจทั้งหมดที่ใช้ ${escapeHtml(r.model)} ได้">${escapeHtml(r.model)}</button>`;
-    }).join('') + `</div>`;
-  };
-
-  listEl.innerHTML = `
-    <div class="lookup-table-wrap">
-      <table class="lookup-table">
-        <thead>
-          <tr>
-            <th style="width:35%;">แพ็กเกจ</th>
-            <th style="width:34%;">ต้องใช้เราเตอร์รุ่นไหน (รุ่นหลัก)</th>
-            <th style="width:24%;">รุ่นที่ใช้ทดแทนได้</th>
-            <th style="width:7%;">จำนวน</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filtered.map((p) => {
-            const primaryIds = splitCsv(p.primaryRouterIdsText);
-            const replaceIds = splitCsv(p.replacementRouterIdsText);
-            const aliases = splitLines(p.aliasesText);
-            const isExpanded = state.expandedAliases.has(p.id);
-            const matchedAliases = tokens.length > 0
-              ? aliases.filter((a) => {
-                  const na = normalizeText(a);
-                  return tokens.some((t) => na.includes(t));
-                })
-              : [];
-
-            return `
-              <tr>
-                <td>
-                  <div class="pkg-cell-meta">
-                    <span class="pkg-cell-group">${escapeHtml(p.group)}</span>
-                    <span> · </span>
-                    <span>${escapeHtml(p.speedLabel)}</span>
-                    <span> · </span>
-                    <span>${escapeHtml(p.routerSpec)}</span>
-                  </div>
-                  <div class="pkg-cell-name">${escapeHtml(p.packageName)}</div>
-                  ${matchedAliases.length > 0 && !isExpanded ? `
-                    <div class="pkg-cell-matched-alias">ตรงกับชื่อโปร: ${escapeHtml(matchedAliases[0])}${matchedAliases.length > 1 ? ` (+${matchedAliases.length - 1})` : ''}</div>
-                  ` : ''}
-                  ${p.notes ? `<div class="pkg-cell-note">${escapeHtml(p.notes)}</div>` : ''}
-                  ${aliases.length > 0 ? `
-                    <button type="button" class="pkg-aliases-toggle" data-toggle-alias="${escapeHtml(p.id)}">
-                      ${isExpanded ? '▾ ซ่อนชื่อโปรในกลุ่ม' : `▸ ดูชื่อโปรในกลุ่ม (${aliases.length})`}
-                    </button>
-                    ${isExpanded ? `<ul class="pkg-aliases-list">${aliases.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
-                  ` : ''}
-                  ${state.isAdmin ? `
-                    <div class="row-actions">
-                      <button type="button" class="text-action" data-edit-pkg="${escapeHtml(p.id)}">แก้ไข</button>
-                      ${p._isBaseline && p._isOverridden ? `<button type="button" class="text-action" data-restore-pkg="${escapeHtml(p.id)}">คืนค่าตั้งต้น</button>` : ''}
-                      <button type="button" class="text-action danger" data-delete-pkg="${escapeHtml(p.id)}">ลบ</button>
-                    </div>` : ''}
-                </td>
-                <td>
-                  <div class="router-answer-main">${p.remarkForSub ? escapeHtml(p.remarkForSub) : '<span class="muted-dash">ไม่ระบุ</span>'}</div>
-                  ${renderRouterBtns(primaryIds, true)}
-                  ${p.remarkForSub ? `
-                    <div class="row-actions">
-                      <button type="button" class="text-action" data-copy="${escapeHtml(p.remarkForSub)}" data-copy-label="Remark">คัดลอก Remark</button>
-                    </div>` : ''}
-                </td>
-                <td>
-                  ${p.replacementText
-                    ? `<div class="router-answer-sub" style="color:var(--text-2);margin-top:0;">${escapeHtml(p.replacementText)}</div>${renderRouterBtns(replaceIds, false)}`
-                    : '<span class="muted-dash">ไม่มีรุ่นทดแทน</span>'}
-                </td>
-                <td class="qty-cell">${Number(p.unitCount) || 1} ตัว</td>
-              </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>`;
-}
-
-// =========================================================================
-// RENDERING: VIEW 2 (ROUTER -> PACKAGES)
-// =========================================================================
-
-function getPackagesForRouter(routerId, packages) {
-  const primary = [];
-  const replacement = [];
-  for (const p of packages) {
-    const pIds = splitCsv(p.primaryRouterIdsText);
-    const rIds = splitCsv(p.replacementRouterIdsText);
-    const inP = pIds.includes(routerId);
-    const inR = rIds.includes(routerId);
-    if (inP) primary.push(p);
-    if (inR && !inP) replacement.push(p);
-  }
-  return { primary, replacement };
-}
-
-function renderRouterToPkg(packages, routers) {
-  const selectableRouters = routers.filter((r) => r.specGroup !== 'Service OnTop');
-  const tokens = normalizeText(state.routerQuery).split(' ').filter(Boolean);
-
-  const filteredRouters = selectableRouters.filter((r) => {
-    if (tokens.length === 0) return true;
-    const hay = normalizeText([r.model, r.brand, r.specGroup, r.specDetail, r.aliasesText, r.features, r.oltNote].join(' '));
-    return tokens.every((t) => hay.includes(t));
-  });
-
-  document.getElementById('routerRailCount').innerHTML =
-    `พบ <strong>${filteredRouters.length}</strong> จาก ${selectableRouters.length} รุ่น`;
-  document.getElementById('routerRailTotal').textContent = `${filteredRouters.length} รุ่น`;
-
-  if (!filteredRouters.some((r) => r.id === state.selectedRouterId) && filteredRouters.length > 0) {
-    state.selectedRouterId = filteredRouters[0].id;
-  }
-
-  const railEl = document.getElementById('routerRailList');
-  if (filteredRouters.length === 0) {
-    railEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">ไม่พบรุ่นเราเตอร์</div>';
-    document.getElementById('routerDetailPanel').innerHTML = `
-      <div class="router-detail-surface">
-        <div class="empty-state">
-          <h3>ไม่พบรุ่นเราเตอร์ที่ค้นหา</h3>
-          <p>ลองพิมพ์ชื่อรุ่น เช่น <b>T640A</b>, <b>HPS11-2G</b>, <b>HG8145X6N</b>, <b>F6107A</b> หรือ <b>HG8145B7N</b></p>
-        </div>
-      </div>`;
-    return;
-  }
-
-  railEl.innerHTML = filteredRouters.map((r) => {
-    const compat = getPackagesForRouter(r.id, packages);
-    const totalUnique = compat.primary.length + compat.replacement.length;
-    const active = r.id === state.selectedRouterId;
-    return `
-      <button type="button" class="router-rail-item ${active ? 'active' : ''}" data-select-router="${escapeHtml(r.id)}">
-        <div style="min-width:0;">
-          <span class="router-rail-model">${escapeHtml(r.model)}</span>
-          <span class="router-rail-meta">${escapeHtml(r.specGroup)}${r.brand ? ' · ' + escapeHtml(r.brand) : ''}</span>
-        </div>
-        <span class="router-rail-count">${totalUnique} แพ็ก</span>
-      </button>`;
-  }).join('');
-
-  const selected = filteredRouters.find((r) => r.id === state.selectedRouterId) || filteredRouters[0];
-  const { primary, replacement } = getPackagesForRouter(selected.id, packages);
-  const totalCompat = primary.length + replacement.length;
-
-  const renderCompatRows = (items, roleLabel) => {
-    if (!items.length) return '';
-    return `
-      <div class="compat-group-head ${roleLabel === 'primary' ? 'is-primary' : 'is-replace'}">
-        <span>${roleLabel === 'primary' ? 'ใช้เป็นรุ่นหลัก' : 'ใช้เป็นรุ่นทดแทนได้'}</span>
-        <span>${items.length} แพ็กเกจ</span>
-      </div>
-      <div class="lookup-table-wrap">
-        <table class="lookup-table">
-          <thead>
-            <tr>
-              <th>แพ็กเกจที่ใช้ได้</th>
-              <th style="width:150px;">ความเร็ว</th>
-              <th style="width:80px;">จำนวน</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${items.map((p) => {
-              const aliasList = splitLines(p.aliasesText);
-              return `
-                <tr>
-                  <td>
-                    <div class="pkg-cell-meta"><span class="pkg-cell-group">${escapeHtml(p.group)}</span></div>
-                    <button type="button" class="pkg-link-btn" data-jump-pkg="${escapeHtml(p.packageName)}" title="เปิดดูรายละเอียดแพ็กเกจนี้">${escapeHtml(p.packageName)}</button>
-                    ${aliasList.length ? `<div class="router-answer-sub">${aliasList.slice(0, 3).map(escapeHtml).join(' · ')}${aliasList.length > 3 ? ` (+${aliasList.length - 3} โปร)` : ''}</div>` : ''}
-                  </td>
-                  <td style="white-space:nowrap;color:var(--text-2);">${escapeHtml(p.speedLabel)}</td>
-                  <td class="qty-cell">${Number(p.unitCount) || 1} ตัว</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>`;
-  };
-
-  document.getElementById('routerDetailPanel').innerHTML = `
-    <div class="router-detail-surface">
-      <div class="router-detail-head">
-        <div class="router-detail-top">
-          <div>
-            <div class="router-detail-meta">${escapeHtml(selected.specGroup)}${selected.brand ? ' · ' + escapeHtml(selected.brand) : ''}${selected.specDetail ? ' · ' + escapeHtml(selected.specDetail) : ''}</div>
-            <h2 class="router-detail-title">${escapeHtml(selected.model)}</h2>
-            <p class="router-detail-summary">
-              ใช้ได้ทั้งหมด <strong>${totalCompat}</strong> แพ็กเกจ
-              <span> · </span>
-              <span class="count-primary">รุ่นหลัก ${primary.length}</span>
-              <span> · </span>
-              <span class="count-replace">รุ่นทดแทน ${replacement.length}</span>
-            </p>
-          </div>
-          ${state.isAdmin ? `
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" data-edit-router="${escapeHtml(selected.id)}">แก้ไข</button>
-              ${selected._isBaseline && selected._isOverridden ? `<button type="button" class="btn btn-sm" data-restore-router="${escapeHtml(selected.id)}">คืนค่าตั้งต้น</button>` : ''}
-              <button type="button" class="btn btn-sm btn-danger" data-delete-router="${escapeHtml(selected.id)}">ลบ</button>
-            </div>` : ''}
-        </div>
-        ${selected.oltNote ? `<div class="router-olt-note">หมายเหตุ: ${escapeHtml(selected.oltNote)}</div>` : ''}
-      </div>
-
-      ${totalCompat === 0
-        ? `<div class="empty-state"><h3>ยังไม่มีแพ็กเกจที่ผูกกับเราเตอร์รุ่นนี้</h3><p>แอดมินสามารถกดแก้ไขแพ็กเกจเพื่อเพิ่มรุ่นนี้เข้าไปได้</p></div>`
-        : `${renderCompatRows(primary, 'primary')}${renderCompatRows(replacement, 'replace')}`}
-    </div>`;
-}
-
-// =========================================================================
-// MAIN RENDER DISPATCHER
-// =========================================================================
-
-function renderAll() {
-  const routers = getMergedRouters();
-  const packages = getMergedPackages();
-  syncHeaderAndFilters(packages, routers);
-
-  document.getElementById('viewPkgToRouter').classList.toggle('hidden', state.view !== 'pkg-to-router');
-  document.getElementById('viewRouterToPkg').classList.toggle('hidden', state.view !== 'router-to-pkg');
-
-  document.querySelectorAll('.mode-tab').forEach((btn) => {
-    const on = btn.dataset.view === state.view;
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-
-  if (state.view === 'pkg-to-router') renderPkgToRouter(packages, routers);
-  else renderRouterToPkg(packages, routers);
-}
-
-// =========================================================================
-// ADMIN CRUD MODALS & FIRESTORE WRITES
-// =========================================================================
-
-function openModal(id) {
-  document.getElementById(id)?.classList.add('open');
-}
-
-function closeModal(id) {
-  document.getElementById(id)?.classList.remove('open');
-}
-
-function populateRouterCheckboxes(containerId, selectedIds) {
-  const routers = getMergedRouters().filter((r) => r.specGroup !== 'Service OnTop');
-  const set = new Set(selectedIds);
-  document.getElementById(containerId).innerHTML = routers.map((r) => `
-    <label class="router-pick-opt">
-      <input type="checkbox" value="${escapeHtml(r.id)}" ${set.has(r.id) ? 'checked' : ''}>
-      <span>${escapeHtml(r.model)}</span>
-    </label>
-  `).join('');
-}
-
-function openPackageModal(pkgId) {
-  if (!state.isAdmin) return;
-  const pkgs = getMergedPackages();
-  const pkg = pkgId ? pkgs.find((p) => p.id === pkgId) : null;
-
-  document.getElementById('pkgModalTitle').textContent = pkg ? 'แก้ไขข้อมูลแพ็กเกจ' : 'เพิ่มแพ็กเกจใหม่';
-  document.getElementById('pfId').value = pkg ? pkg.id : '';
-  document.getElementById('pfGroup').value = pkg ? pkg.group : '';
-  document.getElementById('pfSpeedTier').value = pkg ? pkg.speedTier : '>500';
-  document.getElementById('pfPackageName').value = pkg ? pkg.packageName : '';
-  document.getElementById('pfSpecCategory').value = pkg ? pkg.specCategory : 'AX3000';
-  document.getElementById('pfUnitCount').value = pkg ? (pkg.unitCount || 1) : 1;
-  document.getElementById('pfRouterSpec').value = pkg ? pkg.routerSpec : '';
-  document.getElementById('pfRemarkForSub').value = pkg ? pkg.remarkForSub : '';
-  document.getElementById('pfReplacementText').value = pkg ? pkg.replacementText : '';
-  document.getElementById('pfAliases').value = pkg ? pkg.aliasesText : '';
-  document.getElementById('pfNotes').value = pkg ? pkg.notes : '';
-  document.getElementById('pfIsUpdated').checked = Boolean(pkg && pkg.isUpdated);
-
-  populateRouterCheckboxes('pfPrimaryRouters', pkg ? splitCsv(pkg.primaryRouterIdsText) : []);
-  populateRouterCheckboxes('pfReplaceRouters', pkg ? splitCsv(pkg.replacementRouterIdsText) : []);
-  openModal('pkgModal');
-}
-
-function openRouterModal(routerId) {
-  if (!state.isAdmin) return;
-  const routers = getMergedRouters();
-  const r = routerId ? routers.find((x) => x.id === routerId) : null;
-
-  document.getElementById('routerModalTitle').textContent = r ? 'แก้ไขข้อมูลรุ่น Router' : 'เพิ่มรุ่น Router ใหม่';
-  document.getElementById('rfId').value = r ? r.id : '';
-  document.getElementById('rfModel').value = r ? r.model : '';
-  document.getElementById('rfBrand').value = r ? r.brand : '';
-  document.getElementById('rfSpecGroup').value = r ? r.specGroup : 'AX3000';
-  document.getElementById('rfSpecDetail').value = r ? r.specDetail : '';
-  document.getElementById('rfAliases').value = r ? r.aliasesText : '';
-  document.getElementById('rfFeatures').value = r ? r.features : '';
-  document.getElementById('rfOltNote').value = r ? r.oltNote : '';
-  document.getElementById('rfImageUrl').value = r ? r.imageUrl : '';
-  openModal('routerModal');
-}
-
-document.getElementById('pkgForm').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  if (!state.isAdmin || !state.db || !state.user) {
-    showToast('เฉพาะแอดมินที่เข้าสู่ระบบแล้วเท่านั้นที่บันทึกได้');
-    return;
-  }
-
-  const existingId = document.getElementById('pfId').value.trim();
-  const packageName = document.getElementById('pfPackageName').value.trim();
-  const group = document.getElementById('pfGroup').value.trim();
-  const speedTier = document.getElementById('pfSpeedTier').value;
-  const specCategory = document.getElementById('pfSpecCategory').value;
-  const routerSpec = document.getElementById('pfRouterSpec').value.trim();
-  const unitCount = Math.min(10, Math.max(1, parseInt(document.getElementById('pfUnitCount').value, 10) || 1));
-
-  if (!packageName || !group || !routerSpec) {
-    showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบ');
-    return;
-  }
-
-  const primaryIds = Array.from(document.querySelectorAll('#pfPrimaryRouters input:checked')).map((el) => el.value);
-  const replaceIds = Array.from(document.querySelectorAll('#pfReplaceRouters input:checked')).map((el) => el.value);
-  const id = existingId || makeDocId('pkg', packageName);
-
-  const payload = {
-    id,
-    group: group.slice(0, 80),
-    packageName: packageName.slice(0, 240),
-    aliasesText: document.getElementById('pfAliases').value.trim().slice(0, 1500),
-    speedTier,
-    speedLabel: SPEED_LABEL_MAP[speedTier] || 'ทุกความเร็ว',
-    routerSpec: routerSpec.slice(0, 120),
-    specCategory,
-    unitCount,
-    primaryRouterIdsText: primaryIds.join(',').slice(0, 500),
-    replacementRouterIdsText: replaceIds.join(',').slice(0, 500),
-    remarkForSub: document.getElementById('pfRemarkForSub').value.trim().slice(0, 600),
-    replacementText: document.getElementById('pfReplacementText').value.trim().slice(0, 600),
-    notes: document.getElementById('pfNotes').value.trim().slice(0, 600),
-    isUpdated: document.getElementById('pfIsUpdated').checked,
-    deleted: false,
-    updatedBy: state.user.uid,
-    updatedAt: serverTimestamp()
-  };
-
-  const btn = document.getElementById('pfSubmitBtn');
-  btn.disabled = true;
-  try {
-    await setDoc(doc(state.db, 'equipmentPackages', id), payload);
-    closeModal('pkgModal');
-    showToast('บันทึกข้อมูลแพ็กเกจและซิงก์เรียบร้อย');
-  } catch (err) {
-    handleFirestoreError(err, 'write', `equipmentPackages/${id}`);
-    showToast('บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์แอดมิน');
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-document.getElementById('routerForm').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  if (!state.isAdmin || !state.db || !state.user) {
-    showToast('เฉพาะแอดมินที่เข้าสู่ระบบแล้วเท่านั้นที่บันทึกได้');
-    return;
-  }
-
-  const existingId = document.getElementById('rfId').value.trim();
-  const model = document.getElementById('rfModel').value.trim();
-  const specGroup = document.getElementById('rfSpecGroup').value;
-  if (!model) {
-    showToast('กรุณากรอกชื่อรุ่นอุปกรณ์');
-    return;
-  }
-
-  const id = existingId || makeDocId('rtr', model);
-  const payload = {
-    id,
-    model: model.slice(0, 120),
-    brand: document.getElementById('rfBrand').value.trim().slice(0, 60),
-    specGroup,
-    specDetail: document.getElementById('rfSpecDetail').value.trim().slice(0, 160),
-    aliasesText: document.getElementById('rfAliases').value.trim().slice(0, 400),
-    features: document.getElementById('rfFeatures').value.trim().slice(0, 300),
-    oltNote: document.getElementById('rfOltNote').value.trim().slice(0, 400),
-    imageUrl: document.getElementById('rfImageUrl').value.trim().slice(0, 500),
-    deleted: false,
-    updatedBy: state.user.uid,
-    updatedAt: serverTimestamp()
-  };
-
-  const btn = document.getElementById('rfSubmitBtn');
-  btn.disabled = true;
-  try {
-    await setDoc(doc(state.db, 'equipmentRouters', id), payload);
-    closeModal('routerModal');
-    showToast('บันทึกรุ่น Router และซิงก์เรียบร้อย');
-  } catch (err) {
-    handleFirestoreError(err, 'write', `equipmentRouters/${id}`);
-    showToast('บันทึกไม่สำเร็จ กรุณาตรวจสอบสิทธิ์แอดมิน');
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-async function deletePackage(pkgId) {
-  if (!state.isAdmin || !state.db || !state.user) return;
-  const pkgs = getMergedPackages();
-  const pkg = pkgs.find((p) => p.id === pkgId);
-  if (!pkg) return;
-
-  try {
-    if (pkg._isBaseline) {
-      await setDoc(doc(state.db, 'equipmentPackages', pkgId), {
-        id: pkgId,
-        group: pkg.group.slice(0, 80),
-        packageName: pkg.packageName.slice(0, 240),
-        aliasesText: (pkg.aliasesText || '').slice(0, 1500),
-        speedTier: pkg.speedTier || 'all',
-        speedLabel: pkg.speedLabel || 'ทุกความเร็ว',
-        routerSpec: pkg.routerSpec.slice(0, 120),
-        specCategory: pkg.specCategory || 'AX3000',
-        unitCount: Math.min(10, Math.max(1, Number(pkg.unitCount) || 1)),
-        primaryRouterIdsText: (pkg.primaryRouterIdsText || '').slice(0, 500),
-        replacementRouterIdsText: (pkg.replacementRouterIdsText || '').slice(0, 500),
-        remarkForSub: (pkg.remarkForSub || '').slice(0, 600),
-        replacementText: (pkg.replacementText || '').slice(0, 600),
-        notes: (pkg.notes || '').slice(0, 600),
-        isUpdated: Boolean(pkg.isUpdated),
-        deleted: true,
-        updatedBy: state.user.uid,
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await deleteDoc(doc(state.db, 'equipmentPackages', pkgId));
-    }
-    showToast('ลบรายการแพ็กเกจเรียบร้อย');
-  } catch (err) {
-    handleFirestoreError(err, 'delete', `equipmentPackages/${pkgId}`);
-    showToast('ลบข้อมูลไม่สำเร็จ');
-  }
-}
-
-async function restoreBaseline(colName, id) {
-  if (!state.isAdmin || !state.db) return;
-  try {
-    await deleteDoc(doc(state.db, colName, id));
-    showToast('คืนค่าตั้งต้นเรียบร้อย');
-  } catch (err) {
-    handleFirestoreError(err, 'delete', `${colName}/${id}`);
-    showToast('คืนค่าตั้งต้นไม่สำเร็จ');
-  }
-}
-
-async function deleteRouter(routerId) {
-  if (!state.isAdmin || !state.db || !state.user) return;
-  const routers = getMergedRouters();
-  const r = routers.find((x) => x.id === routerId);
-  if (!r) return;
-
-  try {
-    if (r._isBaseline) {
-      await setDoc(doc(state.db, 'equipmentRouters', routerId), {
-        id: routerId,
-        model: r.model.slice(0, 120),
-        brand: (r.brand || '').slice(0, 60),
-        specGroup: r.specGroup || 'AX3000',
-        specDetail: (r.specDetail || '').slice(0, 160),
-        aliasesText: (r.aliasesText || '').slice(0, 400),
-        features: (r.features || '').slice(0, 300),
-        oltNote: (r.oltNote || '').slice(0, 400),
-        imageUrl: (r.imageUrl || '').slice(0, 500),
-        deleted: true,
-        updatedBy: state.user.uid,
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await deleteDoc(doc(state.db, 'equipmentRouters', routerId));
-    }
-    showToast('ลบรุ่น Router เรียบร้อย');
-  } catch (err) {
-    handleFirestoreError(err, 'delete', `equipmentRouters/${routerId}`);
-    showToast('ลบรุ่น Router ไม่สำเร็จ');
-  }
-}
-
-// =========================================================================
-// EVENT LISTENERS
-// =========================================================================
-
-// Mode Tabs
-document.querySelectorAll('.mode-tab').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    state.view = btn.dataset.view;
-    renderAll();
-    if (state.view === 'pkg-to-router') pkgSearchInput.focus();
-    else routerSearchInput.focus();
-  });
-});
-
-// Package search
-const pkgSearchInput = document.getElementById('pkgSearchInput');
-const pkgSearchClear = document.getElementById('pkgSearchClear');
-pkgSearchInput.addEventListener('input', () => {
-  state.pkgQuery = pkgSearchInput.value;
-  pkgSearchClear.classList.toggle('show', Boolean(state.pkgQuery));
-  renderAll();
-});
-pkgSearchClear.addEventListener('click', () => {
-  pkgSearchInput.value = '';
-  state.pkgQuery = '';
-  pkgSearchClear.classList.remove('show');
-  pkgSearchInput.focus();
-  renderAll();
-});
-
-// Router search
-const routerSearchInput = document.getElementById('routerSearchInput');
-const routerSearchClear = document.getElementById('routerSearchClear');
-routerSearchInput.addEventListener('input', () => {
-  state.routerQuery = routerSearchInput.value;
-  routerSearchClear.classList.toggle('show', Boolean(state.routerQuery));
-  renderAll();
-});
-routerSearchClear.addEventListener('click', () => {
-  routerSearchInput.value = '';
-  state.routerQuery = '';
-  routerSearchClear.classList.remove('show');
-  routerSearchInput.focus();
-  renderAll();
-});
-
-// Admin Toolbar
-document.getElementById('btnAddPackage').addEventListener('click', () => openPackageModal(null));
-document.getElementById('btnAddRouter').addEventListener('click', () => openRouterModal(null));
-
-// Delegated click handler for copy, jump, expand, admin actions
-document.addEventListener('click', (e) => {
-  const copyBtn = e.target.closest('[data-copy]');
-  if (copyBtn) {
-    copyToClipboard(copyBtn.dataset.copy, copyBtn.dataset.copyLabel || '');
-    return;
-  }
-
-  const jumpBtn = e.target.closest('[data-jump-router]');
-  if (jumpBtn) {
-    state.selectedRouterId = jumpBtn.dataset.jumpRouter;
-    state.routerQuery = '';
-    routerSearchInput.value = '';
-    routerSearchClear.classList.remove('show');
-    state.view = 'router-to-pkg';
-    renderAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return;
-  }
-
-  const jumpPkgBtn = e.target.closest('[data-jump-pkg]');
-  if (jumpPkgBtn) {
-    state.pkgQuery = jumpPkgBtn.dataset.jumpPkg;
-    pkgSearchInput.value = state.pkgQuery;
-    pkgSearchClear.classList.add('show');
-    state.view = 'pkg-to-router';
-    renderAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return;
-  }
-
-  const selectRtr = e.target.closest('[data-select-router]');
-  if (selectRtr) {
-    state.selectedRouterId = selectRtr.dataset.selectRouter;
-    renderAll();
-    return;
-  }
-
-  const toggleAlias = e.target.closest('[data-toggle-alias]');
-  if (toggleAlias) {
-    const id = toggleAlias.dataset.toggleAlias;
-    if (state.expandedAliases.has(id)) state.expandedAliases.delete(id);
-    else state.expandedAliases.add(id);
-    renderAll();
-    return;
-  }
-
-  const closeBtn = e.target.closest('[data-close-modal]');
-  if (closeBtn) {
-    closeModal(closeBtn.dataset.closeModal);
-    return;
-  }
-
-  if (e.target.classList.contains('modal-backdrop')) {
-    e.target.classList.remove('open');
-    return;
-  }
-
-  const editPkgBtn = e.target.closest('[data-edit-pkg]');
-  if (editPkgBtn) { openPackageModal(editPkgBtn.dataset.editPkg); return; }
-
-  const delPkgBtn = e.target.closest('[data-delete-pkg]');
-  if (delPkgBtn) { deletePackage(delPkgBtn.dataset.deletePkg); return; }
-
-  const resPkgBtn = e.target.closest('[data-restore-pkg]');
-  if (resPkgBtn) { restoreBaseline('equipmentPackages', resPkgBtn.dataset.restorePkg); return; }
-
-  const editRtrBtn = e.target.closest('[data-edit-router]');
-  if (editRtrBtn) { openRouterModal(editRtrBtn.dataset.editRouter); return; }
-
-  const delRtrBtn = e.target.closest('[data-delete-router]');
-  if (delRtrBtn) { deleteRouter(delRtrBtn.dataset.deleteRouter); return; }
-
-  const resRtrBtn = e.target.closest('[data-restore-router]');
-  if (resRtrBtn) { restoreBaseline('equipmentRouters', resRtrBtn.dataset.restoreRouter); return; }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
-  }
-});
-
-// Verify admin identity before rendering the app
-initFirebase();
-</script>
+<script type="module" src="./app.js?v=16"></script>
 </body>
 </html>

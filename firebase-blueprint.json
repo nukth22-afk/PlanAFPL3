@@ -330,6 +330,124 @@
         }
       },
       "required": ["id", "group", "packageName", "aliasesText", "speedTier", "speedLabel", "routerSpec", "specCategory", "unitCount", "primaryRouterIdsText", "replacementRouterIdsText", "remarkForSub", "replacementText", "notes", "isUpdated", "deleted", "updatedBy", "updatedAt"]
+    },
+    "EqIntelPackage": {
+      "title": "EqIntelPackage",
+      "description": "Normalized Package Master record for Router & Package Intelligence System",
+      "type": "object",
+      "properties": {
+        "package_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "package_name_original": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "package_name_search": { "type": "string", "maxLength": 420 },
+        "package_group": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "download_speed": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "upload_speed": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "monthly_price": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "contract_months": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "promotion_details": { "type": "string", "maxLength": 600 },
+        "bundled_devices": { "type": "string", "maxLength": 500 },
+        "ais_playbox": { "type": "string", "maxLength": 200 },
+        "mobile_sim_details": { "type": "string", "maxLength": 300 },
+        "entertainment_details": { "type": "string", "maxLength": 400 },
+        "package_status": { "type": "string", "enum": ["Active", "Legacy", "Purge", "Pending Verification"] },
+        "is_byod": { "type": "boolean" },
+        "source": { "type": "string", "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "deleted": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["package_id", "package_name_original", "package_name_search", "package_group", "download_speed", "upload_speed", "monthly_price", "contract_months", "promotion_details", "bundled_devices", "ais_playbox", "mobile_sim_details", "entertainment_details", "package_status", "is_byod", "source", "notes", "deleted", "updatedBy", "created_at", "updated_at"]
+    },
+    "EqIntelRouter": {
+      "title": "EqIntelRouter",
+      "description": "Normalized Router Master record for Router & Package Intelligence System",
+      "type": "object",
+      "properties": {
+        "router_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model_original": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "normalized_model_name": { "type": "string", "maxLength": 160 },
+        "model_aliases": { "type": "string", "maxLength": 500 },
+        "hardware_revision": { "type": "string", "maxLength": 120 },
+        "wifi_generation": { "type": "string", "maxLength": 60 },
+        "wifi_standard": { "type": "string", "maxLength": 60 },
+        "wifi_class": { "type": "string", "maxLength": 60 },
+        "equipment_category": { "type": "string", "enum": ["Wi-Fi Router", "MESH Router", "ONU", "SFU", "FTTR Main", "FTTR Sub"] },
+        "mesh_stream": { "type": "string", "maxLength": 40 },
+        "voip_support": { "type": "string", "enum": ["Yes", "No", "Unverified"] },
+        "eai_support": { "type": "string", "enum": ["Yes", "No", "Unverified"] },
+        "onu_sfu_type": { "type": "string", "maxLength": 100 },
+        "wan_port_speed": { "type": "string", "maxLength": 80 },
+        "lan_port_speed": { "type": "string", "maxLength": 80 },
+        "frequency_band": { "type": "string", "maxLength": 120 },
+        "wifi_speed": { "type": "string", "maxLength": 120 },
+        "ethernet_ports": { "type": "string", "maxLength": 200 },
+        "usb_ports": { "type": "string", "maxLength": 120 },
+        "router_type": { "type": "string", "maxLength": 100 },
+        "mesh_support": { "type": "string", "enum": ["Yes", "No", "Unverified"] },
+        "fttr_support": { "type": "string", "enum": ["Yes", "No", "Unverified"] },
+        "specification_status": { "type": "string", "enum": ["Verified", "Family Verified", "Pending Verification", "Incomplete", "Not Applicable"] },
+        "specification_source": { "type": "string", "maxLength": 240 },
+        "specification_notes": { "type": "string", "maxLength": 800 },
+        "general_compatibility": { "type": "string", "enum": ["", "LTE_1000", "GT_1000", "CONDO_LOW_SPEED", "NONE"] },
+        "deleted": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["router_id", "brand", "model_original", "model_aliases", "hardware_revision", "wifi_generation", "wifi_standard", "wifi_class", "frequency_band", "wifi_speed", "ethernet_ports", "usb_ports", "router_type", "mesh_support", "fttr_support", "specification_status", "specification_source", "specification_notes", "deleted", "updatedBy", "created_at", "updated_at"]
+    },
+    "EqIntelMapping": {
+      "title": "EqIntelMapping",
+      "description": "Many-to-Many Package to Router Mapping record with verification status, mapping type, evidence source, dates, and optional class-only override",
+      "type": "object",
+      "properties": {
+        "mapping_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "package_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "router_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mapping_type": { "type": "string", "enum": ["Bundled Router", "Compatible Router", "BYOD", "Optional Router", "FTTR Main Router", "FTTR Sub Router"] },
+        "mapping_status": { "type": "string", "enum": ["Confirmed", "Family Level", "Unverified", "Conflict", "Not Applicable", "BYOD"] },
+        "mapping_scope": { "type": "string", "enum": ["Exact Model", "Exact Class", "Hardware Revision", "Model Family", "Package Group", "Provider Lot"] },
+        "role": { "type": "string", "enum": ["Primary", "Replacement", "Reference"] },
+        "unit_count": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "mapping_notes": { "type": "string", "maxLength": 600 },
+        "source": { "type": "string", "maxLength": 240 },
+        "source_url": { "type": "string", "maxLength": 500 },
+        "evidence_description": { "type": "string", "maxLength": 600 },
+        "effective_date": { "type": "string", "maxLength": 40 },
+        "expiry_date": { "type": "string", "maxLength": 40 },
+        "service_area": { "type": "string", "maxLength": 160 },
+        "hardware_revision": { "type": "string", "maxLength": 120 },
+        "last_verified_date": { "type": "string", "maxLength": 40 },
+        "wifi_generation_override": { "type": "string", "maxLength": 60 },
+        "wifi_class_override": { "type": "string", "maxLength": 60 },
+        "mapping_priority": { "type": "string", "enum": ["EXCLUSIVE", "EXACT", "SPECIAL", "FAMILY", "GENERAL"] },
+        "is_exclusive": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mapping_id", "package_id", "router_id", "mapping_status", "mapping_scope", "role", "unit_count", "mapping_notes", "source", "deleted", "updatedBy", "created_at", "updated_at"]
+    },
+    "EqIntelWifiStandard": {
+      "title": "EqIntelWifiStandard",
+      "description": "Extensible Wi-Fi Standard and Class Master record",
+      "type": "object",
+      "properties": {
+        "wifi_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "wifi_generation": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "wifi_standard": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "wifi_class": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "frequency_band": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "deleted": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wifi_id", "wifi_generation", "wifi_standard", "wifi_class", "frequency_band", "description", "deleted", "updatedBy", "updated_at"]
     }
   },
   "firestore": {
@@ -351,11 +469,27 @@
     },
     "/equipmentRouters/{routerId}": {
       "schema": { "$ref": "#/entities/EquipmentRouter" },
-      "description": "Router and ONU model catalog overrides/additions (admin/creator only)"
+      "description": "Legacy Router and ONU model catalog overrides/additions (admin/creator only)"
     },
     "/equipmentPackages/{pkgId}": {
       "schema": { "$ref": "#/entities/EquipmentPackage" },
-      "description": "Package-to-Router compatibility rules overrides/additions (admin/creator only)"
+      "description": "Legacy Package-to-Router compatibility rules overrides/additions (admin/creator only)"
+    },
+    "/eqIntelPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/EqIntelPackage" },
+      "description": "Normalized Package Master overrides/additions (admin/creator only)"
+    },
+    "/eqIntelRouters/{routerId}": {
+      "schema": { "$ref": "#/entities/EqIntelRouter" },
+      "description": "Normalized Router Master overrides/additions (admin/creator only)"
+    },
+    "/eqIntelMappings/{mappingId}": {
+      "schema": { "$ref": "#/entities/EqIntelMapping" },
+      "description": "Normalized Package-Router Many-to-Many mappings (admin/creator only)"
+    },
+    "/eqIntelWifiStandards/{wifiId}": {
+      "schema": { "$ref": "#/entities/EqIntelWifiStandard" },
+      "description": "Extensible Wi-Fi Standard Master overrides/additions (admin/creator only)"
     }
   }
 }

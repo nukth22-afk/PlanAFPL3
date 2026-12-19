@@ -166,7 +166,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Validation blueprint: EquipmentRouter
+    // Validation blueprint: EquipmentRouter (Legacy)
     function isValidEquipmentRouter(data, routerId) {
       return data.keys().hasAll(['id', 'model', 'brand', 'specGroup', 'specDetail', 'aliasesText', 'features', 'oltNote', 'imageUrl', 'deleted', 'updatedBy', 'updatedAt'])
         && data.keys().hasOnly(['id', 'model', 'brand', 'specGroup', 'specDetail', 'aliasesText', 'features', 'oltNote', 'imageUrl', 'deleted', 'updatedBy', 'updatedAt'])
@@ -187,7 +187,7 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    // Validation blueprint: EquipmentPackage
+    // Validation blueprint: EquipmentPackage (Legacy)
     function isValidEquipmentPackage(data, pkgId) {
       return data.keys().hasAll(['id', 'group', 'packageName', 'aliasesText', 'speedTier', 'speedLabel', 'routerSpec', 'specCategory', 'unitCount', 'primaryRouterIdsText', 'replacementRouterIdsText', 'remarkForSub', 'replacementText', 'notes', 'isUpdated', 'deleted', 'updatedBy', 'updatedAt'])
         && data.keys().hasOnly(['id', 'group', 'packageName', 'aliasesText', 'speedTier', 'speedLabel', 'routerSpec', 'specCategory', 'unitCount', 'primaryRouterIdsText', 'replacementRouterIdsText', 'remarkForSub', 'replacementText', 'notes', 'isUpdated', 'deleted', 'updatedBy', 'updatedAt'])
@@ -214,22 +214,180 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    // /equipmentRouters/{routerId} - Router & ONU catalog (admin/creator only)
+    // Validation blueprint: EqIntelPackage (Normalized Package Master)
+    function isValidEqIntelPackage(data, packageId) {
+      return data.keys().hasAll(['package_id', 'package_name_original', 'package_name_search', 'package_group', 'download_speed', 'upload_speed', 'monthly_price', 'contract_months', 'promotion_details', 'bundled_devices', 'ais_playbox', 'mobile_sim_details', 'entertainment_details', 'package_status', 'is_byod', 'source', 'notes', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['package_id', 'package_name_original', 'package_name_search', 'package_group', 'download_speed', 'upload_speed', 'monthly_price', 'contract_months', 'promotion_details', 'bundled_devices', 'ais_playbox', 'mobile_sim_details', 'entertainment_details', 'package_status', 'is_byod', 'source', 'notes', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && isValidId(data.package_id)
+        && data.package_id == packageId
+        && data.package_name_original is string && data.package_name_original.size() >= 1 && data.package_name_original.size() <= 360
+        && data.package_name_search is string && data.package_name_search.size() <= 420
+        && data.package_group is string && data.package_group.size() >= 1 && data.package_group.size() <= 100
+        && data.download_speed is int && data.download_speed >= 0 && data.download_speed <= 100000
+        && data.upload_speed is int && data.upload_speed >= 0 && data.upload_speed <= 100000
+        && data.monthly_price is int && data.monthly_price >= 0 && data.monthly_price <= 1000000
+        && data.contract_months is int && data.contract_months >= 0 && data.contract_months <= 120
+        && data.promotion_details is string && data.promotion_details.size() <= 600
+        && data.bundled_devices is string && data.bundled_devices.size() <= 500
+        && data.ais_playbox is string && data.ais_playbox.size() <= 200
+        && data.mobile_sim_details is string && data.mobile_sim_details.size() <= 300
+        && data.entertainment_details is string && data.entertainment_details.size() <= 400
+        && data.package_status is string && data.package_status in ['Active', 'Legacy', 'Purge', 'Pending Verification']
+        && data.is_byod is bool
+        && data.source is string && data.source.size() <= 240
+        && data.notes is string && data.notes.size() <= 800
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.created_at is timestamp
+        && data.updated_at is timestamp
+        && data.updated_at == request.time;
+    }
+
+    // Validation blueprint: EqIntelRouter (Normalized Router Master)
+    function isValidEqIntelRouter(data, routerId) {
+      return data.keys().hasAll(['router_id', 'brand', 'model_original', 'model_aliases', 'hardware_revision', 'wifi_generation', 'wifi_standard', 'wifi_class', 'frequency_band', 'wifi_speed', 'ethernet_ports', 'usb_ports', 'router_type', 'mesh_support', 'fttr_support', 'specification_status', 'specification_source', 'specification_notes', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['router_id', 'brand', 'model_original', 'normalized_model_name', 'model_aliases', 'hardware_revision', 'wifi_generation', 'wifi_standard', 'wifi_class', 'equipment_category', 'mesh_stream', 'voip_support', 'eai_support', 'onu_sfu_type', 'wan_port_speed', 'lan_port_speed', 'frequency_band', 'wifi_speed', 'ethernet_ports', 'usb_ports', 'router_type', 'mesh_support', 'fttr_support', 'specification_status', 'specification_source', 'specification_notes', 'general_compatibility', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && isValidId(data.router_id)
+        && data.router_id == routerId
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
+        && data.model_original is string && data.model_original.size() >= 1 && data.model_original.size() <= 160
+        && (!('normalized_model_name' in data) || (data.normalized_model_name is string && data.normalized_model_name.size() <= 160))
+        && data.model_aliases is string && data.model_aliases.size() <= 500
+        && data.hardware_revision is string && data.hardware_revision.size() <= 120
+        && data.wifi_generation is string && data.wifi_generation.size() <= 60
+        && data.wifi_standard is string && data.wifi_standard.size() <= 60
+        && data.wifi_class is string && data.wifi_class.size() <= 60
+        && (!('equipment_category' in data) || (data.equipment_category is string && data.equipment_category in ['Wi-Fi Router', 'MESH Router', 'ONU', 'SFU', 'FTTR Main', 'FTTR Sub']))
+        && (!('mesh_stream' in data) || (data.mesh_stream is string && data.mesh_stream.size() <= 40))
+        && (!('voip_support' in data) || (data.voip_support is string && data.voip_support in ['Yes', 'No', 'Unverified']))
+        && (!('eai_support' in data) || (data.eai_support is string && data.eai_support in ['Yes', 'No', 'Unverified']))
+        && (!('onu_sfu_type' in data) || (data.onu_sfu_type is string && data.onu_sfu_type.size() <= 100))
+        && (!('wan_port_speed' in data) || (data.wan_port_speed is string && data.wan_port_speed.size() <= 80))
+        && (!('lan_port_speed' in data) || (data.lan_port_speed is string && data.lan_port_speed.size() <= 80))
+        && data.frequency_band is string && data.frequency_band.size() <= 120
+        && data.wifi_speed is string && data.wifi_speed.size() <= 120
+        && data.ethernet_ports is string && data.ethernet_ports.size() <= 200
+        && data.usb_ports is string && data.usb_ports.size() <= 120
+        && data.router_type is string && data.router_type.size() <= 100
+        && data.mesh_support is string && data.mesh_support in ['Yes', 'No', 'Unverified']
+        && data.fttr_support is string && data.fttr_support in ['Yes', 'No', 'Unverified']
+        && data.specification_status is string && data.specification_status in ['Verified', 'Family Verified', 'Pending Verification', 'Incomplete', 'Not Applicable']
+        && data.specification_source is string && data.specification_source.size() <= 240
+        && data.specification_notes is string && data.specification_notes.size() <= 800
+        && (!('general_compatibility' in data) || (data.general_compatibility is string && data.general_compatibility in ['', 'LTE_1000', 'GT_1000', 'CONDO_LOW_SPEED', 'NONE']))
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.created_at is timestamp
+        && data.updated_at is timestamp
+        && data.updated_at == request.time;
+    }
+
+    // Validation blueprint: EqIntelMapping (Normalized Many-to-Many Package-Router Mapping)
+    function isValidEqIntelMapping(data, mappingId) {
+      return data.keys().hasAll(['mapping_id', 'package_id', 'router_id', 'mapping_status', 'mapping_scope', 'role', 'unit_count', 'mapping_notes', 'source', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['mapping_id', 'package_id', 'router_id', 'mapping_type', 'mapping_status', 'mapping_scope', 'role', 'unit_count', 'mapping_notes', 'source', 'source_url', 'evidence_description', 'effective_date', 'expiry_date', 'service_area', 'hardware_revision', 'last_verified_date', 'wifi_generation_override', 'wifi_class_override', 'mapping_priority', 'is_exclusive', 'deleted', 'updatedBy', 'created_at', 'updated_at'])
+        && isValidId(data.mapping_id)
+        && data.mapping_id == mappingId
+        && isValidId(data.package_id)
+        && isValidId(data.router_id)
+        && (!('mapping_type' in data) || (data.mapping_type is string && data.mapping_type in ['Bundled Router', 'Compatible Router', 'BYOD', 'Optional Router', 'FTTR Main Router', 'FTTR Sub Router']))
+        && data.mapping_status is string && data.mapping_status in ['Confirmed', 'Family Level', 'Unverified', 'Conflict', 'Not Applicable', 'BYOD']
+        && data.mapping_scope is string && data.mapping_scope in ['Exact Model', 'Exact Class', 'Hardware Revision', 'Model Family', 'Package Group', 'Provider Lot']
+        && data.role is string && data.role in ['Primary', 'Replacement', 'Reference']
+        && data.unit_count is int && data.unit_count >= 0 && data.unit_count <= 20
+        && data.mapping_notes is string && data.mapping_notes.size() <= 600
+        && data.source is string && data.source.size() <= 240
+        && (!('source_url' in data) || (data.source_url is string && data.source_url.size() <= 500))
+        && (!('evidence_description' in data) || (data.evidence_description is string && data.evidence_description.size() <= 600))
+        && (!('effective_date' in data) || (data.effective_date is string && data.effective_date.size() <= 40))
+        && (!('expiry_date' in data) || (data.expiry_date is string && data.expiry_date.size() <= 40))
+        && (!('service_area' in data) || (data.service_area is string && data.service_area.size() <= 160))
+        && (!('hardware_revision' in data) || (data.hardware_revision is string && data.hardware_revision.size() <= 120))
+        && (!('last_verified_date' in data) || (data.last_verified_date is string && data.last_verified_date.size() <= 40))
+        && (!('wifi_generation_override' in data) || (data.wifi_generation_override is string && data.wifi_generation_override.size() <= 60))
+        && (!('wifi_class_override' in data) || (data.wifi_class_override is string && data.wifi_class_override.size() <= 60))
+        && (!('mapping_priority' in data) || (data.mapping_priority is string && data.mapping_priority in ['EXCLUSIVE', 'EXACT', 'SPECIAL', 'FAMILY', 'GENERAL']))
+        && (!('is_exclusive' in data) || data.is_exclusive is bool)
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.created_at is timestamp
+        && data.updated_at is timestamp
+        && data.updated_at == request.time;
+    }
+
+    // Validation blueprint: EqIntelWifiStandard (Extensible Wi-Fi Standard Master)
+    function isValidEqIntelWifiStandard(data, wifiId) {
+      return data.keys().hasAll(['wifi_id', 'wifi_generation', 'wifi_standard', 'wifi_class', 'frequency_band', 'description', 'deleted', 'updatedBy', 'updated_at'])
+        && data.keys().hasOnly(['wifi_id', 'wifi_generation', 'wifi_standard', 'wifi_class', 'frequency_band', 'description', 'deleted', 'updatedBy', 'updated_at'])
+        && isValidId(data.wifi_id)
+        && data.wifi_id == wifiId
+        && data.wifi_generation is string && data.wifi_generation.size() >= 1 && data.wifi_generation.size() <= 60
+        && data.wifi_standard is string && data.wifi_standard.size() >= 1 && data.wifi_standard.size() <= 60
+        && data.wifi_class is string && data.wifi_class.size() >= 1 && data.wifi_class.size() <= 60
+        && data.frequency_band is string && data.frequency_band.size() <= 120
+        && data.description is string && data.description.size() <= 400
+        && data.deleted is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updated_at is timestamp
+        && data.updated_at == request.time;
+    }
+
+    // /equipmentRouters/{routerId} - Legacy Router & ONU catalog (signed-in read, admin write)
     match /equipmentRouters/{routerId} {
-      allow get: if isAdmin() && isValidId(routerId);
-      allow list: if isAdmin();
+      allow get: if isSignedIn() && isValidId(routerId);
+      allow list: if isSignedIn();
       allow create: if isAdmin() && isValidId(routerId) && isValidEquipmentRouter(incoming(), routerId);
       allow update: if isAdmin() && isValidId(routerId) && isValidEquipmentRouter(incoming(), routerId) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(routerId);
     }
 
-    // /equipmentPackages/{pkgId} - Package-to-Router compatibility rules (admin/creator only)
+    // /equipmentPackages/{pkgId} - Legacy Package-to-Router compatibility rules (signed-in read, admin write)
     match /equipmentPackages/{pkgId} {
-      allow get: if isAdmin() && isValidId(pkgId);
-      allow list: if isAdmin();
+      allow get: if isSignedIn() && isValidId(pkgId);
+      allow list: if isSignedIn();
       allow create: if isAdmin() && isValidId(pkgId) && isValidEquipmentPackage(incoming(), pkgId);
       allow update: if isAdmin() && isValidId(pkgId) && isValidEquipmentPackage(incoming(), pkgId) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(pkgId);
+    }
+
+    // /eqIntelPackages/{packageId} - Normalized Package Master (signed-in read, admin write)
+    match /eqIntelPackages/{packageId} {
+      allow get: if isSignedIn() && isValidId(packageId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(packageId) && isValidEqIntelPackage(incoming(), packageId) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(packageId) && isValidEqIntelPackage(incoming(), packageId) && incoming().package_id == existing().package_id && incoming().created_at == existing().created_at;
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    // /eqIntelRouters/{routerId} - Normalized Router Master (signed-in read, admin write)
+    match /eqIntelRouters/{routerId} {
+      allow get: if isSignedIn() && isValidId(routerId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(routerId) && isValidEqIntelRouter(incoming(), routerId) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(routerId) && isValidEqIntelRouter(incoming(), routerId) && incoming().router_id == existing().router_id && incoming().created_at == existing().created_at;
+      allow delete: if isAdmin() && isValidId(routerId);
+    }
+
+    // /eqIntelMappings/{mappingId} - Normalized Package-Router Mappings (signed-in read, admin write)
+    match /eqIntelMappings/{mappingId} {
+      allow get: if isSignedIn() && isValidId(mappingId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(mappingId) && isValidEqIntelMapping(incoming(), mappingId) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(mappingId) && isValidEqIntelMapping(incoming(), mappingId) && incoming().mapping_id == existing().mapping_id && incoming().created_at == existing().created_at;
+      allow delete: if isAdmin() && isValidId(mappingId);
+    }
+
+    // /eqIntelWifiStandards/{wifiId} - Extensible Wi-Fi Standard Master (signed-in read, admin write)
+    match /eqIntelWifiStandards/{wifiId} {
+      allow get: if isSignedIn() && isValidId(wifiId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(wifiId) && isValidEqIntelWifiStandard(incoming(), wifiId);
+      allow update: if isAdmin() && isValidId(wifiId) && isValidEqIntelWifiStandard(incoming(), wifiId) && incoming().wifi_id == existing().wifi_id;
+      allow delete: if isAdmin() && isValidId(wifiId);
     }
   }
 }
